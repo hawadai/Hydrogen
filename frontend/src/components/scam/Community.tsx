@@ -75,7 +75,7 @@ export default function Community({ meta, version, hash }: { meta: Meta; version
       <h2 id="community-title">
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 text-left text-xl font-semibold sm:text-2xl">
           {t('site.board.community')}
-          <ChevronDown className={cx('size-5 shrink-0 transition-transform duration-300', open && 'rotate-180')} aria-hidden />
+          <ChevronDown className={cx('size-5 shrink-0 transition-transform duration-200 ease-out', open && 'rotate-180')} aria-hidden />
         </button>
       </h2>
       <p className="max-w-2xl text-sm text-muted">{t('site.board.communityNote')}</p>

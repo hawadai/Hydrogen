@@ -1,8 +1,9 @@
 /** One made-up message at a time: safe or suspicious? Nothing is sent anywhere. */
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { CircleCheck, CircleX, RotateCcw, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { EASE_OUT } from '../../animations';
 import type { SiteMessages } from '../../locales/site.en';
 import { Button, cx } from '../ui/primitives';
 import { Marked } from './Marked';
@@ -41,10 +42,10 @@ export function Quiz() {
         <span>{t('site.quiz.score', { score })}</span>
       </div>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-raised" role="progressbar" aria-valuemin={0} aria-valuemax={rounds.length} aria-valuenow={answered}>
-        <div className="h-full rounded-full bg-electric transition-[width] duration-300" style={{ width: `${(answered * 100) / rounds.length}%` }} />
+        <div className="h-full origin-left bg-electric transition-transform duration-250 ease-out" style={{ transform: `scaleX(${answered / rounds.length})` }} />
       </div>
       {done ? (
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} role="status" className="flex flex-col items-center py-8 text-center">
+        <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.35, ease: EASE_OUT }} role="status" className="flex flex-col items-center py-8 text-center">
           <ShieldCheck className="size-12 text-low" aria-hidden />
           <p className="mt-3 text-2xl font-semibold">{t('site.quiz.result', { score, total: rounds.length })}</p>
           <p className="mt-2 max-w-sm text-muted">{t(score === rounds.length ? 'site.quiz.good' : 'site.quiz.more')}</p>
@@ -59,16 +60,14 @@ export function Quiz() {
               <Button variant="secondary" className="min-h-12" onClick={() => choose(true)}><TriangleAlert className="size-4" aria-hidden />{t('site.quiz.suspicious')}</Button>
             </div>
           ) : (
-            <AnimatePresence>
-              <motion.div key={index} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} role="status" className={cx('mt-4 rounded-2xl border p-4', right ? 'border-low/50 bg-low/10' : 'border-high/50 bg-high/10')}>
-                <p className={cx('flex items-center gap-2 font-semibold', right ? 'text-low' : 'text-high')}>
-                  {right ? <CircleCheck className="size-5" aria-hidden /> : <CircleX className="size-5" aria-hidden />}
-                  {t(right ? 'site.quiz.correct' : 'site.quiz.wrong')}
-                </p>
-                <p className="mt-2 text-sm">{t(round.scam ? 'site.quiz.wasScam' : 'site.quiz.wasSafe')} {round.why}</p>
-                <p className="mt-1 text-sm text-muted"><strong className="text-fg">{t('site.quiz.tip')}:</strong> {round.tip}</p>
-              </motion.div>
-            </AnimatePresence>
+            <motion.div key={index} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: EASE_OUT }} role="status" className={cx('mt-4 rounded-2xl border p-4', right ? 'border-low/50 bg-low/10' : 'border-high/50 bg-high/10')}>
+              <p className={cx('flex items-center gap-2 font-semibold', right ? 'text-low' : 'text-high')}>
+                {right ? <CircleCheck className="size-5" aria-hidden /> : <CircleX className="size-5" aria-hidden />}
+                {t(right ? 'site.quiz.correct' : 'site.quiz.wrong')}
+              </p>
+              <p className="mt-2 text-sm">{t(round.scam ? 'site.quiz.wasScam' : 'site.quiz.wasSafe')} {round.why}</p>
+              <p className="mt-1 text-sm text-muted"><strong className="text-fg">{t('site.quiz.tip')}:</strong> {round.tip}</p>
+            </motion.div>
           )}
           {answer !== null && <Button className="mt-4 w-full sm:w-auto" onClick={next}>{t(index + 1 === rounds.length ? 'site.quiz.finish' : 'site.quiz.next')}</Button>}
         </div>

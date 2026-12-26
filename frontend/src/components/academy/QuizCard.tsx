@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { CircleCheck, CircleX } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { EASE_OUT } from '../../animations';
 import { errorMessage, api } from '../../services/api';
 import type { Question, QuizResult } from '../../types/api';
 import { Button, Card, cx } from '../ui/primitives';
@@ -52,7 +53,7 @@ export function QuizCard({ question, position, total, onAnswered, onNext }: { qu
         </div>
       </fieldset>
       {result && (
-        <motion.div role="status" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={cx('mt-4 rounded-xl p-3.5', result.correct ? 'bg-low/10' : 'bg-high/10')}>
+        <motion.div role="status" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: EASE_OUT }} className={cx('mt-4 rounded-xl p-3.5', result.correct ? 'bg-low/10' : 'bg-high/10')}>
           <p className={cx('font-bold', result.correct ? 'text-low' : 'text-high')}>{t(result.correct ? 'academy.correct' : 'academy.wrong')}</p>
           <p className="text-sm">{result.explanation}</p>
         </motion.div>

@@ -17,7 +17,7 @@ function BrandDetail({ brand, row }: { brand: BrandInfo; row?: Ranked }) {
       <p className="rounded-xl border border-line p-3">{t('scam.brands.note')}</p>
       {row && (
         <p>
-          <strong>{t('scam.categories.reports', { total: number(row.count) })}</strong> · {t('scam.detail.share', { value: number(row.percent) })} · <ChangeNote row={row} />
+          <strong>{t('scam.categories.reports', { count: row.count, total: number(row.count) })}</strong> · {t('scam.detail.share', { value: number(row.percent) })} · <ChangeNote row={row} />
         </p>
       )}
       <div>

@@ -1,9 +1,10 @@
 /** Twelve tricks, one line each. Choosing one opens how it works, a made-up message and what to do. */
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ChevronDown, Siren } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
+import { EASE_OUT } from '../../animations';
 import type { SiteMessages } from '../../locales/site.en';
 import type { Meta } from '../../services/scam';
 import { ButtonLink, cx } from '../ui/primitives';
@@ -76,22 +77,21 @@ export function ScamTypes({ meta }: { meta: Meta | null }) {
         const Icon = iconFor(slug);
         const active = open === slug;
         return (
-          <li key={slug} id={`type-${slug}`} className={cx('scroll-mt-24 rounded-2xl border transition-colors duration-300', active ? 'glass sm:col-span-2 lg:col-span-3' : 'border-line hover:border-electric hover:bg-raised/60')}>
+          <li key={slug} id={`type-${slug}`} className={cx('scroll-mt-24 rounded-2xl border transition-colors duration-200', active ? 'glass sm:col-span-2 lg:col-span-3' : 'border-line hover:border-electric hover:bg-raised/60')}>
             <button type="button" aria-expanded={active} onClick={() => setOpen(active ? null : slug)} className="group flex w-full cursor-pointer items-start gap-3 p-5 text-left">
-              <Icon className="mt-0.5 size-5 shrink-0 text-link transition-transform duration-200 group-hover:-translate-y-0.5" aria-hidden />
+              <Icon className="mt-0.5 size-5 shrink-0 text-link" aria-hidden />
               <span className="min-w-0 flex-1">
                 <span className="block text-base font-semibold sm:text-lg">{item.title}</span>
                 <span className="mt-0.5 block text-sm text-muted">{item.line}</span>
               </span>
-              <ChevronDown className={cx('mt-1 size-4 shrink-0 text-muted transition-transform duration-300', active && 'rotate-180')} aria-hidden />
+              <ChevronDown className={cx('mt-1 size-4 shrink-0 text-muted transition-transform duration-200 ease-out', active && 'rotate-180')} aria-hidden />
             </button>
-            <AnimatePresence initial={false}>
-              {active && (
-                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3 }} className="overflow-hidden">
-                  <Detail slug={slug} message={item.message} after={item.after} meta={meta} />
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {/* closing is instant: the card is already back to its narrow width */}
+            {active && (
+              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} transition={{ duration: 0.25, ease: EASE_OUT }} className="overflow-hidden">
+                <Detail slug={slug} message={item.message} after={item.after} meta={meta} />
+              </motion.div>
+            )}
           </li>
         );
       })}

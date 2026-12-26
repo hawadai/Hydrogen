@@ -55,7 +55,7 @@ export function Messages({ filters, categoryName, version }: { filters: { q: str
                 </div>
                 <Highlighted pattern={m} />
                 <p className="text-xs text-muted">
-                  {t('scam.messages.count', { total: number(m.count) })} · {t('scam.messages.first', { date: dateOnly(m.first_at) })} · {t('scam.messages.last', { date: dateOnly(m.last_at) })}
+                  {t('scam.messages.count', { count: m.count, total: number(m.count) })} · {t('scam.messages.first', { date: dateOnly(m.first_at) })} · {t('scam.messages.last', { date: dateOnly(m.last_at) })}
                 </p>
                 <details className="text-sm">
                   <summary className="min-h-10 cursor-pointer py-2 font-medium">{t('scam.messages.why')}</summary>

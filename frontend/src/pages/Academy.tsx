@@ -125,22 +125,20 @@ export default function Academy() {
           const answered = list.filter((q) => q.id in progress).length;
           const complete = answered === list.length;
           return (
-            <motion.div key={module} whileHover={{ y: -3 }}>
-              <Card className="flex h-full flex-col">
-                <h2 className="text-lg font-semibold">{t(`academy.modules.${module}`)}</h2>
-                <p className="mt-1 text-sm text-muted">
-                  {[...new Set(list.map((q) => t(`academy.${q.difficulty}`)))].join(', ')} · {list.reduce((s, q) => s + q.xp, 0)} {t('academy.xp')}
-                </p>
-                <progress className="my-3 h-2 w-full accent-[var(--accent)]" max={list.length} value={answered} />
-                <Button
-                  className="mt-auto"
-                  variant={complete ? 'secondary' : 'primary'}
-                  onClick={() => (complete ? restart(module) : setActive({ module, index: Math.max(0, list.findIndex((q) => !(q.id in progress))), finished: false }))}
-                >
-                  {t(complete ? 'academy.restart' : answered ? 'academy.resume' : 'academy.start')}
-                </Button>
-              </Card>
-            </motion.div>
+            <Card key={module} className="flex h-full flex-col">
+              <h2 className="text-lg font-semibold">{t(`academy.modules.${module}`)}</h2>
+              <p className="mt-1 text-sm text-muted">
+                {[...new Set(list.map((q) => t(`academy.${q.difficulty}`)))].join(', ')} · {list.reduce((s, q) => s + q.xp, 0)} {t('academy.xp')}
+              </p>
+              <progress className="my-3 h-2 w-full accent-[var(--accent)]" max={list.length} value={answered} />
+              <Button
+                className="mt-auto"
+                variant={complete ? 'secondary' : 'primary'}
+                onClick={() => (complete ? restart(module) : setActive({ module, index: Math.max(0, list.findIndex((q) => !(q.id in progress))), finished: false }))}
+              >
+                {t(complete ? 'academy.restart' : answered ? 'academy.resume' : 'academy.start')}
+              </Button>
+            </Card>
           );
         })}
       </div>

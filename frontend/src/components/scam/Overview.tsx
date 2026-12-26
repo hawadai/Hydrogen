@@ -27,7 +27,7 @@ export function Overview({ data, categoryName }: { data: DashboardData; category
         <Stat label={t('scam.cards.total')} value={c.total} accent="border-t-2 border-t-high" />
         <Stat label={t('scam.cards.verified')} value={c.verified} accent="border-t-2 border-t-low" />
         <Stat label={t('scam.cards.unconfirmed')} value={c.unconfirmed} />
-        <Stat label={t('scam.cards.loss')} value={c.loss} format={rupees} note={c.loss_reports ? t('scam.cards.selfReported', { total: number(c.loss_reports) }) : undefined} accent="border-t-2 border-t-electric" />
+        <Stat label={t('scam.cards.loss')} value={c.loss} format={rupees} note={c.loss_reports ? t('scam.cards.selfReported', { count: c.loss_reports, total: number(c.loss_reports) }) : undefined} accent="border-t-2 border-t-electric" />
         <Stat label={t('scam.cards.highRisk')} value={data.high_risk_warnings} />
         <Stat label={t('scam.cards.awaiting')} value={c.awaiting} />
         <div className="min-w-0 glass rounded-2xl p-4">
@@ -58,7 +58,7 @@ export function Overview({ data, categoryName }: { data: DashboardData; category
           </div>
         </div>
         <ul className="space-y-1 pb-3 text-sm text-muted">
-          {c.previous_total !== null && <li>{t('scam.cards.previous', { total: number(c.previous_total) })}</li>}
+          {c.previous_total !== null && <li>{t('scam.cards.previous', { count: c.previous_total, total: number(c.previous_total) })}</li>}
           {c.loss_change !== null && <li>{t('scam.cards.lossChange', { value: percent(c.loss_change) })}</li>}
           {c.loss_verified !== null && <li>{t('scam.cards.lossVerified', { value: rupees(c.loss_verified) })}</li>}
         </ul>

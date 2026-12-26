@@ -44,23 +44,24 @@ export function RiskBadge({ risk }: { risk: string }) {
   );
 }
 
-/** Counts up to the real value; jumps straight there when the visitor prefers less motion. */
+/** Shows the real value at once, and counts to a new one only when it changes while the page is open. */
 export function CountUp({ value, format = number }: { value: number; format?: (n: number) => string }) {
   const reduce = useReducedMotion();
   const [shown, setShown] = useState(value);
-  const from = useRef(0);
+  const from = useRef(value);
   useEffect(() => {
-    if (reduce) {
+    if (reduce || from.current === value) {
+      from.current = value;
       setShown(value);
       return;
     }
-    const controls = animate(from.current, value, { duration: 0.8, onUpdate: (v) => setShown(Math.round(v)) });
+    const controls = animate(from.current, value, { duration: 0.5, ease: 'easeOut', onUpdate: (v) => setShown(Math.round(v)) });
     from.current = value;
     return () => controls.stop();
   }, [value, reduce]);
   return (
     <>
-      <span aria-hidden>{format(shown)}</span>
+      <span aria-hidden className="tabular-nums">{format(shown)}</span>
       <span className="sr-only">{format(value)}</span>
     </>
   );
@@ -71,7 +72,7 @@ export function Chip({ active, className, ...props }: React.ButtonHTMLAttributes
     <button
       type="button"
       aria-pressed={active}
-      className={cx('min-h-10 cursor-pointer rounded-full border px-3 text-sm font-medium transition-colors', active ? 'border-electric bg-electric/15 text-fg' : 'border-line text-muted hover:text-fg', className)}
+      className={cx('min-h-10 cursor-pointer rounded-full border px-3 text-sm font-medium transition-[color,background-color,border-color,scale] duration-150 ease-out active:scale-[0.97] active:opacity-100 motion-reduce:active:scale-100', active ? 'border-electric bg-electric/15 text-fg' : 'border-line text-muted hover:text-fg', className)}
       {...props}
     />
   );

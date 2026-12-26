@@ -2,7 +2,7 @@ import { DatabaseZap, ExternalLink, Lock, ScanSearch } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CleanupSummary } from '../components/cleanup/CleanupSummary';
-import { ErrorState, SkeletonLoader } from '../components/ui/feedback';
+import { ErrorState } from '../components/ui/feedback';
 import { Button, Card, Input } from '../components/ui/primitives';
 import { maskEmail, type Findings } from '../services/cleanup';
 import { EMAIL_SOURCES, groupBySite, lookupSource, RateLimited, siteBreaches, type EmailSource, type SiteBreach, type SourceResult } from '../services/breaches';
@@ -133,13 +133,13 @@ function EmailCheck() {
     if (!outcome) return t('breach.checking');
     if (typeof outcome === 'string') return t(outcome === 'limited' ? 'breach.limited' : 'breach.unavailable');
     if (outcome.skipped) return t('breach.skipped');
-    if (outcome.rows.length) return t('breach.reports', { total: outcome.rows.length });
+    if (outcome.rows.length) return t('breach.reports', { count: outcome.rows.length });
     if (outcome.flagged) return t('breach.flagged');
     return t(outcome.pastes ? 'breach.textMatch' : 'breach.noneShort');
   };
 
   const headline = () => {
-    if (groups.length) return t('breach.found', { total: groups.length });
+    if (groups.length) return t('breach.found', { count: groups.length });
     if (found) return t('breach.exposed');
     if (loading) return t('breach.checking');
     if (!answered.length) return t('breach.failed');
@@ -195,7 +195,7 @@ function EmailCheck() {
           {passwords > 0 && <p className="text-sm font-semibold">{t('breach.passwords', { total: passwords })}</p>}
           {flagged && <p className="text-sm">{t('breach.flaggedNote')}</p>}
           {hidden > 0 && <p className="text-sm">{t('breach.hidden', { total: hidden })}</p>}
-          {pastes > 0 && <p className="text-sm">{t('breach.pastes', { total: pastes })}</p>}
+          {pastes > 0 && <p className="text-sm">{t('breach.pastes', { count: pastes })}</p>}
           {fields && <p className="text-sm text-muted break-words">{t('breach.fields', { list: fields.join(', ') })}</p>}
           {found && (
             <ul className="list-disc space-y-1 pl-5 text-sm">
@@ -282,11 +282,15 @@ function SiteCheck() {
       <div className="mt-3 space-y-3">
         <Input label={t('breach.site')} hint={t('breach.siteHint')} value={query} onChange={(e) => setQuery(e.target.value)} maxLength={80} autoComplete="off" spellCheck={false} />
         {failed && <ErrorState message={t('breach.failed')} onRetry={load} />}
-        {!failed && !list && <SkeletonLoader lines={5} />}
+        {!failed && !list && (
+          <div role="status" aria-label={t('common.loading')} className="space-y-2 pt-8">
+            {Array.from({ length: 6 }, (_, i) => <div key={i} className="h-28 animate-pulse rounded-xl bg-raised" />)}
+          </div>
+        )}
         {list && (
           <>
             <p className="text-sm font-medium" aria-live="polite">
-              {searching ? t(matches.length ? 'breach.matches' : 'breach.noMatch', { total: matches.length }) : t('breach.latest', { total: list.length.toLocaleString() })}
+              {searching ? matches.length ? t('breach.matches', { count: matches.length }) : t('breach.noMatch') : t('breach.latest', { total: list.length.toLocaleString() })}
             </p>
             <ul className="space-y-2">
               {matches.slice(0, searching ? 20 : 6).map((b) => (

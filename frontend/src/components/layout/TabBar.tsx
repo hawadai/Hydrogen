@@ -23,12 +23,12 @@ export function TabBar() {
               to={to}
               end={to === '/'}
               className={({ isActive }) =>
-                cx('flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.7rem] font-medium', key === 'help' ? 'text-high' : isActive ? 'text-fg' : 'text-muted')
+                cx('group flex min-h-14 select-none flex-col items-center justify-center gap-0.5 text-[0.7rem] font-medium', key === 'help' ? 'text-high' : isActive ? 'text-fg' : 'text-muted')
               }
             >
               {({ isActive }) => (
                 <>
-                  <span className={cx('flex h-7 w-12 items-center justify-center rounded-full', isActive && 'bg-raised')}>
+                  <span className={cx('flex h-7 w-12 items-center justify-center rounded-full transition-[scale] duration-150 ease-out group-active:scale-90 motion-reduce:group-active:scale-100', isActive && 'bg-raised')}>
                     <Icon className="size-5" aria-hidden />
                   </span>
                   {t(`home.tabs.${key}`)}

@@ -5,7 +5,7 @@ export const cx = (...parts: (string | false | null | undefined)[]) => parts.fil
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 const base =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition duration-200 hover:-translate-y-px active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-55 motion-reduce:transform-none cursor-pointer';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition-[color,background-color,border-color,scale] duration-150 ease-out active:scale-[0.97] active:opacity-100 motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 cursor-pointer';
 const variants: Record<Variant, string> = {
   primary: 'bg-primary text-on-primary shadow-[var(--shadow)] hover:bg-[var(--primary-hover)]',
   secondary: 'border border-line text-fg hover:border-electric hover:bg-raised',

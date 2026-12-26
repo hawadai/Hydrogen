@@ -75,7 +75,7 @@ export const siteEn = {
   },
   provinceNews: {
     title: 'Scam News by Province', note: 'Stories that name a place in the province. It shows where the news is, not how many scams happen there.',
-    stories: '{{total}} story(ies)', none: 'No story in this view names a place in this province.',
+    stories_one: '{{count}} story', stories_other: '{{count}} stories', none: 'No story in this view names a place in this province.',
     located: '{{located}} of {{total}} stories name a place.', legend: 'Stories',
   },
   board: {

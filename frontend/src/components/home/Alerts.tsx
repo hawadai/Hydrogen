@@ -44,9 +44,9 @@ export function Alerts({ meta }: { meta: Meta | null }) {
   const names = new Map(meta?.categories.map((c) => [c.slug, c.name]));
   const verified = warnings.data?.items ?? [];
 
-  if (!warnings.data && !news.data) {
-    return warnings.error || news.error ? <p role="alert" className="text-muted">{t('site.alerts.unavailable')}</p> : <SkeletonLoader lines={5} />;
-  }
+  if (warnings.error && news.error && !warnings.data && !news.data) return <p role="alert" className="text-muted">{t('site.alerts.unavailable')}</p>;
+  // as tall as three stories, so a link further down the page still lands in the right place
+  if ((!warnings.data && !warnings.error) || (!verified.length && !news.data && !news.error)) return <SkeletonLoader lines={5} className="min-h-[46rem] sm:min-h-[35rem]" />;
 
   return (
     <>

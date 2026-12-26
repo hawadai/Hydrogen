@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CircleAlert, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { EASE_OUT } from '../../animations';
 import { Button, cx } from './primitives';
 
 /** Built on <dialog> for native focus trapping and Escape handling. */
@@ -22,9 +23,9 @@ export function Modal({ open, title, onClose, children }: { open: boolean; title
       ref={ref}
       onClose={onClose}
       aria-label={title}
-      className="m-auto max-h-[90dvh] w-[min(34rem,calc(100vw-2rem))] rounded-3xl border border-line bg-card p-0 text-fg shadow-2xl backdrop:bg-[#04141a]/60 backdrop:backdrop-blur-sm"
+      className="dialog m-auto max-h-[90dvh] w-[min(34rem,calc(100vw-2rem))] overscroll-contain rounded-3xl border border-line bg-card p-0 text-fg shadow-2xl backdrop:bg-[#04141a]/60 backdrop:backdrop-blur-sm"
     >
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="p-5">
+      <div className="p-5">
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">{title}</h2>
           <Button variant="ghost" onClick={onClose} aria-label={t('nav.close')} className="size-11 p-0!">
@@ -32,7 +33,7 @@ export function Modal({ open, title, onClose, children }: { open: boolean; title
           </Button>
         </div>
         {children}
-      </motion.div>
+      </div>
     </dialog>
   );
 }
@@ -93,10 +94,10 @@ export function SkeletonLoader({ lines = 3, className }: { lines?: number; class
 
 export function Toast({ message }: { message: string | null }) {
   return (
-    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-20 z-50 lg:bottom-4 flex justify-center px-4">
+    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] z-50 lg:bottom-4 flex justify-center px-4">
       <AnimatePresence>
         {message && (
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} className="rounded-xl border border-line bg-card px-4 py-3 text-sm shadow-lg">
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16, transition: { duration: 0.15 } }} transition={{ duration: 0.3, ease: EASE_OUT }} className="rounded-xl border border-line bg-card px-4 py-3 text-sm shadow-lg">
             {message}
           </motion.div>
         )}

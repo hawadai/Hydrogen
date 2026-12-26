@@ -4,6 +4,7 @@ import { ChevronDown, Menu, Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import { EASE_OUT } from '../../animations';
 import { Button, ButtonLink, cx } from '../ui/primitives';
 import { LanguageSwitcher, ThemeToggle } from '../ui/toggles';
 import { Logo } from './Logo';
@@ -58,7 +59,7 @@ export function TopNav() {
     cx('relative flex min-h-11 items-center rounded-full px-3 text-sm font-medium transition-colors', isActive ? 'text-fg after:absolute after:inset-x-3 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-electric' : 'text-muted hover:text-fg');
 
   return (
-    <header ref={bar} className={cx('fixed inset-x-0 top-0 z-30 px-2 pt-2 sm:px-4 sm:pt-3', pathname === '/' && !scrolled && 'lg:px-[76px] lg:pt-9')}>
+    <header ref={bar} className={cx('fixed inset-x-0 top-0 z-30 px-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-4 sm:pt-[max(0.75rem,env(safe-area-inset-top))]', pathname === '/' && !scrolled && 'lg:px-[76px] lg:pt-9')}>
       <div className={cx('mx-auto rounded-3xl border transition-colors duration-300', pathname === '/' ? 'max-w-[1340px]' : 'max-w-7xl', menu ? 'border-line bg-card shadow-2xl' : scrolled ? 'glass' : 'border-transparent')}>
         <div className="flex items-center gap-1 px-2 py-1 sm:gap-2 sm:px-3">
           <Logo />
@@ -69,11 +70,11 @@ export function TopNav() {
             <div className="relative">
               <button type="button" aria-expanded={more} aria-controls="more-menu" onClick={() => setMore(!more)} className="flex min-h-11 cursor-pointer items-center gap-1 rounded-full px-3 text-sm font-medium text-muted hover:text-fg">
                 {t('site.nav.more')}
-                <ChevronDown className={cx('size-4 transition-transform', more && 'rotate-180')} aria-hidden />
+                <ChevronDown className={cx('size-4 transition-transform duration-200 ease-out', more && 'rotate-180')} aria-hidden />
               </button>
               <AnimatePresence>
                 {more && (
-                  <motion.ul id="more-menu" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }} className="absolute left-0 top-full mt-2 w-60 rounded-2xl border border-line bg-card p-2 shadow-2xl">
+                  <motion.ul id="more-menu" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.12 } }} transition={{ duration: 0.18, ease: EASE_OUT }} className="absolute left-0 origin-top-left top-full mt-2 w-60 rounded-2xl border border-line bg-card p-2 shadow-2xl">
                     {MORE.map(({ key, to, icon: Icon }) => (
                       <li key={to}>
                         <NavLink to={to} className={({ isActive }) => cx('flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm', isActive ? 'bg-raised text-fg' : 'text-muted hover:bg-raised hover:text-fg')}>
@@ -88,7 +89,7 @@ export function TopNav() {
             </div>
           </nav>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
-            <Button variant="ghost" className="size-11 p-0!" onClick={() => setSearch(true)} aria-label={t('site.nav.search')} title={t('site.nav.search')}>
+            <Button variant="ghost" className="size-11 p-0!" onClick={() => { setMenu(false); setMore(false); setSearch(true); }} aria-label={t('site.nav.search')} title={t('site.nav.search')}>
               <Search className="size-5" aria-hidden />
             </Button>
             <LanguageSwitcher />
@@ -105,8 +106,8 @@ export function TopNav() {
         </div>
         <AnimatePresence initial={false}>
           {menu && (
-            <motion.nav id="mobile-menu" aria-label={t('site.nav.main')} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden lg:hidden">
-              <div className="max-h-[calc(100dvh-9rem)] overflow-y-auto border-t border-line p-3">
+            <motion.nav id="mobile-menu" aria-label={t('site.nav.main')} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0, transition: { duration: 0.16, ease: EASE_OUT } }} transition={{ duration: 0.24, ease: EASE_OUT }} className="overflow-hidden lg:hidden">
+              <div className="max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain border-t border-line p-3">
                 <ul>
                   {MAIN.map((item) => (
                     <li key={item.to}>

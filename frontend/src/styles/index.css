@@ -116,11 +116,24 @@
   --color-moderate: var(--moderate);
   --color-high: var(--high);
   --color-unknown: var(--unknown);
-  --font-sans: 'Plus Jakarta Sans Variable', 'Noto Sans Devanagari Variable', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', 'Jakarta Fallback', 'Noto Sans Devanagari Variable', system-ui, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', Menlo, monospace;
 }
 
+/* Arial stretched to the size of the real font, so lines do not move when the font arrives. */
+@font-face {
+  font-family: 'Jakarta Fallback';
+  src: local('Arial');
+  size-adjust: 104.2%;
+  ascent-override: 99.6%;
+  descent-override: 21.3%;
+  line-gap-override: 0%;
+}
+
 @theme {
+  /* entrances and presses; anything that moves uses one of these */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
@@ -131,11 +144,31 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* the page keeps its width when a scrollbar comes or goes */
+    scrollbar-gutter: stable;
     background: var(--bg);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  /* controls answer the finger at once, and a long press does not select their label */
+  a,
+  button,
+  summary,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+  button,
+  summary,
+  [role='button'] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  :where(a, button, summary, [role='button']):active {
+    opacity: 0.75;
   }
   body {
     @apply text-fg font-sans antialiased;
-    min-width: 320px;
     overflow-x: clip;
   }
   /* Devanagari needs more line height than Latin text. */
@@ -147,6 +180,19 @@
   h2,
   h3 {
     text-wrap: balance;
+  }
+  /* a long link or word inside a headline breaks instead of pushing the page sideways */
+  p,
+  h1,
+  h2,
+  h3,
+  h4,
+  li,
+  dd {
+    overflow-wrap: anywhere;
+  }
+  button {
+    overflow-wrap: normal;
   }
   :lang(en) h1,
   :lang(en) h2 {
@@ -173,6 +219,20 @@
       background: var(--glass);
       backdrop-filter: blur(24px) saturate(1.25);
     }
+    /* phones have less to spend on blur */
+    @media (pointer: coarse) {
+      .glass {
+        backdrop-filter: blur(14px) saturate(1.25);
+      }
+    }
+    /* people who ask their device for less see-through or more contrast get solid cards */
+    @media (prefers-reduced-transparency: reduce) or (prefers-contrast: more) {
+      .glass {
+        --surface: var(--glass-solid);
+        background: var(--glass-solid);
+        backdrop-filter: none;
+      }
+    }
   }
   .field {
     @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-base text-fg placeholder:text-muted/70 focus:border-electric;
@@ -190,10 +250,34 @@
   }
   .text-link-arrow {
     background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
-    transition: background-size 0.25s ease;
+    transition: background-size 0.2s var(--ease-out);
   }
-  .text-link-arrow:hover {
-    background-size: 100% 1px;
+  @media (hover: hover) and (pointer: fine) {
+    .text-link-arrow:hover {
+      background-size: 100% 1px;
+    }
+  }
+
+  /* The one entrance on the site: the opening words, one after another. */
+  .rise {
+    animation: rise 0.6s var(--ease-out) both;
+  }
+
+  /* Dialogs grow in slightly from the middle; closing is instant. */
+  .dialog {
+    transition:
+      opacity 0.2s var(--ease-out),
+      scale 0.2s var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+  .dialog::backdrop {
+    transition: opacity 0.2s var(--ease-out);
+    @starting-style {
+      opacity: 0;
+    }
   }
 
   /* The hero: soft pools of colour behind ribbed glass, drifting very slowly. */
@@ -271,36 +355,35 @@
 }
 
 @keyframes scanline {
-  0%,
-  100% {
-    top: 6%;
+  from {
+    transform: translateY(0.45rem);
   }
-  50% {
-    top: 92%;
+  to {
+    transform: translateY(6.4rem);
   }
 }
 .scanline {
-  animation: scanline 4.5s ease-in-out infinite;
+  animation: scanline 2.25s ease-in-out infinite alternate;
 }
-@keyframes drift {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.35;
-  }
-  50% {
-    transform: translateY(-14px);
-    opacity: 0.9;
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
 }
-.particle {
-  animation: drift 6s ease-in-out infinite;
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
 }
 
-/* Changing theme cross-fades the whole page. */
+/* Changing theme cross-fades the whole page; a click meanwhile still reaches it. */
+::view-transition {
+  pointer-events: none;
+}
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.35s;
+  animation-duration: 0.25s;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -308,10 +391,18 @@
     scroll-behavior: auto;
   }
   .scanline,
-  .particle,
   .mesh::before,
   .mesh::after {
     animation: none;
+  }
+  .rise {
+    animation-name: fade;
+  }
+  .dialog {
+    transition-property: opacity;
+    @starting-style {
+      scale: 1;
+    }
   }
   .animate-pulse,
   .animate-spin {

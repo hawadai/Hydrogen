@@ -120,7 +120,7 @@ export function ScamNews({ meta, data, filters, onChange }: NewsProps) {
           options={[7, 30, 90, 365].map((d) => ({ value: String(d), label: t(`scam.latest.days${d}`) }))} />
       </div>
       <p role="status" className="mb-2 flex flex-wrap items-center gap-3 text-sm text-muted">
-        {t('scam.latest.found', { total: data.total })}
+        {t('scam.latest.found', { count: data.total })}
         {filtered && <button type="button" className="font-medium text-link underline" onClick={() => { setQ(''); set(NO_FILTERS); }}>{t('scam.filters.reset')}</button>}
       </p>
       {!data.stories.length ? (

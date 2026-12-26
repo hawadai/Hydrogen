@@ -23,7 +23,7 @@ export function MediaClues({ report, hasLocation }: { report: DeepReport; hasLoc
 
   return (
     <div role="status" className={cx('rounded-xl border p-3.5', clues.length ? 'border-moderate/50 bg-moderate/10' : 'border-line bg-surface')}>
-      <h3 className="text-base font-bold">{clues.length ? t('media.cluesFound', { total: clues.length }) : t('media.cluesNone')}</h3>
+      <h3 className="text-base font-bold">{clues.length ? t('media.cluesFound', { count: clues.length }) : t('media.cluesNone')}</h3>
       {clues.length > 0 && (
         <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm">
           {clues.map((clue) => (

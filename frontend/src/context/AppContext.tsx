@@ -31,6 +31,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#03090c' : '#f5f9f9');
   }, [theme]);
 
   useEffect(() => {

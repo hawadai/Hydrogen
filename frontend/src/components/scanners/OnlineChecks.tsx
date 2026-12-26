@@ -21,7 +21,7 @@ export function OnlineChecks({ result }: { result: OnlineResult }) {
           </li>
         ))}
       </ul>
-      <p className="text-sm text-muted">{result.age_days === null ? t('link.ageUnknown') : t('link.age', { days: result.age_days.toLocaleString() })}</p>
+      <p className="text-sm text-muted">{result.age_days === null ? t('link.ageUnknown') : t('link.age', { count: result.age_days, days: result.age_days.toLocaleString() })}</p>
     </div>
   );
 }

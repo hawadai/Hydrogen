@@ -55,17 +55,6 @@ export default function Reports() {
         ))}
       </div>
 
-      {stats.data && stats.data.total > 0 && (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Card className="min-w-0">
-            <CategoryChart stats={stats.data} />
-          </Card>
-          <Card className="min-w-0">
-            <TrendChart stats={stats.data} />
-          </Card>
-        </div>
-      )}
-
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Input label={t('reports.searchLabel')} type="search" value={search} maxLength={100} onChange={(e) => setSearch(e.target.value)} />
         <Select label={t('reports.category')} value={category} onChange={(e) => setCategory(e.target.value as Category | '')} options={[{ value: '', label: t('common.all') }, ...CATEGORIES.map((v) => ({ value: v, label: t(`categories.${v}`) }))]} />
@@ -110,6 +99,18 @@ export default function Reports() {
             </Button>
           )}
         </>
+      )}
+
+      {/* last on the page: it arrives late and would push the search boxes away */}
+      {stats.data && stats.data.total > 0 && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Card className="min-w-0">
+            <CategoryChart stats={stats.data} />
+          </Card>
+          <Card className="min-w-0">
+            <TrendChart stats={stats.data} />
+          </Card>
+        </div>
       )}
 
       <Modal open={modal} title={t('nav.report')} onClose={() => setModal(false)}>

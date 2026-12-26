@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useApp } from '../../context/AppContext';
 import { useAsync } from '../../hooks/useAsync';
 import { scam, type FeedItem } from '../../services/scam';
-import { dateTime, number } from '../../utils/format';
+import { dateTime } from '../../utils/format';
 import { EmptyState, ErrorState, SkeletonLoader } from '../ui/feedback';
 import { Button, Select } from '../ui/primitives';
 import { RiskBadge, Section, StatusBadge } from './shared';
@@ -33,7 +33,7 @@ export function Feed({ categories, categoryName, version }: { categories: { valu
     const view = `${category}|${status}|${limit}|${i18n.language}`;
     const fresh = known.current.view === view ? list.data.items.filter((i) => !known.current.ids.has(i.id)).length : 0;
     known.current = { view, ids: new Set(list.data.items.map((i) => i.id)) };
-    if (fresh) toast(t('scam.feed.fresh', { total: number(fresh) }));
+    if (fresh) toast(t('scam.feed.fresh', { count: fresh }));
     // Only a new response should announce anything.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [list.data]);

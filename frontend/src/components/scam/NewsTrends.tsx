@@ -49,7 +49,7 @@ export default function NewsTrends({ meta, trends }: { meta: Meta; trends: NewsD
             {trends.types.map((x) => (
               <li key={x.kind}>
                 <span className="flex justify-between gap-2"><span>{nameOf(x.kind)}</span><span className="tabular-nums text-muted">{number(x.now)}</span></span>
-                <span aria-hidden className="mt-1 block h-1.5 rounded bg-[var(--cat1)] transition-[width] duration-500" style={{ width: `${(x.now / most) * 100}%` }} />
+                <span aria-hidden className="mt-1 block h-1.5 rounded bg-[var(--cat1)]" style={{ width: `${(x.now / most) * 100}%` }} />
               </li>
             ))}
           </ul>

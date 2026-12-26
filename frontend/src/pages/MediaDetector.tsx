@@ -75,7 +75,7 @@ export default function MediaDetector() {
       type: 'media',
       level: scan.result?.risk_level ?? 'unknown',
       score: null,
-      summary: !deep.report ? scan.result!.summary : clues.length ? t('media.cluesFound', { total: clues.length }) : t('media.cluesNone'),
+      summary: !deep.report ? scan.result!.summary : clues.length ? t('media.cluesFound', { count: clues.length }) : t('media.cluesNone'),
       signals: deep.report ? clues : scan.result!.indicators.map((i) => i.title),
     });
   }, [deep, scan.result, scan.error, historyEnabled, detector, isVideo, t]);

@@ -35,7 +35,7 @@ function CategoryDetail({ info, row }: { info: CategoryInfo; row?: Ranked }) {
     <div className="space-y-4 text-sm">
       {row && (
         <p className="rounded-xl border border-line p-3">
-          {t('scam.detail.stats')}: <strong>{t('scam.categories.reports', { total: number(row.count) })}</strong> · {number(row.percent)}% · <ChangeNote row={row} />
+          {t('scam.detail.stats')}: <strong>{t('scam.categories.reports', { count: row.count, total: number(row.count) })}</strong> · {number(row.percent)}% · <ChangeNote row={row} />
         </p>
       )}
       <div>
@@ -105,7 +105,7 @@ export function Categories({ meta, ranked }: { meta: Meta; ranked: Ranked[] }) {
                   <span className="text-right text-sm tabular-nums"><strong>{number(row.count)}</strong> <span className="text-muted">({number(row.percent)}%)</span></span>
                 </span>
                 <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-raised">
-                  <span className="block h-full rounded-full bg-electric transition-[width] duration-700 motion-reduce:transition-none" style={{ width: `${(row.count * 100) / max}%` }} />
+                  <span className="block h-full rounded-full bg-electric" style={{ width: `${(row.count * 100) / max}%` }} />
                 </span>
                 <span className="mt-1 block"><ChangeNote row={row} />{row.change !== null && <span className="sr-only"> {percent(row.change)}</span>}</span>
               </button>

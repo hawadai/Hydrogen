@@ -76,7 +76,7 @@ export const siteNe: SiteMessages = {
   },
   provinceNews: {
     title: 'प्रदेश अनुसार ठगी समाचार', note: 'प्रदेशको कुनै ठाउँको नाम आएका खबर। यसले समाचार कहाँको हो देखाउँछ, त्यहाँ कति ठगी हुन्छ भन्ने होइन।',
-    stories: '{{total}} खबर', none: 'यस सूचीको कुनै खबरमा यो प्रदेशको ठाउँ उल्लेख छैन।',
+    stories_one: '{{count}} खबर', stories_other: '{{count}} खबर', none: 'यस सूचीको कुनै खबरमा यो प्रदेशको ठाउँ उल्लेख छैन।',
     located: '{{total}} मध्ये {{located}} खबरमा ठाउँको नाम छ।', legend: 'खबर',
   },
   board: {

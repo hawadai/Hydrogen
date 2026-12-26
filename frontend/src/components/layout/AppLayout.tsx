@@ -1,8 +1,6 @@
-import { motion } from 'framer-motion';
 import { Suspense, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation } from 'react-router-dom';
-import { reveal } from '../../animations';
 import { SkeletonLoader } from '../ui/feedback';
 import { Footer } from './Footer';
 import { Sidebar } from './Sidebar';
@@ -25,18 +23,17 @@ export function AppLayout() {
     window.scrollTo(0, 0);
   }, [pathname]);
 
+  // the middle is a full screen tall from the start, so the footer never shows first and then jumps away
   return (
     <div className="flex min-h-dvh flex-col">
       <SkipLink />
       <TopNav />
-      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-8 px-4 pb-16 pt-24 sm:px-6 sm:pt-28">
+      <div className="mx-auto flex min-h-svh w-full max-w-7xl flex-1 gap-8 px-4 pb-16 pt-24 sm:px-6 sm:pt-28">
         <Sidebar />
         <main id="main" className="min-w-0 flex-1">
-          <motion.div key={pathname} variants={reveal} initial="hidden" animate="show">
-            <Suspense fallback={<SkeletonLoader lines={6} />}>
-              <Outlet />
-            </Suspense>
-          </motion.div>
+          <Suspense key={pathname} fallback={<SkeletonLoader lines={6} />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
       <Footer />

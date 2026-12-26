@@ -23,7 +23,7 @@ export function NewsMap({ data }: { data: NewsData }) {
   const key = picked ?? busiest?.key ?? 'bagmati';
   const shown = byKey.get(key);
   const name = (k: string) => t(`provinces.${k}`);
-  const describe = (k: string) => `${name(k)}: ${t('site.provinceNews.stories', { total: byKey.get(k)?.count ?? 0 })}`;
+  const describe = (k: string) => `${name(k)}: ${t('site.provinceNews.stories', { count: byKey.get(k)?.count ?? 0 })}`;
 
   return (
     <Section id="province-news" title={t('site.provinceNews.title')} note={t('site.provinceNews.note')}>
@@ -71,7 +71,7 @@ export function NewsMap({ data }: { data: NewsData }) {
         </div>
         <div className="glass min-w-0 rounded-2xl p-4 text-sm" aria-live="polite">
           <h3 className="text-base font-semibold">{name(key)}</h3>
-          <p className="text-muted">{t('site.provinceNews.stories', { total: shown?.count ?? 0 })}</p>
+          <p className="text-muted">{t('site.provinceNews.stories', { count: shown?.count ?? 0 })}</p>
           {!shown?.stories.length ? (
             <p className="mt-3 text-muted">{t('site.provinceNews.none')}</p>
           ) : (
