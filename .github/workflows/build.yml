@@ -1,8 +1,8 @@
-name: Build CyberSaathi APK and Pages
+name: Build CyberSaathi APK
 
 on:
   push:
-    branches: [main, Archit]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -14,54 +14,45 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
-      - uses: actions/setup-java@v5
+          cache-dependency-path: |
+            frontend/package-lock.json
+            mobile/package-lock.json
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
-      - run: npx cap sync android
+
+      - name: Test and build the web app
+        working-directory: frontend
+        # --ignore-scripts skips the 89 MB photo model, which only the published site needs
+        run: |
+          npm ci
+          npm test
+          npm run build --ignore-scripts
+
+      # The app opens the live site, so it always shows the published version. See mobile/capacitor.config.json.
+      - name: Create the Android project
+        working-directory: mobile
+        run: |
+          npm ci
+          npx cap add android
+          manifest=android/app/src/main/AndroidManifest.xml
+          # the QR scanner needs the camera; phones without one can still install the app
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>#' "$manifest"
+          grep -q android.permission.CAMERA "$manifest"
+
       - name: Assemble debug APK
-        working-directory: android
+        working-directory: mobile/android
         run: bash gradlew :app:assembleDebug
       - uses: actions/upload-artifact@v7
         with:
           name: CyberSaathi-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-      - name: Package public site
-        if: github.ref == 'refs/heads/Archit'
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: dist
-
-  pages:
-    name: Publish GitHub Pages
-    if: github.ref == 'refs/heads/Archit'
-    needs: android
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    concurrency:
-      group: github-pages
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy public site
-        id: deployment
-        uses: actions/deploy-pages@v4

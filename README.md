@@ -76,6 +76,12 @@ On macOS or Linux use `.venv/bin/python` in place of `.\.venv\Scripts\python`, a
 > Windows: if `python -m venv` or `npm install` fails inside a deeply nested folder, move the
 > project somewhere with a short path such as `C:\dev\CyberSaathi`.
 
+## Android app
+
+`mobile` wraps the live site as an Android app. On every push to `main`, `.github/workflows/build.yml` tests and builds the web app, then makes
+a test APK: on GitHub open Actions, the newest run, then download `CyberSaathi-APK`. The app needs the internet and always shows the
+published site. The APK is for testing only; a store release needs signing. "Save as file" buttons do not work inside the app.
+
 ## Plans
 
 Free (10 checks a day), Standard (Rs 499 for 30 days, 50 checks a day) and Premium (Rs 1,099 for 30 days, no daily limit). On Free, a

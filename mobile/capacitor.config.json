@@ -1,0 +1,9 @@
+{
+  "appId": "np.cybersaathi.app",
+  "appName": "CyberSaathi",
+  "webDir": "www",
+  "server": {
+    "url": "https://cybersaathi-coral.vercel.app",
+    "errorPath": "index.html"
+  }
+}
