@@ -10,23 +10,27 @@
   --raised: #e9f3f4;
   --line: rgb(7 34 43 / 0.11);
   --fg: #07222b;
-  --muted: #47626b;
-  --link: #0b6b7c;
+  --muted: #3f5963;
+  --link: #095f6f;
   --cyan: #0e7490;
-  --low: #047857;
+  --low: #046c4e;
   --moderate: #8a5300;
-  --high: #c81e1e;
+  --high: #b91c1c;
   --unknown: #5b6b73;
   --chart: #0d8ea3;
   --accent: #0d8ea3;
   --primary: #07222b;
   --on-primary: #ffffff;
   --primary-hover: #0f3d4a;
-  --glass: rgb(255 255 255 / 0.7);
+  --glass: rgb(255 255 255 / 0.6);
+  --glass-surface: rgb(255 255 255 / 0.65);
+  --glass-raised: rgb(7 80 100 / 0.09);
+  --veil: linear-gradient(rgb(245 249 249 / 0.52), rgb(245 249 249 / 0.52));
+  --back-3: #6fd6de;
+  --back-4: #aeeae6;
+  --map0: #e9f3f4;
   --glass-solid: #ffffff;
   --shadow: 0 16px 40px -28px rgb(7 60 75 / 0.35);
-  --glow-1: rgb(34 193 209 / 0.1);
-  --glow-2: rgb(46 110 200 / 0.07);
   --cat1: #0d8ea3;
   --cat2: #e06a2b;
   --cat3: #5b6ee8;
@@ -55,7 +59,7 @@
   --raised: #10252d;
   --line: rgb(255 255 255 / 0.12);
   --fg: #f3fbfc;
-  --muted: #a8c2c8;
+  --muted: #bcd2d7;
   --link: #6fe0e8;
   --cyan: #7ddfe8;
   --low: #34d399;
@@ -67,11 +71,15 @@
   --primary: #eafafb;
   --on-primary: #04232b;
   --primary-hover: #c3edf0;
-  --glass: rgb(255 255 255 / 0.05);
+  --glass: rgb(5 18 23 / 0.58);
+  --glass-surface: rgb(2 10 13 / 0.5);
+  --glass-raised: rgb(255 255 255 / 0.09);
+  --veil: linear-gradient(rgb(2 7 10 / 0.46), rgb(2 7 10 / 0.46));
+  --back-3: #0596aa;
+  --back-4: #2f9aa6;
+  --map0: #10252d;
   --glass-solid: #0d1d23;
   --shadow: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 18px 50px -24px rgb(0 6 10 / 0.8);
-  --glow-1: rgb(10 84 140 / 0.22);
-  --glow-2: rgb(0 184 204 / 0.11);
   --cat1: #1fa9ba;
   --cat2: #e76624;
   --cat3: #7c86f5;
@@ -130,17 +138,6 @@
     min-width: 320px;
     overflow-x: clip;
   }
-  /* a little sea light behind every page */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(60rem 36rem at -5% -10%, var(--glow-1), transparent 70%),
-      radial-gradient(52rem 32rem at 108% 4%, var(--glow-2), transparent 70%);
-  }
   /* Devanagari needs more line height than Latin text. */
   :lang(ne) body,
   [lang='ne'] {
@@ -170,8 +167,11 @@
   }
   @supports (backdrop-filter: blur(1px)) {
     .glass {
+      /* boxes inside a glass card let the blur through as well */
+      --surface: var(--glass-surface);
+      --raised: var(--glass-raised);
       background: var(--glass);
-      backdrop-filter: blur(18px);
+      backdrop-filter: blur(24px) saturate(1.25);
     }
   }
   .field {
@@ -231,6 +231,25 @@
     inset: 0;
     z-index: -1;
     background: var(--rib);
+  }
+  /* The same gradient behind every page. It holds still (blurring a moving picture is slow on phones) and is veiled so
+     text that sits straight on it stays readable. */
+  .backdrop {
+    --mesh-3: var(--back-3);
+    --mesh-4: var(--back-4);
+    position: fixed;
+    inset: 0;
+    height: 100lvh;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .backdrop::before,
+  .backdrop::after {
+    animation: none;
+    will-change: auto;
+  }
+  .backdrop .ribs {
+    background: var(--rib), var(--veil);
   }
 }
 

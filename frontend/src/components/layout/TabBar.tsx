@@ -15,7 +15,7 @@ const TABS = [
 export function TabBar() {
   const { t } = useTranslation();
   return (
-    <nav aria-label={t('home.tabs.label')} className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+    <nav aria-label={t('home.tabs.label')} className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
       <ul className="mx-auto grid max-w-lg grid-cols-5">
         {TABS.map(({ key, to, icon: Icon }) => (
           <li key={key}>

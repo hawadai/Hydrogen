@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { Stats } from '../../types/api';
 
-const tooltipStyle = { background: 'var(--raised)', border: '1px solid var(--line)', borderRadius: 10, color: 'var(--fg)' };
+const tooltipStyle = { background: 'var(--glass-solid)', border: '1px solid var(--line)', borderRadius: 10, color: 'var(--fg)' };
 const axis = { fill: 'var(--muted)', fontSize: 12 };
 
 function DataTable({ head, rows }: { head: [string, string]; rows: [string, number][] }) {

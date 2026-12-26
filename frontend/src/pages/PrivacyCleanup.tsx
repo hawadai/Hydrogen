@@ -112,8 +112,8 @@ export default function PrivacyCleanup() {
         <h1 className="page-title">{t('cleanup.title')}</h1>
         <ButtonLink to="/privacy-cleanup/start">{t('cleanup.start')}</ButtonLink>
       </header>
-      <p className="rounded-xl border border-moderate/50 bg-moderate/10 p-3 text-sm">{t('cleanup.notice')}</p>
-      {workspace?.temporary_storage && <p className="rounded-xl border border-high/50 bg-high/10 p-3 text-sm">{t('cleanup.temporary')}</p>}
+      <p className="rounded-xl border border-moderate/50 bg-moderate/10 backdrop-blur-xl p-3 text-sm">{t('cleanup.notice')}</p>
+      {workspace?.temporary_storage && <p className="rounded-xl border border-high/50 bg-high/10 backdrop-blur-xl p-3 text-sm">{t('cleanup.temporary')}</p>}
       <Tabs tabs={TABS} current={tab} onChange={show} label={(x) => t(`cleanup.tabs.${x}`)} />
 
       <div id="tab-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="space-y-4">
@@ -141,7 +141,7 @@ export default function PrivacyCleanup() {
               </Card>
               <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {metrics.map(([key, value]) => (
-                  <li key={key} className="rounded-2xl border border-line bg-card p-4">
+                  <li key={key} className="glass rounded-2xl p-4">
                     <p className="font-mono text-2xl font-bold">{value}</p>
                     <p className="text-sm text-muted">{t(`cleanup.cards.${key}`)}</p>
                   </li>

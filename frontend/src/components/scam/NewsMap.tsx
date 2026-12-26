@@ -37,7 +37,7 @@ export function NewsMap({ data }: { data: NewsData }) {
                 <path
                   key={k}
                   d={shape.d}
-                  fill={count ? FILLS[Math.min(FILLS.length - 1, Math.floor((count - 1) / step))] : 'var(--raised)'}
+                  fill={count ? FILLS[Math.min(FILLS.length - 1, Math.floor((count - 1) / step))] : 'var(--map0)'}
                   stroke={on ? 'var(--fg)' : 'var(--unknown)'}
                   strokeWidth={on ? 3 : 1}
                   tabIndex={0}

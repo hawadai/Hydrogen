@@ -26,7 +26,7 @@ export function CleanupSummary({ findings, maskedEmail }: { findings: Findings; 
   }, [sent, attempt]);
 
   return (
-    <section aria-labelledby="cleanup-summary" className="space-y-3 rounded-2xl border border-cyan/40 bg-cyan/5 p-4">
+    <section aria-labelledby="cleanup-summary" className="space-y-3 rounded-2xl border border-cyan/40 bg-cyan/5 backdrop-blur-xl p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id="cleanup-summary" className="flex items-center gap-2 text-lg font-bold">
           <Sparkles className="size-5 text-cyan" aria-hidden />

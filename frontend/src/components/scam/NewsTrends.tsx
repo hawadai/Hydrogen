@@ -26,7 +26,7 @@ export default function NewsTrends({ meta, trends }: { meta: Meta; trends: NewsD
               <CartesianGrid vertical={false} stroke="var(--line)" />
               <XAxis dataKey="label" tick={axis} tickLine={false} axisLine={false} minTickGap={8} />
               <YAxis tick={axis} tickLine={false} axisLine={false} allowDecimals={false} />
-              <Tooltip cursor={{ fill: 'var(--line)', opacity: 0.4 }} contentStyle={{ background: 'var(--raised)', border: '1px solid var(--line)', borderRadius: 8, color: 'var(--fg)' }} />
+              <Tooltip cursor={{ fill: 'var(--line)', opacity: 0.4 }} contentStyle={{ background: 'var(--glass-solid)', border: '1px solid var(--line)', borderRadius: 8, color: 'var(--fg)' }} />
               <Bar dataKey="count" name={t('scam.latest.stories')} fill="var(--cat1)" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={!still} />
             </BarChart>
           </ResponsiveContainer>

@@ -56,7 +56,7 @@ export default function Emergency() {
       <header>
         <h1 className="page-title">{t('emergency.title')}</h1>
         <p className="mt-1 text-muted">{t('emergency.desc')}</p>
-        <p className="mt-3 flex items-start gap-2 rounded-xl border border-high/40 bg-high/10 p-3 text-sm">
+        <p className="mt-3 flex items-start gap-2 rounded-xl border border-high/40 bg-high/10 backdrop-blur-xl p-3 text-sm">
           <Siren className="size-5 shrink-0 text-high" aria-hidden />
           {t('emergency.urgent')}
         </p>
@@ -72,7 +72,7 @@ export default function Emergency() {
               setType(key);
               setDone(new Set());
             }}
-            className={cx('flex min-h-24 cursor-pointer flex-col items-start gap-2 rounded-2xl border p-4 text-left font-semibold', type === key ? 'border-electric bg-electric/15' : 'border-line bg-card hover:border-electric')}
+            className={cx('flex min-h-24 cursor-pointer flex-col items-start gap-2 rounded-2xl border p-4 text-left font-semibold', type === key ? 'border-electric bg-electric/15 backdrop-blur-xl' : 'glass hover:border-electric')}
           >
             <Icon className="size-6 text-link" aria-hidden />
             {t(`emergency.types.${key}`)}

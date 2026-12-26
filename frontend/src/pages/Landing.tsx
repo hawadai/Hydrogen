@@ -79,7 +79,7 @@ export default function Landing() {
         <Block id="types" title={t('site.types.title')} note={t('site.types.note')}>
           <ScamTypes meta={meta.data} />
         </Block>
-        <div className="border-y border-line" style={{ background: 'radial-gradient(44rem 26rem at 20% 10%, var(--glow-1), transparent 70%), radial-gradient(40rem 24rem at 85% 90%, var(--glow-2), transparent 70%)' }}>
+        <div className="border-y border-line">
           <Block id="quiz" title={t('site.quiz.title')} note={t('site.quiz.note')} center>
             <Quiz />
           </Block>

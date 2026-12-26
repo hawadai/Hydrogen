@@ -8,7 +8,7 @@ export function Sidebar() {
   const { t } = useTranslation();
   return (
     <aside className="hidden w-60 shrink-0 lg:block">
-      <nav aria-label={t('site.nav.tools')} className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-2xl border border-line bg-card p-2">
+      <nav aria-label={t('site.nav.tools')} className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto glass rounded-2xl p-2">
         <ul>
           {MORE.map(({ key, to, icon: Icon }) => (
             <li key={to}>

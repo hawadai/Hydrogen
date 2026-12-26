@@ -47,7 +47,7 @@ export function ProvinceMap({ data, categoryName, selected, onFilter }: Props) {
           <svg viewBox={WIDER} className="h-auto w-full" role="group" aria-label={t('scam.map.title')}>
             <defs>
               <pattern id="hidden" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                <rect width="8" height="8" fill="var(--raised)" />
+                <rect width="8" height="8" fill="var(--map0)" />
                 <line x1="0" y1="0" x2="0" y2="8" stroke="var(--unknown)" strokeWidth="2" opacity="0.5" />
               </pattern>
             </defs>
@@ -100,7 +100,7 @@ export function ProvinceMap({ data, categoryName, selected, onFilter }: Props) {
               );
             })}
             <li className="flex items-center gap-1">
-              <span aria-hidden className="size-3 rounded-sm border border-line" style={{ background: 'repeating-linear-gradient(45deg, var(--raised) 0 2px, var(--unknown) 2px 3px)' }} />
+              <span aria-hidden className="size-3 rounded-sm border border-line" style={{ background: 'repeating-linear-gradient(45deg, var(--map0) 0 2px, var(--unknown) 2px 3px)' }} />
               {t('scam.map.hidden', { min: data.min_group })}
             </li>
           </ul>

@@ -20,7 +20,7 @@ export function ToolCard({ tool }: { tool: (typeof TOOLS)[number] }) {
   const Icon = tool.icon;
   return (
     <motion.div whileHover={{ y: -4 }} whileTap={{ scale: 0.99 }}>
-      <Link to={tool.to} className="group flex h-full flex-col rounded-2xl border border-line bg-card p-4 transition-colors sm:p-5 hover:border-electric">
+      <Link to={tool.to} className="group flex h-full flex-col glass rounded-2xl p-4 transition-colors sm:p-5 hover:border-electric">
         <div className="flex items-start justify-between">
           <span className={cx('flex size-11 items-center justify-center rounded-xl', tool.tint)}>
             <Icon className="size-6" aria-hidden />

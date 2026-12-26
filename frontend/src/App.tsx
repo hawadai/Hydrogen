@@ -21,6 +21,9 @@ export default function App() {
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
         <AppProvider>
+          <div aria-hidden className="mesh backdrop">
+            <div className="ribs" />
+          </div>
           <BrowserRouter>
             <AppRoutes />
           </BrowserRouter>

@@ -51,7 +51,7 @@ export default function Dashboard() {
 
       <ToolGrid />
 
-      <p className="flex items-start gap-3 rounded-2xl border border-cyan/40 bg-cyan/10 p-4">
+      <p className="flex items-start gap-3 rounded-2xl border border-cyan/40 bg-cyan/10 backdrop-blur-xl p-4">
         <Lightbulb className="mt-0.5 size-5 shrink-0 text-cyan" aria-hidden />
         <span>
           <strong>{t('dashboard.tip')}: </strong>

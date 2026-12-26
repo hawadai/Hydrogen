@@ -7,7 +7,7 @@ import { bucketLabel, number, rupees } from '../../utils/format';
 import { EmptyState } from '../ui/feedback';
 import { Chip, Section } from './shared';
 
-const tooltip = { contentStyle: { background: 'var(--raised)', border: '1px solid var(--line)', borderRadius: 10, color: 'var(--fg)' }, itemStyle: { color: 'var(--fg)' } };
+const tooltip = { contentStyle: { background: 'var(--glass-solid)', border: '1px solid var(--line)', borderRadius: 10, color: 'var(--fg)' }, itemStyle: { color: 'var(--fg)' } };
 const axis = { fill: 'var(--muted)', fontSize: 12 };
 const SLICES = ['var(--cat1)', 'var(--cat2)', 'var(--cat3)', 'var(--cat4)', 'var(--cat5)', 'var(--unknown)'];
 

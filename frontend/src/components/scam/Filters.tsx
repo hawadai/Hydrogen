@@ -31,7 +31,7 @@ export function Filters({ meta, values, onChange, onReset }: { meta: Meta; value
   const extra = ['platform', 'brand', 'risk', 'status', 'source', 'language', 'loss_min', 'loss_max'].some((k) => values[k as FilterKey]);
 
   return (
-    <search className="block rounded-2xl border border-line bg-card p-4" aria-label={t('scam.filters.title')}>
+    <search className="block glass rounded-2xl p-4" aria-label={t('scam.filters.title')}>
       <div role="group" aria-label={t('scam.filters.range')} className="flex flex-wrap gap-1.5">
         {['today', '7d', '30d', '90d', '12m', 'all', 'custom'].map((r) => <Chip key={r} active={range === r} onClick={() => onChange('range', r)}>{t(`scam.ranges.${r}`)}</Chip>)}
       </div>

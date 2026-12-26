@@ -18,9 +18,8 @@ export function Footer() {
     ['/contact', t('site.footer.contact')],
   ];
   return (
-    <footer className="relative overflow-hidden border-t border-line pb-20 lg:pb-0">
-      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(40rem 16rem at 20% 0%, var(--glow-1), transparent 70%), radial-gradient(36rem 14rem at 85% 100%, var(--glow-2), transparent 70%)' }} />
-      <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <footer className="border-t border-line bg-bg/45 pb-20 lg:pb-0">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <Logo />

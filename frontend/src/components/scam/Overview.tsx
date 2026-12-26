@@ -8,7 +8,7 @@ import { CountUp } from './shared';
 function Stat({ label, value, note, format, accent }: { label: string; value: number | null; note?: string; format?: (n: number) => string; accent?: string }) {
   const { t } = useTranslation();
   return (
-    <div className={cx('min-w-0 rounded-2xl border border-line bg-card p-4', accent)}>
+    <div className={cx('min-w-0 glass rounded-2xl p-4', accent)}>
       <p className="text-sm text-muted">{label}</p>
       <p className="mt-1 break-words text-2xl font-bold sm:text-3xl">{value === null ? <span className="text-base font-medium text-muted">{t('scam.cards.hidden')}</span> : <CountUp value={value} format={format} />}</p>
       {note && <p className="mt-1 text-xs text-muted">{note}</p>}
@@ -30,11 +30,11 @@ export function Overview({ data, categoryName }: { data: DashboardData; category
         <Stat label={t('scam.cards.loss')} value={c.loss} format={rupees} note={c.loss_reports ? t('scam.cards.selfReported', { total: number(c.loss_reports) }) : undefined} accent="border-t-2 border-t-electric" />
         <Stat label={t('scam.cards.highRisk')} value={data.high_risk_warnings} />
         <Stat label={t('scam.cards.awaiting')} value={c.awaiting} />
-        <div className="min-w-0 rounded-2xl border border-line bg-card p-4">
+        <div className="min-w-0 glass rounded-2xl p-4">
           <p className="text-sm text-muted">{t('scam.cards.top')}</p>
           <p className="mt-1 text-lg font-bold">{c.top_category ? categoryName(c.top_category) : t('scam.cards.none')}</p>
         </div>
-        <div className="min-w-0 rounded-2xl border border-line bg-card p-4">
+        <div className="min-w-0 glass rounded-2xl p-4">
           <p className="text-sm text-muted">{t('scam.cards.change')}</p>
           {c.change === null ? (
             <p className="mt-1 font-medium text-muted">{t('scam.cards.noBase')}</p>
@@ -46,7 +46,7 @@ export function Overview({ data, categoryName }: { data: DashboardData; category
           )}
         </div>
       </div>
-      <details className="rounded-2xl border border-line bg-card px-4">
+      <details className="glass rounded-2xl px-4">
         <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">{t('scam.cards.details')}</summary>
         <div className="grid grid-cols-2 gap-3 pb-3 lg:grid-cols-4">
           <Stat label={t('scam.cards.today')} value={c.today} />
