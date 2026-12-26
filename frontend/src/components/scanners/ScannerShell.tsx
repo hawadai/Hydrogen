@@ -26,7 +26,7 @@ export function AiConsent({ checked, onChange }: { checked: boolean; onChange: (
   if (!health?.ai_available && !health?.reputation_available) return <p className="text-xs text-muted">{t('common.aiOff')}</p>;
   return (
     <label className="flex min-h-11 cursor-pointer items-start gap-2.5 text-sm text-muted">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1 size-4 accent-[#2563eb]" />
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1 size-4 accent-[var(--accent)]" />
       {t('common.aiConsent')}
     </label>
   );

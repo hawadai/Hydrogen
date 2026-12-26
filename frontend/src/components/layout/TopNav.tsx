@@ -58,8 +58,8 @@ export function TopNav() {
     cx('relative flex min-h-11 items-center rounded-full px-3 text-sm font-medium transition-colors', isActive ? 'text-fg after:absolute after:inset-x-3 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-electric' : 'text-muted hover:text-fg');
 
   return (
-    <header ref={bar} className={cx('fixed inset-x-0 top-0 z-30 px-2 pt-2 sm:px-4 sm:pt-3', pathname === '/' && !scrolled && 'lg:px-10 lg:pt-9')}>
-      <div className={cx('mx-auto rounded-3xl border transition-colors duration-300', pathname === '/' ? 'max-w-6xl' : 'max-w-7xl', menu ? 'border-line bg-card shadow-2xl' : scrolled ? 'glass' : 'border-transparent')}>
+    <header ref={bar} className={cx('fixed inset-x-0 top-0 z-30 px-2 pt-2 sm:px-4 sm:pt-3', pathname === '/' && !scrolled && 'lg:px-[76px] lg:pt-9')}>
+      <div className={cx('mx-auto rounded-3xl border transition-colors duration-300', pathname === '/' ? 'max-w-[1340px]' : 'max-w-7xl', menu ? 'border-line bg-card shadow-2xl' : scrolled ? 'glass' : 'border-transparent')}>
         <div className="flex items-center gap-1 px-2 py-1 sm:gap-2 sm:px-3">
           <Logo />
           <nav aria-label={t('site.nav.main')} className="ml-4 hidden items-center lg:flex">

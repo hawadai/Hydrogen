@@ -22,7 +22,7 @@ const Context = createContext<AppState | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const { i18n } = useTranslation();
-  const [theme, setTheme] = useState<Theme>(() => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'));
+  const [theme, setTheme] = useState<Theme>(() => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'));
   const [historyEnabled, setHistory] = useState(() => load('cs.historyOn', false));
   const [health, setHealth] = useState<Health | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -31,11 +31,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem('cs.theme', theme);
-    } catch {
-      /* ignore */
-    }
   }, [theme]);
 
   useEffect(() => {
@@ -56,7 +51,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AppState>(
     () => ({
       theme,
-      toggleTheme: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')),
+      toggleTheme: () =>
+        setTheme((current) => {
+          const next = current === 'dark' ? 'light' : 'dark';
+          try {
+            localStorage.setItem('cs.look', next);
+          } catch {
+            /* ignore */
+          }
+          return next;
+        }),
       lang,
       setLang: (next) => void i18n.changeLanguage(next),
       historyEnabled,

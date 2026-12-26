@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, Siren } from 'lucide-react';
+import { ArrowRight, Siren } from 'lucide-react';
 import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
@@ -46,26 +46,30 @@ export default function Landing() {
       <SkipLink />
       <TopNav />
       <main id="main">
-        {/* the framed hero: edge to edge on phones, inset in the midnight page on larger screens */}
+        {/* the framed opening panel: large type on the left, the actions along the bottom */}
         <section className="sm:p-3 lg:p-6">
-          <div className="mesh mx-auto flex min-h-[calc(100svh-3.5rem)] max-w-[1440px] flex-col items-center justify-center border-line px-5 pb-20 pt-24 text-center sm:min-h-[calc(100svh-1.5rem)] sm:rounded-3xl sm:border sm:shadow-2xl lg:min-h-[calc(100svh-3rem)]">
-            <Reveal>
-              <h1 className="font-semibold leading-[1.08]" style={{ fontSize: 'clamp(2.75rem, 1.2rem + 7vw, 5.5rem)' }}>
+          <div className="mesh mx-auto flex min-h-[calc(100svh-3.5rem)] max-w-[1440px] flex-col justify-between gap-10 border-line px-5 pb-8 pt-28 sm:min-h-[calc(100svh-1.5rem)] sm:rounded-3xl sm:border sm:px-10 sm:pb-10 sm:shadow-2xl lg:min-h-[calc(100svh-3rem)] lg:px-16 lg:pt-36">
+            <div aria-hidden className="ribs" />
+            <span aria-hidden className="absolute right-8 top-1/3 hidden h-1/3 w-px bg-fg/25 sm:block lg:right-12" />
+            <Reveal className="my-auto lg:my-0">
+              <h1 className="font-semibold leading-[1.04]" style={{ fontSize: 'clamp(2.6rem, 0.8rem + 9vw, 7.5rem)' }}>
                 <span className="block">{t('site.hero.line1')}</span>
                 <span className="block">{t('site.hero.line2')}</span>
               </h1>
-              <p className="mx-auto mt-5 max-w-md text-base text-fg/85 sm:text-lg">{t('site.hero.lead')}</p>
-              <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center sm:gap-6">
-                <ButtonLink to="/#alerts" className="min-h-12 px-8">{t('site.hero.primary')}</ButtonLink>
+              <p className="mt-5 max-w-md text-base text-fg/85 sm:text-lg">{t('site.hero.lead')}</p>
+            </Reveal>
+            <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                <Link to="/#alerts" className="inline-flex min-h-12 items-center rounded-full border border-fg/50 px-8 text-sm font-semibold transition-colors hover:border-primary hover:bg-primary hover:text-on-primary">
+                  {t('site.hero.primary')}
+                </Link>
                 <Link to="/#types" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold">
                   <span className="text-link-arrow">{t('site.hero.secondary')}</span>
                   <ArrowRight className="size-4" aria-hidden />
                 </Link>
               </div>
-            </Reveal>
-            <a href="#alerts" aria-label={t('site.hero.scroll')} className="absolute bottom-5 flex size-11 items-center justify-center rounded-full border border-line text-fg/80 hover:text-fg">
-              <ChevronDown className="size-5" aria-hidden />
-            </a>
+              <p className="text-sm text-fg/70">{t('site.hero.note')}</p>
+            </div>
           </div>
         </section>
 

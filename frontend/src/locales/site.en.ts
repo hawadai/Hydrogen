@@ -4,7 +4,7 @@ export const siteEn = {
   hero: {
     line1: 'Stay Aware.', line2: 'Stay Safe.',
     lead: 'Recognise scams, protect your information and help make Nepal safer online.',
-    primary: 'Explore Scam Alerts', secondary: 'Learn How Scams Work', scroll: 'Go to the latest alerts',
+    primary: 'Explore Scam Alerts', secondary: 'Learn How Scams Work', note: 'Free to use. No account needed.',
   },
   alerts: {
     title: 'Latest Scam Alerts', note: 'Warnings our moderators have checked.', verified: 'Verified', news: 'News report',

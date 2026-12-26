@@ -11,7 +11,7 @@ export default function Settings() {
   const [confirm, setConfirm] = useState(false);
 
   const erase = () => {
-    ['cs.history', 'cs.historyOn', 'cs.academy', 'cs.lang', 'cs.theme'].forEach((key) => localStorage.removeItem(key));
+    ['cs.history', 'cs.historyOn', 'cs.academy', 'cs.lang', 'cs.look', 'cs.theme'].forEach((key) => localStorage.removeItem(key));
     setHistoryEnabled(false);
     setConfirm(false);
     toast(t('settings.erased'));
@@ -47,7 +47,7 @@ export default function Settings() {
             <span className="block font-semibold">{t('settings.history')}</span>
             <span className="text-sm text-muted">{t('settings.historyText')}</span>
           </span>
-          <input type="checkbox" checked={historyEnabled} onChange={(e) => setHistoryEnabled(e.target.checked)} className="size-6 shrink-0 accent-[#2563eb]" />
+          <input type="checkbox" checked={historyEnabled} onChange={(e) => setHistoryEnabled(e.target.checked)} className="size-6 shrink-0 accent-[var(--accent)]" />
         </label>
       </Card>
       <Card>
