@@ -67,7 +67,7 @@ export default function Academy() {
                   key={i}
                   aria-hidden
                   className="absolute left-1/2 top-16 size-2 rounded-sm"
-                  style={{ background: ['#0d8ea3', '#2fc4d3', '#7c86f5', '#9adfe2'][i % 4] }}
+                  style={{ background: ['var(--accent)', 'var(--mesh-3)', 'var(--cat4)', 'var(--mesh-4)'][i % 4] }}
                   initial={{ x: 0, y: 0, opacity: 1 }}
                   animate={{ x: Math.cos(i * 0.26) * (90 + (i % 3) * 40), y: Math.sin(i * 0.26) * (60 + (i % 4) * 25) + 60, opacity: 0, rotate: 240 }}
                   transition={{ duration: 1.3, ease: 'easeOut' }}

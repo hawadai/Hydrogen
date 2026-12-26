@@ -7,10 +7,16 @@ import type { Health, Lang } from '../types/api';
 import { load, save } from '../utils/storage';
 
 type Theme = 'dark' | 'light';
+export const COLOURS = ['green', 'blue'] as const;
+export type Colour = (typeof COLOURS)[number];
+/** The browser's own bar around the page. The same four are in public/theme.js. */
+const BAR = { green: { light: '#f4fbf8', dark: '#00130c' }, blue: { light: '#f5f9f9', dark: '#03090c' } };
 
 interface AppState {
   theme: Theme;
   toggleTheme: () => void;
+  colour: Colour;
+  setColour: (colour: Colour) => void;
   lang: Lang;
   setLang: (lang: Lang) => void;
   historyEnabled: boolean;
@@ -29,6 +35,7 @@ const Context = createContext<AppState | null>(null);
 export function AppProvider({ children }: { children: ReactNode }) {
   const { i18n } = useTranslation();
   const [theme, setTheme] = useState<Theme>(() => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'));
+  const [colour, setColour] = useState<Colour>(() => (document.documentElement.dataset.colour === 'blue' ? 'blue' : 'green'));
   const [historyEnabled, setHistory] = useState(() => load('cs.historyOn', false));
   const [health, setHealth] = useState<Health | null>(null);
   const [plan, setPlan] = useState<PlanInfo | null>(null);
@@ -39,8 +46,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#03090c' : '#f5f9f9');
-  }, [theme]);
+    document.documentElement.dataset.colour = colour;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR[colour][theme]);
+    document.querySelector('link[rel="icon"]')?.setAttribute('href', colour === 'blue' ? '/favicon.svg' : '/favicon-green.svg');
+  }, [theme, colour]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -80,6 +89,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
           }
           return next;
         }),
+      colour,
+      setColour: (next) => {
+        setColour(next);
+        try {
+          localStorage.setItem('cs.colour', next);
+        } catch {
+          /* ignore */
+        }
+      },
       lang,
       setLang: (next) => void i18n.changeLanguage(next),
       historyEnabled,
@@ -94,7 +112,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setPlan,
       refreshPlan,
     }),
-    [theme, lang, i18n, historyEnabled, health, toast, plan, planFailed, refreshPlan],
+    [theme, colour, lang, i18n, historyEnabled, health, toast, plan, planFailed, refreshPlan],
   );
 
   return (

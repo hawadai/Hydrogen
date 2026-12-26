@@ -149,7 +149,7 @@ function start(canvas: HTMLCanvasElement, onFail: () => void) {
   const resized = new ResizeObserver(fit);
   resized.observe(canvas);
   const themed = new MutationObserver(paint);
-  themed.observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  themed.observe(document.documentElement, { attributeFilter: ['data-theme', 'data-colour'] });
   window.addEventListener('pointermove', onMove, { passive: true });
   document.documentElement.addEventListener('pointerleave', onLeave);
   still.addEventListener('change', onStill);

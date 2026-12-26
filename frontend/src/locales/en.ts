@@ -313,6 +313,7 @@ export const en = {
   ],
   settings: {
     title: 'Settings', desc: 'Preferences are stored on this device.', theme: 'Theme', dark: 'Dark', light: 'Light',
+    colour: 'Colour theme', colourText: 'Works in both light and dark mode.', colours: { green: 'Emerald green', blue: 'Ocean blue' },
     history: 'Save scan history', historyText: 'Keeps outcomes only, never the content you scanned.',
     data: 'Local data', dataText: 'Removes history, quiz progress and preferences from this browser.', erase: 'Erase local data',
     eraseConfirm: 'Erase history, progress and preferences from this browser?', erased: 'Local data erased',
