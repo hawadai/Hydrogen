@@ -6,6 +6,17 @@ A digital-safety web app for people in Nepal: check links, messages, emails, pho
 QR codes, images, videos and data breaches, report scams, and recover from them. English, नेपाली and
 Romanized Nepali. No account and no paid API required.
 
+> **Switched off for now:** the AI Media Detector, Email Scanner, Phone Checker and Message
+> Scanner (replaced by the Screenshot Checker) are not on the website, and the `detector` service is not deployed. Their code is kept, so parts of this page that
+> describe them apply only once they are restored.
+
+## Demo in one click (Windows)
+
+Install [Python 3.12](https://www.python.org/downloads/) and [Node.js 22+](https://nodejs.org/), then
+double-click **`Start CyberSaathi Demo.cmd`**. The first start needs the internet and takes several
+minutes; later starts are quick. The media page opens by itself, with 10 sample pictures and 6 sample
+videos to click. Keep the window open, and close it to stop the demo.
+
 ## Run it locally
 
 Needs Python 3.12+ and Node.js 22+. Run the two parts in two terminals, from this folder.
@@ -17,14 +28,24 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
 Copy-Item .env.example .env
-.\.venv\Scripts\python fetch_phishing_list.py
+.\.venv\Scripts\python prepare.py
 .\.venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
 ```
 
-`fetch_phishing_list.py` saves a copy of the public
-[Phishing.Database](https://github.com/Phishing-Database/Phishing.Database) list (MIT) for the link
-check. It is about 15 MB and can take several minutes. Without it the app still runs and says the
-list was not checked. Run it again for a newer copy, then restart the backend.
+`prepare.py` downloads the free threat lists the scanners compare against. No account or API key is
+needed. A source that is offline is reported and skipped, and the app says on screen that it was not
+checked.
+
+| List | Used for | From |
+|---|---|---|
+| [PhishDestroy Primary Live](https://github.com/phishdestroy/destroylist) | Links, emails, messages, QR codes | GitHub |
+| [Phishing.Database](https://github.com/Phishing-Database/Phishing.Database) (MIT) | The same, as a second source | phish.co.za, about 15 MB, can be slow or refuse |
+| [FTC unwanted-call complaints](https://www.ftc.gov/policy-notices/open-government/data-sets/do-not-call-data) | US phone numbers only; reports are unverified | ftc.gov, latest five daily files |
+
+**Daily updates.** While the API is running it refreshes any list older than a day by itself (set
+`LIST_AUTO_UPDATE=0` to switch this off). To refresh right away, or from your own scheduler, run
+`python update_lists.py` in `backend`. Some checks come from ScannerKit Free 4.0, kept in
+`backend/app/scannerkit` and translated into the app's wording by `backend/app/detectors/kit.py`.
 
 **Frontend** (http://localhost:5173)
 
@@ -55,15 +76,60 @@ On macOS or Linux use `.venv/bin/python` in place of `.\.venv\Scripts\python`, a
 > Windows: if `python -m venv` or `npm install` fails inside a deeply nested folder, move the
 > project somewhere with a short path such as `C:\dev\CyberSaathi`.
 
+## Privacy Cleanup
+
+After a breach check: exposure severity, a security checklist, guided removal requests, a letter
+generator and a request tracker. Nothing is sent to other companies, and removals are never reported as
+verified. The live site needs a hosted database for progress to persist. Details, database migration and
+settings: [docs/PRIVACY_CLEANUP.md](docs/PRIVACY_CLEANUP.md).
+
+## Screenshot checker
+
+Upload a screenshot of a message, chat or payment. The words are read **in the browser** (Tesseract,
+English and Nepali) and can be corrected before checking. The server applies the scam rules to them,
+checks up to two website names with the services below, and reads the picture file for an editing
+record. The picture is not kept.
+
+- It **cannot tell whether a screenshot is real**, and says so. A missing editing record proves nothing.
+- Payment screenshots always get the advice to check your own wallet or bank app.
+- Optional, off by default: the redacted words are compared with [scamdb.dev](https://scamdb.dev/)
+  (free, no key, 10 checks a day per visitor, data CC BY 4.0). Names are not redacted.
+
+## Online link checks
+
+The link scanner can also ask these free services (`backend/app/services/link_reputation.py`). No keys
+are needed. The visitor can untick it, **only the website name is sent**, and the page is never opened.
+
+| Service | What it is | Limits of use |
+|---|---|---|
+| Cloudflare Security, Quad9, CleanBrowsing | Security DNS filters | Public resolvers |
+| PhishDestroy live, Sinking Yachts, FishFish, PhishStats | Scam and phishing databases | Free and rate limited; can be offline |
+| [OpenPhish community feed](https://openphish.com/) | List downloaded hourly, nothing sent | Non-commercial use |
+| [rdap.org](https://rdap.org/) | When the domain was registered | Many country endings, such as `.com.np`, do not say |
+
+Google Safe Browsing, VirusTotal, URLhaus and PhishTank need account keys and are not used by default
+(Safe Browsing turns on if you set its key). Check each service's terms before commercial use.
+
 ## Data breach check
 
-The Data Breach Check page calls two free services straight from the visitor's browser, so this
-app never receives what is typed:
+The Data Breach Check page asks several free services about an email address and groups the answers
+by website. No API keys are needed. The page says which services receive the address before the
+visitor presses Check; nothing is stored or logged.
 
-- [XposedOrNot](https://xposedornot.com/) looks up an email address. Its terms require credit and
-  no revenue, and its free limits are 25 lookups an hour and 100 a day per visitor address.
-- [Have I Been Pwned](https://haveibeenpwned.com/) supplies the list of breached websites
-  (CC BY 4.0, credited on the page).
+| Service | How it is called | What it receives |
+|---|---|---|
+| [XposedOrNot](https://xposedornot.com/) | Visitor's browser | The address. Free limit: 25 an hour, 100 a day per visitor; credit required, no revenue |
+| [LeakCheck](https://leakcheck.io/) | `POST /api/breach/leakcheck` | The first 24 characters of a hash of it |
+| [Orelys](https://docs.orelys.io/data-breaches/breach-search) | `POST /api/breach/orelys` | The address |
+| [ProjectDiscovery](https://docs.projectdiscovery.io/api-reference/leaks/get-email-stats) | `POST /api/breach/projectdiscovery` | The address. Only "flagged or not" is kept |
+| [InfoSearch](https://infosearch.io/docs) | `POST /api/breach/infosearch` | The address, only if the service answers a sample one first |
+
+The server side comes from the LeakLens widget (`backend/app/services/breach_sources.py`). Its four
+services that need paid-account keys (Abstract, Encrata, IPQS, Enzoic) are not included. Check each
+provider's terms and limits before real public use.
+
+[Have I Been Pwned](https://haveibeenpwned.com/) supplies the list of breached websites (CC BY 4.0,
+credited on the page), also used to describe matching sites.
 
 ## Test and build
 
@@ -114,13 +180,19 @@ npx vercel env add IDENTIFIER_HASH_KEY production
 npx vercel --prod
 ```
 
-Use a long random string for `IDENTIFIER_HASH_KEY`. On Vercel, **community reports and report
-lookups are temporary**: the database lives in temporary storage that is erased when the server
-restarts, and two visitors may be served by different copies. Demo data is recreated each time.
+Use a long random string for `IDENTIFIER_HASH_KEY`. Set `DATABASE_URL` to a hosted Postgres
+database: without it, reports are kept in temporary storage that is erased when the server restarts.
+The Scam Dashboard needs two more settings, see [docs/SCAM_DASHBOARD.md](docs/SCAM_DASHBOARD.md).
 Uploads are limited to 4 MB there.
 
-The build also saves the phishing list and, for the `detector` service, downloads the model files.
-The detector needs `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` set on the project, and on Vercel allows 6
+The build also downloads the threat lists and, for the `detector` service, the model files. A
+hosted copy starts from the lists saved at publish time; the running server tries to refresh them
+daily, but a serverless host can pause that, so publish again now and then to be sure.
+
+**Before publishing**, run `python prepare.py` in `backend`. ftc.gov refused downloads from Vercel
+when this was tried, so the US phone complaint list on the live site is the copy from your computer.
+It is marked out of date on screen once it ages, and only publishing again renews it.
+The detector needs `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` set on the project, and on Vercel allows 30
 scans a minute per visitor. It installs from `detector/pyproject.toml`, which swaps in the headless
 OpenCV package because the server has no desktop graphics library.
 
@@ -145,15 +217,16 @@ address. This route has not been tried on a live host.
   here. Do not treat a score as proof. Only two public watermark patterns are checked, and no
   audio or lip-sync analysis is done. Review the model licences before public use.
 - The detector has no sign-in. See [detector/README.md](detector/README.md) before hosting it.
-- The phishing list is only as new as the last build or download, and new scam sites are often
-  missing from it. A missing address is not proof of safety.
-- Breach results depend on what the two outside services know, and they can be unavailable or
+- The threat lists are only as new as the last download, and new scam sites are often missing
+  from them. A missing address or number is not proof of safety. Phone complaint data covers the US
+  only, and the extra message rules from ScannerKit are English only.
+- Breach results depend on what the outside services know, and they can be unavailable or
   rate limited.
 - OCR runs in the browser but downloads Tesseract and language files from a CDN on first use.
   Accuracy on Nepali screenshots has not been measured (only English was tried).
 - Live camera QR scanning was not tested on a real device; image upload was.
-- Community reports are unverified and there is no moderation screen. To hide an abusive
-  report set its `verification_status` to `rejected` in the database.
+- Community reports stay private until a moderator approves them at `/admin`, so someone has to
+  check that screen regularly.
 - Rate limiting is in memory and per process.
 - Nepali wording should be reviewed by a native speaker before public release.
 - Support contacts were checked on 2026-12-26. Khalti's site blocked the check, so no Khalti
@@ -162,4 +235,4 @@ address. This route has not been tried on a live host.
 ## Documentation
 
 [API](docs/API.md) · [Architecture](docs/ARCHITECTURE.md) · [Demo script](docs/DEMO.md) ·
-[Design system](docs/DESIGN_SYSTEM.md)
+[Design system](docs/DESIGN_SYSTEM.md) · [Scam Dashboard](docs/SCAM_DASHBOARD.md)

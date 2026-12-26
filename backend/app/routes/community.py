@@ -1,28 +1,16 @@
 """Community reports, academy and emergency endpoints."""
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from ..data.academy import grade, question_view
 from ..data.emergency import INCIDENTS, incident_view
 from ..database import get_db
-from ..middleware.security import client_ip
-from ..schemas import CATEGORIES, PROVINCES, Category, Lang, Province, QuizSubmit, ReportCreate
+from ..schemas import CATEGORIES, PROVINCES, Category, Lang, Province, QuizSubmit
 from ..services import reports as service
 
 router = APIRouter(prefix="/api")
-
-
-@router.post("/reports", status_code=201, tags=["reports"])
-def submit_report(data: ReportCreate, request: Request, db: Session = Depends(get_db)):
-    if data.website:  # honeypot: answer like success, store nothing
-        return {"success": True, "report": None}
-    try:
-        report = service.create_report(db, data, client_ip(request))
-    except service.DuplicateReport:
-        raise HTTPException(409, "This report was already received. Thank you.") from None
-    return {"success": True, "report": service.public_view(report)}
 
 
 @router.get("/reports", tags=["reports"])

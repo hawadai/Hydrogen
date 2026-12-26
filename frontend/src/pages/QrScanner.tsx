@@ -14,13 +14,14 @@ import { EXAMPLES } from '../utils/examples';
 
 export default function QrScanner() {
   const { t } = useTranslation();
-  const { toast } = useApp();
+  const { toast, health } = useApp();
   const navigate = useNavigate();
   const scan = useScan();
   const [content, setContent] = useState('');
   const [consent, setConsent] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [camera, setCamera] = useState(false);
+  const [onServer, setOnServer] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const controls = useRef<IScannerControls | null>(null);
 
@@ -35,27 +36,33 @@ export default function QrScanner() {
   };
 
   const found = (value: string) => {
+    setOnServer(false);
     setContent(value.slice(0, 4096));
     setProblem(null);
     scan.reset();
     submit(value.slice(0, 4096));
   };
 
-  const decodeImage = async (source: string) => {
+  /** Read in the browser first, so the picture normally never leaves the device. */
+  const decodeImage = async (source: string, file?: File) => {
     try {
       const result = await new BrowserQRCodeReader().decodeFromImageUrl(source);
       found(result.getText());
     } catch {
       setContent('');
       scan.reset();
-      setProblem(t('qr.notFound'));
+      if (!file || file.size > (health?.max_upload_mb ?? 8) * 1024 * 1024) return setProblem(t('qr.notFound'));
+      setProblem(null);
+      setOnServer(true);
+      void scan.run(() => api.scanQrImage(file));
     }
   };
 
   const onFile = async (file: File) => {
     stop();
+    setOnServer(false);
     const url = URL.createObjectURL(file);
-    await decodeImage(url);
+    await decodeImage(url, file);
     URL.revokeObjectURL(url);
   };
 
@@ -89,7 +96,8 @@ export default function QrScanner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [camera]);
 
-  const details = scan.result?.details as { kind?: string; merchant?: string; city?: string; amount?: string; currency?: string } | undefined;
+  const details = scan.result?.details as { kind?: string; content?: string; merchant?: string; city?: string; amount?: string; currency?: string } | undefined;
+  const decoded = content || details?.content || '';
 
   return (
     <ScannerShell
@@ -137,7 +145,8 @@ export default function QrScanner() {
               {problem}
             </p>
           )}
-          {content && <Textarea label={t('qr.decoded')} value={content} readOnly className="min-h-24 break-all font-mono text-sm" />}
+          {onServer && <p role="status" className="text-sm text-muted">{t('qr.serverRead')}</p>}
+          {decoded && <Textarea label={t('qr.decoded')} value={decoded} readOnly className="min-h-24 break-all font-mono text-sm" />}
           <AiConsent checked={consent} onChange={setConsent} />
         </>
       }
@@ -149,7 +158,7 @@ export default function QrScanner() {
               setContent('');
               scan.reset();
             }}
-            onReport={() => navigate('/report-scam', { state: { type: details?.kind === 'url' ? 'url' : 'payment', category: categoryFor(scan.result!.indicators), identifier: details?.kind === 'url' ? content : '' } })}
+            onReport={() => navigate('/report-scam', { state: { type: details?.kind === 'url' ? 'url' : 'payment', category: categoryFor(scan.result!.indicators), identifier: details?.kind === 'url' ? decoded : '' } })}
           >
             {details?.kind === 'payment' && (
               <div className="rounded-xl border border-moderate/50 bg-moderate/10 p-4">

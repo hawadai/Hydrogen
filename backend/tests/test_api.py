@@ -1,4 +1,6 @@
 import io
+import itertools
+import json
 import os
 import tempfile
 
@@ -10,13 +12,25 @@ os.environ["IDENTIFIER_HASH_KEY"] = "test-key"
 os.environ["GEMINI_API_KEY"] = ""
 os.environ["SAFE_BROWSING_API_KEY"] = ""
 os.environ["PHISHING_LIST_PATH"] = "no-phishing-list-in-tests"
+os.environ["LIST_AUTO_UPDATE"] = "0"
+os.environ["SCANNER_DATA_DIR"] = tempfile.mkdtemp()
 
 from fastapi.testclient import TestClient  # noqa: E402
 from PIL import Image, PngImagePlugin  # noqa: E402
 
+from sqlalchemy import select  # noqa: E402
+
 from app.config import settings  # noqa: E402
+from app.database import SessionLocal  # noqa: E402
 from app.main import app  # noqa: E402
 from app.middleware.security import limiter  # noqa: E402
+from app.models.dashboard import ReportDetail  # noqa: E402
+from app.services import challenge  # noqa: E402
+from app.scannerkit import reputation  # noqa: E402
+
+# A tiny stand-in threat list, so "not listed" means something. No real list is read by these tests.
+reputation.BUNDLED = reputation.ROOT / "no-bundled-lists"
+reputation.save_index("domains", ["flagged.example"])
 
 
 @pytest.fixture(scope="module")
@@ -28,6 +42,22 @@ def client():
 @pytest.fixture(autouse=True)
 def reset_limits():
     limiter.hits.clear()
+
+
+def send_report(client, **fields):
+    """Submits a report the way the form does, solving the spam check first."""
+    ticket = client.get("/api/dashboard/challenge").json()["token"]
+    nonce = next(str(n) for n in itertools.count() if challenge.solved(ticket, str(n)))
+    body = {"category": "other", "description": "A fictional report used only by the tests.", "consent": True,
+            "challenge": ticket, "nonce": nonce, **fields}
+    return client.post("/api/dashboard/report", data={"data": json.dumps(body)})
+
+
+def approve_all():
+    with SessionLocal() as db:
+        for detail in db.scalars(select(ReportDetail).where(ReportDetail.moderation_status == "pending")):
+            detail.moderation_status = "approved"
+        db.commit()
 
 
 def url(client, value):
@@ -175,16 +205,17 @@ def test_demo_phone_only_with_demo_flag(client):
 
 
 def test_report_privacy_duplicates_and_lookup(client):
-    body = {"scam_type": "phone", "scam_category": "otp", "identifier": "9812345678",
-            "description": "Caller from 9812345678 asked for OTP 445566 and emailed a@b.com", "province": "bagmati"}
-    created = client.post("/api/reports", json=body)
-    assert created.status_code == 201
-    report = created.json()["report"]
-    for secret in ("9812345678", "445566", "a@b.com"):
-        assert secret not in str(report)
-    assert client.post("/api/reports", json=body).status_code == 409
+    fields = {"category": "otp", "identifier": "9812345678", "identifier_type": "phone", "province": "bagmati",
+              "description": "Caller from 9812345678 asked for OTP 445566 and emailed a@b.com"}
+    created = send_report(client, **fields)
+    assert created.status_code == 201 and created.json()["reference"].startswith("NS-")
+    assert send_report(client, **fields).status_code == 409
+    assert client.get("/api/reports").json()["total"] == 0  # nothing is public before review
+    approve_all()
     found = client.get("/api/reports", params={"q": "9812345678"}).json()
     assert found["total"] == 1
+    for secret in ("9812345678", "445566", "a@b.com"):
+        assert secret not in str(found)
     assert client.post("/api/scan/phone", json={"number": "9812345678"}).json()["risk_level"] == "moderate"
 
 
@@ -201,9 +232,7 @@ def test_search_is_not_injectable(client):
 
 
 def test_report_rate_limit(client):
-    statuses = [client.post("/api/reports", json={
-        "scam_type": "other", "scam_category": "other",
-        "description": f"A distinct fictional report number {i} for limits"}).status_code for i in range(7)]
+    statuses = [send_report(client, description=f"A distinct fictional report number {i} for limits").status_code for i in range(7)]
     assert statuses[-1] == 429
 
 

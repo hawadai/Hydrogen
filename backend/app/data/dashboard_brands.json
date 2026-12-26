@@ -1,0 +1,462 @@
+[
+ {
+  "slug": "esewa",
+  "name": "eSewa",
+  "official_url": "https://esewa.com.np/",
+  "keywords": [
+   "esewa",
+   "ईसेवा",
+   "इसेवा"
+  ],
+  "methods": {
+   "en": [
+    "Fake reward or cashback messages",
+    "Calls asking for OTP or MPIN"
+   ],
+   "ne": [
+    "नक्कली पुरस्कार सन्देश",
+    "OTP वा MPIN माग्ने कल"
+   ]
+  },
+  "precautions": {
+   "en": [
+    "Never share OTP or MPIN",
+    "Check balance in the official app"
+   ],
+   "ne": [
+    "OTP वा MPIN नदिनुहोस्",
+    "आधिकारिक एपमा रकम जाँच्नुहोस्"
+   ]
+  }
+ },
+ {
+  "slug": "khalti",
+  "name": "Khalti",
+  "official_url": "https://khalti.com/",
+  "keywords": [
+   "khalti",
+   "खल्ती"
+  ],
+  "methods": {
+   "en": [
+    "Fake reward or cashback messages",
+    "Calls asking for OTP or MPIN"
+   ],
+   "ne": [
+    "नक्कली पुरस्कार सन्देश",
+    "OTP वा MPIN माग्ने कल"
+   ]
+  },
+  "precautions": {
+   "en": [
+    "Never share OTP or MPIN",
+    "Check balance in the official app"
+   ],
+   "ne": [
+    "OTP वा MPIN नदिनुहोस्",
+    "आधिकारिक एपमा रकम जाँच्नुहोस्"
+   ]
+  }
+ },
+ {
+  "slug": "imepay",
+  "name": "IME Pay",
+  "official_url": "https://www.imepay.com.np/",
+  "keywords": [
+   "ime pay",
+   "imepay"
+  ],
+  "methods": {
+   "en": [
+    "Fake reward or cashback messages",
+    "Calls asking for OTP or MPIN"
+   ],
+   "ne": [
+    "नक्कली पुरस्कार सन्देश",
+    "OTP वा MPIN माग्ने कल"
+   ]
+  },
+  "precautions": {
+   "en": [
+    "Never share OTP or MPIN",
+    "Check balance in the official app"
+   ],
+   "ne": [
+    "OTP वा MPIN नदिनुहोस्",
+    "आधिकारिक एपमा रकम जाँच्नुहोस्"
+   ]
+  }
+ },
+ {
+  "slug": "fonepay",
+  "name": "Fonepay",
+  "official_url": "https://fonepay.com/",
+  "keywords": [
+   "fonepay",
+   "फोनपे"
+  ],
+  "methods": {
+   "en": [
+    "Fake reward or cashback messages",
+    "Calls asking for OTP or MPIN"
+   ],
+   "ne": [
+    "नक्कली पुरस्कार सन्देश",
+    "OTP वा MPIN माग्ने कल"
+   ]
+  },
+  "precautions": {
+   "en": [
+    "Never share OTP or MPIN",
+    "Check balance in the official app"
+   ],
+   "ne": [
+    "OTP वा MPIN नदिनुहोस्",
+    "आधिकारिक एपमा रकम जाँच्नुहोस्"
+   ]
+  }
+ },
+ {
+  "slug": "connectips",
+  "name": "ConnectIPS",
+  "official_url": "https://connectips.com/",
+  "keywords": [
+   "connectips",
+   "connect ips"
+  ],
+  "methods": {
+   "en": [
+    "Card or account blocked messages",
+    "Fake login pages"
+   ],
+   "ne": [
+    "कार्ड वा खाता ब्लक सन्देश",
+    "नक्कली लगइन पेज"
+   ]
+  },
+  "precautions": {
+   "en": [
+    "Call the number on your card",
+    "Never share card details"
+   ],
+   "ne": [
+    "कार्डको नम्बरमा फोन गर्नुहोस्",
+    "कार्ड विवरण नदिनुहोस्"
+   ]
+  }
+ },
+ {
+  "slug": "ntc",
+  "name": "Nepal Telecom",
+  "official_url": "https://www.ntc.net.np/",
+  "keywords": [
+   "nepal telecom",
+   "ntc",
+   "नेपाल टेलिकम"
+  ],
+  "methods": {
+   "en": [
+    "Prize or recharge offers by SMS",
+    "Requests to dial unknown codes"
+   ],
+   "ne": [
+    "पुरस्कार वा रिचार्ज SMS",
+    "अपरिचित कोड डायल गर्न भन्ने"
+   ]
+  },
+  "precautions": {
+   "en": [
+    "Confirm offers on the official site",
+    "Do not dial codes sent by strangers"
+   ],
+   "ne": [
+    "आधिकारिक साइटमा पुष्टि गर्नुहोस्",
+    "अपरिचितले पठाएको कोड डायल नगर्नुहोस्"
+   ]
+  }
+ },
+ {
+  "slug": "ncell",
+  "name": "Ncell",
+  "official_url": "https://www.ncell.com.np/",
+  "keywords": [
+   "ncell",
+   "एनसेल"
+  ],
+  "methods": {
+   "en": [
+    "Prize or recharge offers by SMS",
+    "Requests to dial unknown codes"
+   ],
+   "ne": [
+    "पुरस्कार वा रिचार्ज SMS",
+    "अपरिचित कोड डायल गर्न भन्ने"
+   ]
+  },
+  "precautions": {
+   "en": [
+    "Confirm offers on the official site",
+    "Do not dial codes sent by strangers"
+   ],
+   "ne": [
+    "आधिकारिक साइटमा पुष्टि गर्नुहोस्",
+    "अपरिचितले पठाएको कोड डायल नगर्नुहोस्"
+   ]
+  }
+ },
+ {
+  "slug": "daraz",
+  "name": "Daraz Nepal",
+  "official_url": "https://www.daraz.com.np/",
+  "keywords": [
+   "daraz",
+   "दराज"
+  ],
+  "methods": {
+   "en": [
+    "Fake offers and parcel fees"
+   ],
+   "ne": [
+    "नक्कली अफर र पार्सल शुल्क"
+   ]
+  },
+  "precautions": {
+   "en": [
+    "Order only in the official app"
+   ],
+   "ne": [
+    "आधिकारिक एपबाट मात्र अर्डर गर्नुहोस्"
+   ]
+  }
+ },
+ {
+  "slug": "banks",
+  "name": "Nepalese banks and financial institutions",
+  "official_url": "https://www.nrb.org.np/",
+  "keywords": [
+   "bank",
+   "बैंक"
+  ],
+  "methods": {
+   "en": [
+    "Card or account blocked messages",
+    "Fake login pages"
+   ],
+   "ne": [
+    "कार्ड वा खाता ब्लक सन्देश",
+    "नक्कली लगइन पेज"
+   ]
+  },
+  "precautions": {
+   "en": [
+    "Call the number on your card",
+    "Never share card details"
+   ],
+   "ne": [
+    "कार्डको नम्बरमा फोन गर्नुहोस्",
+    "कार्ड विवरण नदिनुहोस्"
+   ]
+  }
+ },
+ {
+  "slug": "police",
+  "name": "Nepal Police",
+  "official_url": "https://www.nepalpolice.gov.np/",
+  "keywords": [
+   "nepal police",
+   "cyber bureau",
+   "प्रहरी"
+  ],
+  "methods": {
+   "en": [
+    "Threats of arrest or fines",
+    "Fake notices"
+   ],
+   "ne": [
+    "पक्राउ वा जरिवानाको धम्की",
+    "नक्कली सूचना"
+   ]
+  },
+  "precautions": {
+   "en": [
+    "Visit the office or official site",
+    "Do not pay into personal accounts"
+   ],
+   "ne": [
+    "कार्यालय वा आधिकारिक साइट जानुहोस्",
+    "व्यक्तिगत खातामा नतिर्नुहोस्"
+   ]
+  }
+ },
+ {
+  "slug": "government",
+  "name": "Government departments",
+  "official_url": null,
+  "keywords": [
+   "government",
+   "department",
+   "सरकार"
+  ],
+  "methods": {
+   "en": [
+    "Threats of arrest or fines",
+    "Fake notices"
+   ],
+   "ne": [
+    "पक्राउ वा जरिवानाको धम्की",
+    "नक्कली सूचना"
+   ]
+  },
+  "precautions": {
+   "en": [
+    "Visit the office or official site",
+    "Do not pay into personal accounts"
+   ],
+   "ne": [
+    "कार्यालय वा आधिकारिक साइट जानुहोस्",
+    "व्यक्तिगत खातामा नतिर्नुहोस्"
+   ]
+  }
+ },
+ {
+  "slug": "facebook",
+  "name": "Facebook",
+  "official_url": "https://www.facebook.com/",
+  "keywords": [
+   "facebook",
+   "फेसबुक"
+  ],
+  "methods": {
+   "en": [
+    "Cloned profiles",
+    "Fake verification or giveaway links"
+   ],
+   "ne": [
+    "नक्कली प्रोफाइल",
+    "नक्कली भेरिफिकेसन वा उपहार लिंक"
+   ]
+  },
+  "precautions": {
+   "en": [
+    "Turn on two-step sign-in",
+    "Verify requests by phone"
+   ],
+   "ne": [
+    "दुई चरण लगइन खोल्नुहोस्",
+    "फोनबाट पुष्टि गर्नुहोस्"
+   ]
+  }
+ },
+ {
+  "slug": "instagram",
+  "name": "Instagram",
+  "official_url": "https://www.instagram.com/",
+  "keywords": [
+   "instagram"
+  ],
+  "methods": {
+   "en": [
+    "Cloned profiles",
+    "Fake verification or giveaway links"
+   ],
+   "ne": [
+    "नक्कली प्रोफाइल",
+    "नक्कली भेरिफिकेसन वा उपहार लिंक"
+   ]
+  },
+  "precautions": {
+   "en": [
+    "Turn on two-step sign-in",
+    "Verify requests by phone"
+   ],
+   "ne": [
+    "दुई चरण लगइन खोल्नुहोस्",
+    "फोनबाट पुष्टि गर्नुहोस्"
+   ]
+  }
+ },
+ {
+  "slug": "whatsapp",
+  "name": "WhatsApp",
+  "official_url": "https://www.whatsapp.com/",
+  "keywords": [
+   "whatsapp",
+   "ह्वाट्सएप"
+  ],
+  "methods": {
+   "en": [
+    "Cloned profiles",
+    "Fake verification or giveaway links"
+   ],
+   "ne": [
+    "नक्कली प्रोफाइल",
+    "नक्कली भेरिफिकेसन वा उपहार लिंक"
+   ]
+  },
+  "precautions": {
+   "en": [
+    "Turn on two-step sign-in",
+    "Verify requests by phone"
+   ],
+   "ne": [
+    "दुई चरण लगइन खोल्नुहोस्",
+    "फोनबाट पुष्टि गर्नुहोस्"
+   ]
+  }
+ },
+ {
+  "slug": "tiktok",
+  "name": "TikTok",
+  "official_url": "https://www.tiktok.com/",
+  "keywords": [
+   "tiktok",
+   "टिकटक"
+  ],
+  "methods": {
+   "en": [
+    "Cloned profiles",
+    "Fake verification or giveaway links"
+   ],
+   "ne": [
+    "नक्कली प्रोफाइल",
+    "नक्कली भेरिफिकेसन वा उपहार लिंक"
+   ]
+  },
+  "precautions": {
+   "en": [
+    "Turn on two-step sign-in",
+    "Verify requests by phone"
+   ],
+   "ne": [
+    "दुई चरण लगइन खोल्नुहोस्",
+    "फोनबाट पुष्टि गर्नुहोस्"
+   ]
+  }
+ },
+ {
+  "slug": "other",
+  "name": "Other organisation",
+  "official_url": null,
+  "keywords": [],
+  "methods": {
+   "en": [
+    "Cloned profiles",
+    "Fake verification or giveaway links"
+   ],
+   "ne": [
+    "नक्कली प्रोफाइल",
+    "नक्कली भेरिफिकेसन वा उपहार लिंक"
+   ]
+  },
+  "precautions": {
+   "en": [
+    "Turn on two-step sign-in",
+    "Verify requests by phone"
+   ],
+   "ne": [
+    "दुई चरण लगइन खोल्नुहोस्",
+    "फोनबाट पुष्टि गर्नुहोस्"
+   ]
+  }
+ }
+]

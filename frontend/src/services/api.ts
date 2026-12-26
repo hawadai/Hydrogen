@@ -1,7 +1,7 @@
 import axios from 'axios';
 import i18n from '../locales';
 import type {
-  Category, DeepReport, DetectorHealth, EmergencyPlan, Health, IncidentType, Lang, Province, Question, QuizResult, Report, ReportInput,
+  Category, DeepReport, DetectorHealth, EmergencyPlan, Health, IncidentType, Lang, Province, Question, QuizResult, Report,
   ScanResult, Stats,
 } from '../types/api';
 
@@ -27,16 +27,33 @@ export function errorMessage(error: unknown): string {
 const scan = (path: string, body: Record<string, unknown>) =>
   client.post<ScanResult>(`/scan/${path}`, { ...body, language: currentLang() }).then((r) => r.data);
 
+const upload = (path: string, file: File) => {
+  const form = new FormData();
+  form.append('file', file);
+  form.append('language', currentLang());
+  return client.post<ScanResult>(`/scan/${path}`, form).then((r) => r.data);
+};
+
 export const api = {
   health: () => client.get<Health>('/health').then((r) => r.data),
-  scanUrl: (url: string, allow_external_ai: boolean) => scan('url', { url, allow_external_ai }),
+  scanUrl: (url: string, allow_external_ai: boolean, online_check = false) => scan('url', { url, allow_external_ai, online_check }),
   scanMessage: (text: string, platform: string, allow_external_ai: boolean) =>
     scan('message', { text, platform, allow_external_ai }),
   scanEmail: (input: { sender: string; subject: string; body: string; attachments: string[] }, allow_external_ai: boolean) =>
     scan('email', { ...input, allow_external_ai }),
   scanPhone: (number: string, country_code: string, include_demo: boolean) =>
     scan('phone', { number, country_code, include_demo }),
+  scanScreenshot: (file: File | null, text: string, online_check: boolean) => {
+    const form = new FormData();
+    if (file) form.append('file', file);
+    form.append('text', text);
+    form.append('online_check', String(online_check));
+    form.append('language', currentLang());
+    return client.post<ScanResult>('/scan/screenshot', form).then((r) => r.data);
+  },
   scanQr: (content: string, allow_external_ai: boolean) => scan('qr', { content, allow_external_ai }),
+  scanQrImage: (file: File) => upload('qr/image', file),
+  scanEmailFile: (file: File) => upload('email/file', file),
   scanMedia: (file: File, onProgress: (percent: number) => void) => {
     const form = new FormData();
     form.append('file', file);
@@ -60,7 +77,6 @@ export const api = {
   reports: (params: { q?: string; category?: Category; province?: Province; sort?: string; demo: boolean; limit?: number; offset?: number }) =>
     client.get<{ items: Report[]; total: number }>('/reports', { params }).then((r) => r.data),
   stats: (demo: boolean) => client.get<Stats>('/reports/stats', { params: { demo } }).then((r) => r.data),
-  submitReport: (input: ReportInput) => client.post('/reports', input).then((r) => r.data),
   questions: () =>
     client.get<{ questions: Question[] }>('/academy/questions', { params: { language: currentLang() } }).then((r) => r.data.questions),
   answer: (id: string, choice: number) =>

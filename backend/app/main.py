@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.exc import DBAPIError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .config import settings
@@ -14,17 +15,25 @@ from .detectors.media import InvalidImage
 from .detectors.phone import InvalidPhone
 from .detectors.url import InvalidUrl
 from .middleware.security import error, security_middleware
-from .routes import community, scan
+from .routes import admin, breach, cleanup, community, dashboard, jobs, scan
+from .services import dashboard_core, list_updater, removal_registry
 
 log = logging.getLogger("cybersaathi")
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    Base.metadata.create_all(engine)
+    try:
+        Base.metadata.create_all(engine)  # adds missing tables only; see migrate.py
+    except DBAPIError:  # another instance was creating them at the same moment
+        Base.metadata.create_all(engine)
+    with SessionLocal() as db:
+        removal_registry.sync(db)
+        dashboard_core.seed(db)
     if settings.seed_demo:
         with SessionLocal() as db:
             seed_demo_reports(db)
+    list_updater.start()  # refreshes threat lists older than a day, in the background
     yield
 
 
@@ -33,7 +42,7 @@ app.middleware("http")(security_middleware)
 # Added last so CORS headers are present on every response, including errors.
 app.add_middleware(
     CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=False,
-    allow_methods=["GET", "POST"], allow_headers=["Content-Type"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"], allow_headers=["Content-Type", "Authorization"],
 )
 
 
@@ -54,7 +63,7 @@ async def on_invalid(_: Request, exc: Exception):
 
 @app.exception_handler(StarletteHTTPException)
 async def on_http(_: Request, exc: HTTPException):
-    codes = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED", 409: "DUPLICATE"}
+    codes = {401: "UNAUTHORIZED", 404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED", 409: "DUPLICATE"}
     return error(exc.status_code, codes.get(exc.status_code, "REQUEST_ERROR"), str(exc.detail))
 
 
@@ -74,3 +83,8 @@ def health():
 
 app.include_router(scan.router)
 app.include_router(community.router)
+app.include_router(breach.router)
+app.include_router(cleanup.router)
+app.include_router(dashboard.router)
+app.include_router(admin.router)
+app.include_router(jobs.router)

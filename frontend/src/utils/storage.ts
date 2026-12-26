@@ -33,19 +33,18 @@ export interface HistoryItem {
 export const getHistory = () => load<HistoryItem[]>(HISTORY_KEY, []);
 export const setHistory = (items: HistoryItem[]) => save(HISTORY_KEY, items.slice(0, 100));
 
+export function addHistoryEntry(entry: Omit<HistoryItem, 'id' | 'at'>) {
+  setHistory([{ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, at: new Date().toISOString(), ...entry }, ...getHistory()]);
+}
+
 export function addHistory(result: ScanResult) {
-  setHistory([
-    {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      at: new Date().toISOString(),
-      type: result.scan_type,
-      level: result.risk_level,
-      score: result.risk_score,
-      summary: result.summary,
-      signals: result.indicators.map((i) => i.title),
-    },
-    ...getHistory(),
-  ]);
+  addHistoryEntry({
+    type: result.scan_type,
+    level: result.risk_level,
+    score: result.risk_score,
+    summary: result.summary,
+    signals: result.indicators.map((i) => i.title),
+  });
 }
 
 export function downloadText(filename: string, text: string) {

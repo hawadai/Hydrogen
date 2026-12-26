@@ -1,17 +1,21 @@
-import { MapPin, ScanEye } from 'lucide-react';
+import { Flag, MapPin, ScanEye } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { DeepResults } from '../components/scanners/DeepResults';
+import { cluesOf, MediaClues } from '../components/scanners/MediaClues';
 import { RiskAssessment } from '../components/scanners/RiskAssessment';
+import { SampleGallery } from '../components/scanners/SampleGallery';
 import { FileUploader, ScannerShell } from '../components/scanners/ScannerShell';
+import { Button } from '../components/ui/primitives';
 import { useApp } from '../context/AppContext';
 import { useScan } from '../hooks/useScan';
 import { api, errorMessage } from '../services/api';
 import type { DeepReport, DetectorHealth } from '../types/api';
-import { EXAMPLES } from '../utils/examples';
+import { isVideoName, samplePath, type Sample } from '../utils/samples';
+import { addHistoryEntry } from '../utils/storage';
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const VIDEO_NAME = /\.(mp4|mov|webm|m4v)$/i;
 const MAX_VIDEO_MB = 100; // the local detector's limit; a hosted one reports its own
 
 interface Details {
@@ -27,9 +31,9 @@ interface Details {
 
 export default function MediaDetector() {
   const { t } = useTranslation();
-  const { toast, health } = useApp();
+  const { toast, health, historyEnabled } = useApp();
+  const navigate = useNavigate();
   const maxMb = health?.max_upload_mb ?? 8;
-  const scan = useScan();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [progress, setProgress] = useState(0);
@@ -37,8 +41,11 @@ export default function MediaDetector() {
   const [detector, setDetector] = useState<DetectorHealth | null | undefined>(undefined);
   const [deep, setDeep] = useState<{ loading: boolean; report?: DeepReport; error?: string }>({ loading: false });
   const run = useRef(0);
+  const recorded = useRef(0);
+  // With the detector running, history gets one entry holding its clues (written below).
+  const scan = useScan({ record: !detector });
   const maxVideoMb = detector?.max_upload_mb ?? MAX_VIDEO_MB;
-  const isVideo = Boolean(file && VIDEO_NAME.test(file.name));
+  const isVideo = Boolean(file && isVideoName(file.name));
 
   useEffect(() => {
     api.detectorHealth().then(setDetector).catch(() => setDetector(null));
@@ -55,11 +62,31 @@ export default function MediaDetector() {
     }
   };
 
-  const analyse = () => {
-    if (!file) return;
+  // One history entry per file, once both checks have answered. The file itself is never stored.
+  useEffect(() => {
+    if (!historyEnabled || !detector || recorded.current === run.current) return;
+    if (!deep.report && !deep.error) return;
+    if (!isVideo && !scan.result && !scan.error) return;
+    const location = Boolean((scan.result?.details as unknown as Details | undefined)?.has_gps_location);
+    const clues = deep.report ? cluesOf(t, deep.report, location) : [];
+    if (!deep.report && !scan.result) return;
+    recorded.current = run.current;
+    addHistoryEntry({
+      type: 'media',
+      level: scan.result?.risk_level ?? 'unknown',
+      score: null,
+      summary: !deep.report ? scan.result!.summary : clues.length ? t('media.cluesFound', { total: clues.length }) : t('media.cluesNone'),
+      signals: deep.report ? clues : scan.result!.indicators.map((i) => i.title),
+    });
+  }, [deep, scan.result, scan.error, historyEnabled, detector, isVideo, t]);
+
+  const reportMedia = () => navigate('/report-scam', { state: { type: 'other', category: 'misinformation' } });
+
+  const analyse = (target: File | null = file) => {
+    if (!target) return;
     // Metadata is read for images only; the detector handles both.
-    if (!isVideo) void scan.run(() => api.scanMedia(file, setProgress));
-    if (detector) void deepScan(file);
+    if (!isVideoName(target.name)) void scan.run(() => api.scanMedia(target, setProgress));
+    if (detector) void deepScan(target);
   };
 
   useEffect(() => {
@@ -75,20 +102,26 @@ export default function MediaDetector() {
     setDeep({ loading: false });
     setProgress(0);
     setProblem(null);
-    const video = Boolean(next && detector && VIDEO_NAME.test(next.name));
+    const video = Boolean(next && detector && isVideoName(next.name));
     const limit = video ? maxVideoMb : maxMb;
     let issue: string | null = null;
     if (next && !video && !IMAGE_TYPES.includes(next.type)) issue = t(detector ? 'media.badTypeVideo' : 'media.badType');
     else if (next && next.size > limit * 1024 * 1024) issue = t(video ? 'media.videoTooBig' : 'media.tooBig', { mb: limit });
     setFile(issue ? null : next);
     setProblem(issue);
+    return issue ? null : next;
   };
 
-  const example = async () => {
+  /** Loads a sample and analyses it in one click. */
+  const pick = async (sample: Sample) => {
     try {
-      const blob = await (await fetch(EXAMPLES.media)).blob();
-      choose(new File([blob], 'simulated-ai-sample.png', { type: 'image/png' }));
-      toast(t('common.fictional'));
+      const response = await fetch(samplePath(sample.file));
+      if (!response.ok) throw new Error(String(response.status));
+      const blob = await response.blob();
+      const type = isVideoName(sample.file) ? 'video/mp4' : sample.file.endsWith('.png') ? 'image/png' : 'image/jpeg';
+      analyse(choose(new File([blob], sample.file, { type })));
+      toast(t('media.sampleLoaded'));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
       setProblem(t('errors.network'));
     }
@@ -108,6 +141,7 @@ export default function MediaDetector() {
     : [];
 
   return (
+    <>
     <ScannerShell
       icon={ScanEye}
       tint="bg-violet-500/15 text-violet-500"
@@ -115,11 +149,10 @@ export default function MediaDetector() {
       description={t(detector ? 'media.descDeep' : 'media.desc')}
       loading={isVideo ? deep.loading : scan.loading}
       error={isVideo ? (deep.error ?? null) : scan.error}
-      onRetry={isVideo ? analyse : scan.retry}
-      onSubmit={analyse}
+      onRetry={isVideo ? () => analyse() : scan.retry}
+      onSubmit={() => analyse()}
       canSubmit={Boolean(file) && !deep.loading}
       submitLabel={t(detector ? 'media.analyseFile' : 'media.analyse')}
-      onExample={example}
       form={
         <>
           <FileUploader
@@ -158,15 +191,31 @@ export default function MediaDetector() {
       }
       result={
         isVideo ? (
-          deep.report && <DeepResults report={deep.report} />
+          deep.report && (
+            <div className="space-y-4">
+              <MediaClues report={deep.report} hasLocation={false} />
+              <DeepResults report={deep.report} />
+              <Button variant="danger" onClick={reportMedia}>
+                <Flag className="size-4" aria-hidden />
+                {t('common.reportScam')}
+              </Button>
+            </div>
+          )
         ) : (
           scan.result &&
           details && (
-            <RiskAssessment result={scan.result} onAgain={() => choose(null)}>
-              {deep.loading && <p role="status" className="text-sm text-muted">{t('media.deepRunning')}</p>}
-              {deep.error && <p role="alert" className="text-sm text-high">{deep.error}</p>}
-              {deep.report && <DeepResults report={deep.report} />}
-            {details.has_gps_location && (
+            <div className="space-y-4">
+            {deep.loading && <p role="status" className="text-sm text-muted">{t('media.deepRunning')}</p>}
+            {deep.error && <p role="alert" className="text-sm text-high">{deep.error}</p>}
+            {deep.report && (
+              <>
+                <MediaClues report={deep.report} hasLocation={details.has_gps_location} />
+                <DeepResults report={deep.report} />
+                <h3 className="border-t border-line pt-4 font-semibold">{t('media.fileCheck')}</h3>
+              </>
+            )}
+            <RiskAssessment result={scan.result} onAgain={() => choose(null)} onReport={reportMedia}>
+            {details.has_gps_location && !deep.report && (
               <p className="flex items-start gap-2 rounded-xl bg-moderate/10 p-3 text-sm text-moderate">
                 <MapPin className="size-4.5 shrink-0" aria-hidden />
                 {t('media.gpsWarn')}
@@ -184,9 +233,12 @@ export default function MediaDetector() {
               </dl>
             </div>
             </RiskAssessment>
+            </div>
           )
         )
       }
     />
+    <SampleGallery videos={Boolean(detector)} disabled={scan.loading || deep.loading || detector === undefined} onPick={pick} />
+    </>
   );
 }

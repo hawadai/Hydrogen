@@ -49,13 +49,15 @@ All scan bodies accept `language` (`en` | `ne`). Text scans also accept `allow_e
 | Method and path | Body / query | `details` |
 |---|---|---|
 | `GET /health` | | `{status, ai_available, reputation_available, temporary_storage, max_upload_mb}` |
-| `POST /scan/url` | `url` | `host, domain, official_domain` |
+| `GET /scan/capabilities` | | `{requires_api_keys, lists{domains, phones, phishing_database}}` |
+| `POST /scan/url` | `url` | `host, domain, official_domain, phishing_list, phishing_lists[]` |
 | `POST /scan/message` | `text`, `platform` | `links[]` |
 | `POST /scan/email` | `sender, subject, body, attachments[]` (names only) | `links[], sender_domain` |
+| `POST /scan/email/file` | multipart `file` (.eml, max 2 MB), `language` | adds `subject, attachments, reported_authentication` |
 | `POST /scan/qr` | `content` (decoded text) | `kind`, payment or URL fields |
-| `POST /scan/phone` | `number`, `country_code` (`+977`), `include_demo` | `e164, total_reports, categories[], latest_report` |
+| `POST /scan/qr/image` | multipart `file` (picture, max 8 MB), `language` | as above, plus `content` |
+| `POST /scan/phone` | `number`, `country_code` (`+977`), `include_demo` | `e164, total_reports, categories[], latest_report, number_type, region, original_carrier, ftc` |
 | `POST /scan/media` | multipart `file`, `language` (max 8 MB, 30 MP) | `verdict, format, width, height, camera, software, ...` |
-| `POST /reports` | `scam_type, scam_category, identifier?, description (20-1500), province?, website` (honeypot, leave empty) | returns `{report}` (201) |
 | `GET /reports` | `q, category, province, sort, demo, limit (<=50), offset` | `{items[], total}` |
 | `GET /reports/stats` | `demo` | `{total, by_category, by_province, trend[30]}` |
 | `GET /reports/categories` | | `{categories, provinces}` |
@@ -80,3 +82,18 @@ URL scan `details` include `phishing_list` (`listed`, `not_listed` or `unavailab
 `phishing_list_date`.
 
 Rate limits per client per minute: 30 scans, 120 reads; 5 reports per 10 minutes.
+
+## Privacy Cleanup
+
+See [PRIVACY_CLEANUP.md](PRIVACY_CLEANUP.md#api).
+
+## Scam Dashboard
+
+Public, under `/api/dashboard`: `GET latest?q&language&source&kind&days` (scam news grouped by type, with coverage trends), `meta, data, warnings, warnings/{id}, articles, feed, messages,
+sources, challenge, stream` and `POST report` (multipart `data` + optional `screenshot`),
+`corrections, subscribe, unsubscribe`. `GET report/{reference}` returns the status of one report.
+
+Staff, under `/api/admin`: sign in with `POST login`, then send `Authorization: Bearer <token>`.
+Reports are sent only through `POST /dashboard/report`.
+
+Scheduler, under `/api/jobs`: `GET sync` and `GET daily`, both need `Authorization: Bearer $CRON_SECRET`.

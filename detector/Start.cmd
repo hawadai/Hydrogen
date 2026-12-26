@@ -4,10 +4,10 @@ cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (
   where py >nul 2>nul
   if errorlevel 1 (
-    echo Install Python 3.11 with the Windows Python launcher or see README.md.
+    echo Install Python 3.12 with the Windows Python launcher or see README.md.
     goto fail
   )
-  py -3.11 -m venv .venv || goto fail
+  py -3.12 -m venv .venv || goto fail
 )
 ".venv\Scripts\python.exe" -m pip install -r requirements.txt || goto fail
 ".venv\Scripts\python.exe" models.py || goto fail

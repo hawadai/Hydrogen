@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { RiskAssessment } from '../components/scanners/RiskAssessment';
-import { AiConsent, ScannerShell } from '../components/scanners/ScannerShell';
+import { AiConsent, FileUploader, ScannerShell } from '../components/scanners/ScannerShell';
 import { Input, Textarea } from '../components/ui/primitives';
 import { useApp } from '../context/AppContext';
 import { useScan } from '../hooks/useScan';
@@ -12,6 +12,13 @@ import { categoryFor } from '../utils/category';
 import { EXAMPLES } from '../utils/examples';
 
 const EMPTY = { sender: '', subject: '', body: '', attachments: '' };
+const EML_BYTES = 2 * 1024 * 1024;
+
+interface FileDetails {
+  sender_domain: string | null;
+  attachments?: number;
+  reported_authentication?: Record<string, string>;
+}
 
 export default function EmailScanner() {
   const { t } = useTranslation();
@@ -32,6 +39,19 @@ export default function EmailScanner() {
     value: form[key],
     onChange: (e: { target: { value: string } }) => change({ ...form, [key]: e.target.value }),
   });
+
+  const [problem, setProblem] = useState<string | null>(null);
+
+  const onFile = (file: File) => {
+    change(EMPTY);
+    setScanned('');
+    const issue = !file.name.toLowerCase().endsWith('.eml') ? t('email.fileType') : file.size > EML_BYTES ? t('email.fileTooBig') : null;
+    setProblem(issue);
+    if (!issue) void scan.run(() => api.scanEmailFile(file));
+  };
+
+  const details = scan.result?.details as unknown as FileDetails | undefined;
+  const claims = Object.entries(details?.reported_authentication ?? {});
 
   const submit = () => {
     const ok = form.sender.trim().length >= 3 && form.body.trim().length >= 1;
@@ -58,6 +78,12 @@ export default function EmailScanner() {
       }}
       form={
         <>
+          <FileUploader accept=".eml,message/rfc822" label={t('email.file')} hint={t('email.fileHint')} onFile={onFile} />
+          {problem && (
+            <p role="alert" className="text-sm text-high">
+              {problem}
+            </p>
+          )}
           <Input label={t('email.sender')} hint={t('email.senderHint')} maxLength={320} autoComplete="off" {...field('sender')} />
           <Input label={t('email.subject')} maxLength={300} {...field('subject')} />
           <Textarea label={t('email.body')} maxLength={20000} className="min-h-48" {...field('body')} />
@@ -77,7 +103,18 @@ export default function EmailScanner() {
             text={scanned}
             onAgain={() => change(EMPTY)}
             onReport={() => navigate('/report-scam', { state: { type: 'email', category: categoryFor(scan.result!.indicators), identifier: form.sender.replace(/^.*<|>.*$/g, '').trim() } })}
-          />
+          >
+            {(claims.length > 0 || Boolean(details?.attachments)) && (
+              <div className="rounded-xl border border-line bg-surface p-3.5 text-sm">
+                {Boolean(details?.attachments) && <p>{t('email.attachmentCount', { total: details!.attachments })}</p>}
+                {claims.length > 0 && (
+                  <p className="text-muted">
+                    {t('email.claims')}: <span className="font-mono">{claims.map(([name, value]) => `${name}=${value}`).join(', ')}</span>
+                  </p>
+                )}
+              </div>
+            )}
+          </RiskAssessment>
         )
       }
     />

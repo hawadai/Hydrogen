@@ -49,7 +49,7 @@ export default function Reports() {
 
       <div role="group" aria-label={t('common.demoData')} className="inline-flex rounded-xl border border-line p-1">
         {[false, true].map((value) => (
-          <button key={String(value)} type="button" aria-pressed={demo === value} onClick={() => { setDemo(value); setLimit(12); }} className={cx('min-h-10 cursor-pointer rounded-lg px-4 text-sm font-semibold', demo === value ? 'bg-primary text-white' : 'text-muted')}>
+          <button key={String(value)} type="button" aria-pressed={demo === value} onClick={() => { setDemo(value); setLimit(12); }} className={cx('min-h-10 cursor-pointer rounded-lg px-4 text-sm font-semibold', demo === value ? 'bg-primary text-on-primary' : 'text-muted')}>
             {t(value ? 'reports.demo' : 'reports.real')}
           </button>
         ))}

@@ -24,6 +24,9 @@ def analyse_qr(content: str, lang: str = "en") -> tuple[list[Indicator], dict]:
     text = content.strip()
     lowered = text.lower()
 
+    if lowered.startswith("otpauth:"):  # holds a sign-in secret
+        return [indicator("qr_action", "OTPAUTH", lang)], {"kind": "otpauth"}
+
     if text.startswith("000201"):
         fields = parse_emv(text)
         details = {
@@ -38,7 +41,8 @@ def analyse_qr(content: str, lang: str = "en") -> tuple[list[Indicator], dict]:
 
     if re.match(r"^(tel|sms|smsto|mailto|wifi|geo):", lowered) or lowered.startswith("begin:vcard"):
         kind = lowered.split(":", 1)[0]
-        return [indicator("qr_action", text[:80], lang)], {"kind": kind}
+        # A Wi-Fi code holds the network password; do not repeat it back.
+        return [indicator("qr_action", kind.upper() if kind == "wifi" else text[:80], lang)], {"kind": kind}
 
     looks_like_url = not any(c.isspace() for c in text) and (
         "://" in text or lowered.startswith(("www.", "javascript:", "data:")) or re.match(r"^[\w-]+(\.[\w-]+)+(/|$)", text)

@@ -3,8 +3,9 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from .config import settings
 
-_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
-engine = create_engine(settings.database_url, connect_args=_args)
+_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {"prepare_threshold": None}
+# pre_ping: a hosted database drops idle connections.
+engine = create_engine(settings.database_url, connect_args=_args, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 

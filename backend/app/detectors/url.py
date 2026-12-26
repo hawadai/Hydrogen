@@ -6,6 +6,7 @@ from urllib.parse import unquote, urlsplit
 from ..data.brands import BRANDS, KEYWORDS, RISKY_TLDS, SHORTENERS, TWO_LEVEL_SUFFIXES
 from ..schemas import Indicator
 from ..services import phishing_list
+from . import kit
 from .risk import indicator
 
 # Characters commonly swapped to imitate a brand.
@@ -143,13 +144,34 @@ def analyse_url(url: str, lang: str = "en") -> tuple[list[Indicator], dict]:
         found.append(indicator("encoded", raw[:80], lang))
     if len(raw) > 100:
         found.append(indicator("long_url", f"{len(raw)} characters", lang))
-    if re.search(r"\.(apk|exe|scr|msi|bat|cmd|jar|vbs)($|\?)", parts.path, re.IGNORECASE):
+    if re.search(r"\.(apk|exe|scr|msi|bat|cmd|jar|vbs|hta|lnk|ps1|dmg)($|\?)", parts.path, re.IGNORECASE):
         found.append(indicator("download_link", parts.path.rsplit("/", 1)[-1], lang))
 
-    # Official brand domains are skipped: a mistake in a community list must not flag a real bank or wallet.
-    listed = "not_listed" if official else phishing_list.status(host, parts.path, parts.query)
-    if listed == "listed":
-        found.insert(0, indicator("listed_phishing", f"{host} (list saved {phishing_list.snapshot()[0]})", lang))
+    if "redirect_param" in kit.link_hints(raw):
+        found.append(indicator("redirect_param", parts.query[:80], lang))
+
+    listed, lists = check_lists(host, parts, official, bool(ip))
+    hits = [entry for entry in lists if entry["state"] == "listed"]
+    if hits:
+        code = "listed_stale" if all(entry["stale"] for entry in hits) else "listed_phishing"
+        names = ", ".join(f"{entry['source']} {entry['date']}" for entry in hits)
+        found.insert(0, indicator(code, f"{host} ({names})", lang))
 
     return found, {"host": host, "domain": domain, "official_domain": official, "phishing_list": listed,
-                   "phishing_list_date": phishing_list.snapshot()[0]}
+                   "phishing_lists": lists}
+
+
+def check_lists(host: str, parts, official: bool, is_ip: bool) -> tuple[str, list[dict]]:
+    """Compares the host with both saved lists. Returns ('listed'|'not_listed'|'unavailable', per list)."""
+    # Official brand domains are skipped: a mistake in a community list must not flag a real bank or wallet.
+    first = "not_listed" if official else phishing_list.status(host, parts.path, parts.query)
+    lists = [{"source": "Phishing.Database", "state": first, "date": phishing_list.snapshot()[0], "stale": False}]
+    if not is_ip:
+        data = kit.domain_list(host)
+        state = ("unavailable" if data["state"] == "unavailable"
+                 else "listed" if data["match"] and not official else "not_listed")
+        lists.append({"source": "PhishDestroy", "state": state, "date": data.get("downloaded", "")[:10],
+                      "stale": data["state"] == "stale"})
+    states = {entry["state"] for entry in lists}
+    overall = "listed" if "listed" in states else "not_listed" if "not_listed" in states else "unavailable"
+    return overall, lists

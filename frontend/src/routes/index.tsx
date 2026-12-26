@@ -6,17 +6,18 @@ import Landing from '../pages/Landing';
 
 // Heavy libraries (charts, QR decoding) load only with the pages that use them.
 const Dashboard = lazy(() => import('../pages/Dashboard'));
+const ScreenshotChecker = lazy(() => import('../pages/ScreenshotChecker'));
 const LinkScanner = lazy(() => import('../pages/LinkScanner'));
-const MediaDetector = lazy(() => import('../pages/MediaDetector'));
-const PhoneChecker = lazy(() => import('../pages/PhoneChecker'));
-const EmailScanner = lazy(() => import('../pages/EmailScanner'));
-const MessageScanner = lazy(() => import('../pages/MessageScanner'));
 const QrScanner = lazy(() => import('../pages/QrScanner'));
 const BreachCheck = lazy(() => import('../pages/BreachCheck'));
+const PrivacyCleanup = lazy(() => import('../pages/PrivacyCleanup'));
+const CleanupWizard = lazy(() => import('../pages/CleanupWizard'));
 const Reports = lazy(() => import('../pages/Reports'));
 const ReportScam = lazy(() => import('../pages/ReportScam'));
 const Emergency = lazy(() => import('../pages/Emergency'));
 const Academy = lazy(() => import('../pages/Academy'));
+const ScamDashboard = lazy(() => import('../pages/ScamDashboard'));
+const Admin = lazy(() => import('../pages/Admin'));
 const History = lazy(() => import('../pages/History'));
 const Settings = lazy(() => import('../pages/Settings'));
 const About = lazy(() => import('../pages/About'));
@@ -28,13 +29,19 @@ export function AppRoutes() {
         <Route path="/" element={<Landing />} />
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          {/* Switched off for now. The pages are still in ../pages; restore them here and in layout/tools.ts. */}
+          <Route path="/media-detector" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/email-scanner" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/phone-checker" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/screenshot-checker" element={<ScreenshotChecker />} />
+          <Route path="/message-scanner" element={<Navigate to="/screenshot-checker" replace />} />
           <Route path="/link-scanner" element={<LinkScanner />} />
-          <Route path="/media-detector" element={<MediaDetector />} />
-          <Route path="/phone-checker" element={<PhoneChecker />} />
-          <Route path="/email-scanner" element={<EmailScanner />} />
-          <Route path="/message-scanner" element={<MessageScanner />} />
           <Route path="/qr-scanner" element={<QrScanner />} />
           <Route path="/breach-check" element={<BreachCheck />} />
+          <Route path="/privacy-cleanup" element={<PrivacyCleanup />} />
+          <Route path="/privacy-cleanup/start" element={<CleanupWizard />} />
+          <Route path="/scam-dashboard" element={<ScamDashboard />} />
+          <Route path="/admin" element={<Admin />} />
           <Route path="/reports" element={<Reports />} />
           <Route path="/report-scam" element={<ReportScam />} />
           <Route path="/emergency" element={<Emergency />} />

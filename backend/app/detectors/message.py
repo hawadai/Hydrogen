@@ -7,6 +7,7 @@ import re
 
 from ..schemas import Indicator
 from ..utils.privacy import URL_RE, cap_runs
+from . import kit
 from .risk import indicator
 from .url import InvalidUrl, analyse_url
 
@@ -114,13 +115,35 @@ def find_patterns(text: str, lang: str) -> list[Indicator]:
     return found
 
 
+def kit_patterns(text: str, lang: str, already: set[str]) -> list[Indicator]:
+    """Extra English rules from ScannerKit, for warning signs the rules above did not raise."""
+    found = []
+    for code, evidence in kit.text_findings(cap_runs(text)):
+        start = text.find(evidence) if evidence else -1
+        negated = start >= 0 and code in NEGATABLE and _is_negated(text, re.compile(re.escape(evidence)).search(text))
+        if code not in already and not negated:
+            already.add(code)
+            found.append(indicator(code, evidence, lang))
+    return found
+
+
+BARE_HOST_RE = re.compile(r"(?<![\w@./-])(?:[a-z0-9-]{1,63}\.){1,8}[a-z]{2,24}(?![\w-])", re.IGNORECASE)
+
+
+def listed_hosts(text: str) -> list[str]:
+    """Bare domains with less common endings are only treated as links when a threat list has them."""
+    hosts = dict.fromkeys(m.group(0) for m in BARE_HOST_RE.finditer(text))
+    return [host for host in list(hosts)[:20] if kit.domain_list(host).get("match")]
+
+
 def link_findings(text: str, lang: str) -> tuple[list[Indicator], list[dict]]:
     found: list[Indicator] = []
     links: list[dict] = []
     # Email addresses are not links.
     searchable = re.sub(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", " ", cap_runs(text))
-    for match in list(URL_RE.finditer(searchable))[:10]:
-        url = match.group(0).rstrip(".,;:!?)]}")
+    addresses = [match.group(0).rstrip(".,;:!?)]}") for match in list(URL_RE.finditer(searchable))[:10]]
+    addresses += [host for host in listed_hosts(URL_RE.sub(" ", searchable)) if host not in addresses]
+    for url in addresses:
         try:
             indicators, details = analyse_url(url, lang)
         except InvalidUrl:
@@ -134,6 +157,7 @@ def link_findings(text: str, lang: str) -> tuple[list[Indicator], list[dict]]:
 
 def analyse_message(text: str, lang: str = "en") -> tuple[list[Indicator], dict]:
     found = find_patterns(text, lang)
+    found += kit_patterns(text, lang, {i.code for i in found})
     # A bare brand mention is normal; only count it alongside another warning.
     links_found, links = link_findings(text, lang)
     if [i.code for i in found] == ["impersonation"] and not links_found:

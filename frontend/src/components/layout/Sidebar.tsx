@@ -1,4 +1,4 @@
-import { Flag, GraduationCap, History, Info, LayoutDashboard, Settings, Siren } from 'lucide-react';
+import { Activity, Flag, GraduationCap, History, Info, LayoutDashboard, Settings, Siren, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router-dom';
 import { cx } from '../ui/primitives';
@@ -7,7 +7,9 @@ import { TOOLS } from './tools';
 
 const LINKS = [
   { key: 'dashboard', to: '/dashboard', icon: LayoutDashboard },
+  { key: 'scams', to: '/scam-dashboard', icon: Activity },
   ...TOOLS,
+  { key: 'cleanup', to: '/privacy-cleanup', icon: Sparkles },
   { key: 'reports', to: '/reports', icon: Flag },
   { key: 'academy', to: '/academy', icon: GraduationCap },
   { key: 'history', to: '/history', icon: History },
@@ -27,7 +29,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             to={to}
             onClick={onNavigate}
             className={({ isActive }) =>
-              cx('flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium', isActive ? 'bg-primary text-white' : 'text-muted hover:bg-raised hover:text-fg')
+              cx('flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium', isActive ? 'bg-raised text-fg shadow-[inset_2px_0_0_var(--accent)]' : 'text-muted hover:bg-raised hover:text-fg')
             }
           >
             <Icon className="size-4.5 shrink-0" aria-hidden />

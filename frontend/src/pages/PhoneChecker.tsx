@@ -22,10 +22,16 @@ interface Details {
   total_reports: number;
   latest_report: string | null;
   categories: { key: Category; count: number }[];
+  number_type: string;
+  region: string | null;
+  original_carrier: string | null;
+  ftc: { state: 'ready' | 'stale' | 'unavailable'; match: boolean | null; file_dates: string[] | null } | null;
 }
 
+const NUMBER_TYPES = ['MOBILE', 'FIXED_LINE', 'FIXED_LINE_OR_MOBILE', 'PREMIUM_RATE', 'TOLL_FREE', 'VOIP'] as const;
+
 export default function PhoneChecker() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { toast } = useApp();
   const navigate = useNavigate();
   const scan = useScan();
@@ -55,6 +61,9 @@ export default function PhoneChecker() {
   });
 
   const details = scan.result?.details as unknown as Details | undefined;
+  const numberType = NUMBER_TYPES.find((name) => name === details?.number_type) ?? 'OTHER';
+  const country = details?.region && /^[A-Z]{2}$/.test(details.region) ? new Intl.DisplayNames([i18n.language], { type: 'region' }).of(details.region) : null;
+  const ftc = details?.ftc;
   const report = () => navigate('/report-scam', { state: { type: 'phone', category: details?.categories[0]?.key ?? 'other', identifier: details?.e164 ?? number } });
 
   return (
@@ -94,6 +103,27 @@ export default function PhoneChecker() {
                 <dt className="text-muted">{t('phone.formatted')}</dt>
                 <dd className="font-mono font-semibold">{details.e164}</dd>
               </div>
+              <div>
+                <dt className="text-muted">{t('phone.type')}</dt>
+                <dd className="font-semibold">{t(`phone.types.${numberType}`)}</dd>
+              </div>
+              <div>
+                <dt className="text-muted">{t('phone.country')}</dt>
+                <dd className="font-semibold">{country ?? t('phone.unknown')}</dd>
+              </div>
+              <div className="col-span-2">
+                <dt className="text-muted">{t('phone.carrier')}</dt>
+                <dd className="font-semibold">{details.original_carrier ?? t('phone.unknown')}</dd>
+              </div>
+              {ftc && (
+                <div className="col-span-2">
+                  <dt className="text-muted">{t('phone.ftc')}</dt>
+                  <dd className={ftc.match ? 'font-semibold text-moderate' : 'font-semibold'}>
+                    {t(ftc.state === 'unavailable' ? 'phone.ftcUnavailable' : ftc.match ? 'phone.ftcMatch' : 'phone.ftcNone')}
+                    {ftc.file_dates?.length ? ` (${[...ftc.file_dates].sort()[0]} – ${[...ftc.file_dates].sort().at(-1)})` : ''}
+                  </dd>
+                </div>
+              )}
               <div>
                 <dt className="text-muted">{t('phone.total')}</dt>
                 <dd className="text-xl font-bold">{details.total_reports}</dd>

@@ -7,7 +7,7 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 const base =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer';
 const variants: Record<Variant, string> = {
-  primary: 'bg-primary text-white hover:bg-[#1d4ed8]',
+  primary: 'bg-primary text-on-primary hover:bg-[var(--primary-hover)]',
   secondary: 'border border-line bg-card text-fg hover:border-electric',
   ghost: 'text-muted hover:bg-raised hover:text-fg',
   danger: 'border border-high/50 bg-high/10 text-high hover:bg-high/20',

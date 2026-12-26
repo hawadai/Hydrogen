@@ -1,3 +1,4 @@
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Moon, Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../../context/AppContext';
@@ -7,9 +8,22 @@ export function ThemeToggle() {
   const { theme, toggleTheme } = useApp();
   const { t } = useTranslation();
   const Icon = theme === 'dark' ? Sun : Moon;
+  const still = useReducedMotion();
+  const change = () => {
+    const doc = document as Document & { startViewTransition?: (update: () => void) => void };
+    if (still || !doc.startViewTransition) return toggleTheme();
+    doc.startViewTransition(() => {
+      document.documentElement.dataset.theme = theme === 'dark' ? 'light' : 'dark';
+      toggleTheme();
+    });
+  };
   return (
-    <Button variant="ghost" onClick={toggleTheme} aria-label={t('nav.theme')} title={t('nav.theme')} className="size-11 shrink-0 p-0!">
-      <Icon className="size-5" />
+    <Button variant="ghost" onClick={change} aria-label={t('nav.theme')} title={t('nav.theme')} className="relative size-11 shrink-0 overflow-hidden p-0!">
+      <AnimatePresence initial={false} mode="popLayout">
+        <motion.span key={theme} initial={still ? false : { y: 18, rotate: -60, opacity: 0 }} animate={{ y: 0, rotate: 0, opacity: 1 }} exit={{ y: -18, rotate: 60, opacity: 0 }} transition={{ duration: 0.3 }}>
+          <Icon className="size-5" />
+        </motion.span>
+      </AnimatePresence>
     </Button>
   );
 }
@@ -26,7 +40,7 @@ export function LanguageSwitcher() {
           lang={code}
           aria-pressed={lang === code}
           onClick={() => setLang(code)}
-          className={cx('min-h-9 min-w-10 cursor-pointer rounded-[10px] px-2 text-sm font-medium', lang === code ? 'bg-primary text-white' : 'text-muted hover:text-fg')}
+          className={cx('min-h-9 min-w-10 cursor-pointer rounded-[10px] px-2 text-sm font-medium', lang === code ? 'bg-primary text-on-primary' : 'text-muted hover:text-fg')}
         >
           {code === 'en' ? 'EN' : 'ने'}
         </button>

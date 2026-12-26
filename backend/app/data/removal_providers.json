@@ -1,0 +1,564 @@
+{
+ "providers": [
+  {
+   "id": "hibp_optout",
+   "kind": "breach_search",
+   "effect": "hidden_search",
+   "name": "Have I Been Pwned public search opt-out",
+   "website": "https://haveibeenpwned.com/",
+   "removal_url": "https://haveibeenpwned.com/OptOut",
+   "method": "self_service",
+   "categories": [
+    "email"
+   ],
+   "regions": [
+    "global"
+   ],
+   "automation": "none",
+   "processing_time": null,
+   "checked_on": "2026-12-26",
+   "verification": {
+    "en": "You must open a link sent to the email address.",
+    "ne": "इमेल ठेगानामा पठाइएको लिंक खोल्नुपर्छ।"
+   },
+   "steps": {
+    "en": [
+     "Open the opt-out page and enter your email address.",
+     "Open the link in the email they send you.",
+     "Choose how much to hide from public search.",
+     "This hides results on that website only. The stolen data itself is not deleted."
+    ],
+    "ne": [
+     "opt-out पृष्ठ खोलेर आफ्नो इमेल हाल्नुहोस्।",
+     "आएको इमेलको लिंक खोल्नुहोस्।",
+     "सार्वजनिक खोजबाट कति लुकाउने छान्नुहोस्।",
+     "यसले त्यही वेबसाइटमा मात्र लुकाउँछ। चोरिएको डाटा मेटिँदैन।"
+    ]
+   }
+  },
+  {
+   "id": "google_results_about_you",
+   "kind": "search",
+   "effect": "delisted",
+   "name": "Google Results about you",
+   "website": "https://support.google.com/websearch/answer/12719076",
+   "removal_url": "https://myactivity.google.com/results-about-you",
+   "method": "self_service",
+   "categories": [
+    "email",
+    "phone",
+    "address",
+    "government_id"
+   ],
+   "regions": [
+    "global"
+   ],
+   "automation": "none",
+   "processing_time": null,
+   "checked_on": "2026-12-26",
+   "verification": {
+    "en": "Sign in with your Google Account. Availability differs by country.",
+    "ne": "Google खाताबाट साइन इन गर्नुहोस्। देशअनुसार उपलब्धता फरक हुन्छ।"
+   },
+   "steps": {
+    "en": [
+     "Sign in and add the contact details you want watched.",
+     "Review the results Google finds.",
+     "Request removal of the ones that show your details.",
+     "This removes results from Google Search. The page itself stays online."
+    ],
+    "ne": [
+     "साइन इन गरेर निगरानी गर्नुपर्ने सम्पर्क विवरण थप्नुहोस्।",
+     "Google ले भेटेका नतिजा हेर्नुहोस्।",
+     "तपाईंको विवरण देखाउने नतिजा हटाउन अनुरोध गर्नुहोस्।",
+     "यसले Google खोजबाट मात्र हटाउँछ। पृष्ठ भने अनलाइन नै रहन्छ।"
+    ]
+   }
+  },
+  {
+   "id": "google_personal_info",
+   "kind": "search",
+   "effect": "delisted",
+   "name": "Google personal information removal",
+   "website": "https://support.google.com/websearch/",
+   "removal_url": "https://support.google.com/websearch/answer/9673730",
+   "method": "web_form",
+   "categories": [
+    "email",
+    "phone",
+    "address",
+    "government_id",
+    "financial",
+    "password",
+    "name"
+   ],
+   "regions": [
+    "global"
+   ],
+   "automation": "none",
+   "processing_time": null,
+   "checked_on": "2026-12-26",
+   "verification": {
+    "en": "You give the web addresses of the pages that show your information.",
+    "ne": "तपाईंको विवरण देखिने पृष्ठका ठेगाना दिनुपर्छ।"
+   },
+   "steps": {
+    "en": [
+     "Copy the address of each page that shows your information.",
+     "Open the help page and follow its request form.",
+     "Ask the website that published it to remove it too."
+    ],
+    "ne": [
+     "तपाईंको विवरण देखिने प्रत्येक पृष्ठको ठेगाना कपी गर्नुहोस्।",
+     "सहायता पृष्ठ खोलेर अनुरोध फारम भर्नुहोस्।",
+     "प्रकाशित गर्ने वेबसाइटलाई पनि हटाउन भन्नुहोस्।"
+    ]
+   }
+  },
+  {
+   "id": "google_outdated",
+   "kind": "search",
+   "effect": "delisted",
+   "name": "Google outdated content (cached snippets)",
+   "website": "https://support.google.com/websearch/answer/6349986",
+   "removal_url": "https://search.google.com/search-console/remove-outdated-content",
+   "method": "web_form",
+   "categories": [
+    "name",
+    "email",
+    "phone",
+    "address"
+   ],
+   "regions": [
+    "global"
+   ],
+   "automation": "none",
+   "processing_time": null,
+   "checked_on": "2026-12-26",
+   "verification": {
+    "en": "Sign in with a Google Account.",
+    "ne": "Google खाताबाट साइन इन गर्नुहोस्।"
+   },
+   "steps": {
+    "en": [
+     "Use this only after the page was changed or deleted.",
+     "Enter the page address and request a refresh.",
+     "Check the request status on the same tool."
+    ],
+    "ne": [
+     "पृष्ठ बदलिएपछि वा मेटिएपछि मात्र यो प्रयोग गर्नुहोस्।",
+     "पृष्ठको ठेगाना हालेर refresh अनुरोध गर्नुहोस्।",
+     "उही ठाउँमा अनुरोधको अवस्था हेर्नुहोस्।"
+    ]
+   }
+  },
+  {
+   "id": "bing_concern",
+   "kind": "search",
+   "effect": "delisted",
+   "name": "Microsoft Bing report a concern",
+   "website": "https://www.bing.com/",
+   "removal_url": "https://www.microsoft.com/en-us/concern/bing",
+   "method": "web_form",
+   "categories": [
+    "email",
+    "phone",
+    "address",
+    "name",
+    "government_id",
+    "financial"
+   ],
+   "regions": [
+    "global"
+   ],
+   "automation": "none",
+   "processing_time": null,
+   "checked_on": null,
+   "verification": {
+    "en": "The form asks for the page address and how to contact you.",
+    "ne": "फारमले पृष्ठको ठेगाना र तपाईंको सम्पर्क माग्छ।"
+   },
+   "steps": {
+    "en": [
+     "Copy the address of the page or result.",
+     "Fill in the form and explain what it shows.",
+     "Removal is decided by Microsoft and is not guaranteed."
+    ],
+    "ne": [
+     "पृष्ठ वा नतिजाको ठेगाना कपी गर्नुहोस्।",
+     "फारम भरेर त्यसले के देखाउँछ लेख्नुहोस्।",
+     "हटाउने निर्णय Microsoft को हो, ग्यारेन्टी छैन।"
+    ]
+   }
+  },
+  {
+   "id": "spokeo",
+   "kind": "broker",
+   "effect": "removed_site",
+   "name": "Spokeo",
+   "website": "https://www.spokeo.com/",
+   "removal_url": "https://www.spokeo.com/optout",
+   "method": "web_form",
+   "categories": [
+    "name",
+    "phone",
+    "address",
+    "dob",
+    "email"
+   ],
+   "regions": [
+    "US",
+    "US-CA"
+   ],
+   "automation": "none",
+   "processing_time": "24-48 hours",
+   "checked_on": "2026-12-26",
+   "verification": {
+    "en": "Spokeo emails a confirmation link.",
+    "ne": "Spokeo ले पुष्टि लिंक इमेल गर्छ।"
+   },
+   "steps": {
+    "en": [
+     "Search the site for your own listing and copy its web address.",
+     "Open the opt-out page and follow the site's steps.",
+     "Give only what the form requires.",
+     "Check again after a few weeks. Listings can come back."
+    ],
+    "ne": [
+     "साइटमा आफ्नो विवरण खोजेर त्यसको ठेगाना कपी गर्नुहोस्।",
+     "हटाउने (opt-out) पृष्ठ खोलेर साइटका चरण पछ्याउनुहोस्।",
+     "फारमले अनिवार्य मागेको मात्र दिनुहोस्।",
+     "केही हप्तापछि फेरि हेर्नुहोस्। विवरण फेरि आउन सक्छ।"
+    ]
+   }
+  },
+  {
+   "id": "peopleconnect",
+   "kind": "broker",
+   "effect": "removed_site",
+   "name": "PeopleConnect (Intelius, TruthFinder, Instant Checkmate)",
+   "website": "https://www.intelius.com/",
+   "removal_url": "https://suppression.peopleconnect.us/",
+   "method": "web_form",
+   "categories": [
+    "name",
+    "phone",
+    "address",
+    "dob",
+    "email"
+   ],
+   "regions": [
+    "US",
+    "US-CA"
+   ],
+   "automation": "none",
+   "processing_time": null,
+   "checked_on": "2026-12-26",
+   "verification": {
+    "en": "A check by email or phone is usual. Read what the site asks before you give it.",
+    "ne": "सामान्यतया इमेल वा फोनबाट पुष्टि गरिन्छ। दिनुअघि साइटले के माग्छ पढ्नुहोस्।"
+   },
+   "steps": {
+    "en": [
+     "Search the site for your own listing and copy its web address.",
+     "Open the opt-out page and follow the site's steps.",
+     "Give only what the form requires.",
+     "Check again after a few weeks. Listings can come back."
+    ],
+    "ne": [
+     "साइटमा आफ्नो विवरण खोजेर त्यसको ठेगाना कपी गर्नुहोस्।",
+     "हटाउने (opt-out) पृष्ठ खोलेर साइटका चरण पछ्याउनुहोस्।",
+     "फारमले अनिवार्य मागेको मात्र दिनुहोस्।",
+     "केही हप्तापछि फेरि हेर्नुहोस्। विवरण फेरि आउन सक्छ।"
+    ]
+   }
+  },
+  {
+   "id": "whitepages",
+   "kind": "broker",
+   "effect": "removed_site",
+   "name": "Whitepages",
+   "website": "https://www.whitepages.com/",
+   "removal_url": "https://www.whitepages.com/suppression-requests",
+   "method": "web_form",
+   "categories": [
+    "name",
+    "phone",
+    "address",
+    "dob",
+    "email"
+   ],
+   "regions": [
+    "US",
+    "US-CA"
+   ],
+   "automation": "none",
+   "processing_time": null,
+   "checked_on": null,
+   "verification": {
+    "en": "A check by email or phone is usual. Read what the site asks before you give it.",
+    "ne": "सामान्यतया इमेल वा फोनबाट पुष्टि गरिन्छ। दिनुअघि साइटले के माग्छ पढ्नुहोस्।"
+   },
+   "steps": {
+    "en": [
+     "Search the site for your own listing and copy its web address.",
+     "Open the opt-out page and follow the site's steps.",
+     "Give only what the form requires.",
+     "Check again after a few weeks. Listings can come back."
+    ],
+    "ne": [
+     "साइटमा आफ्नो विवरण खोजेर त्यसको ठेगाना कपी गर्नुहोस्।",
+     "हटाउने (opt-out) पृष्ठ खोलेर साइटका चरण पछ्याउनुहोस्।",
+     "फारमले अनिवार्य मागेको मात्र दिनुहोस्।",
+     "केही हप्तापछि फेरि हेर्नुहोस्। विवरण फेरि आउन सक्छ।"
+    ]
+   }
+  },
+  {
+   "id": "beenverified",
+   "kind": "broker",
+   "effect": "removed_site",
+   "name": "BeenVerified",
+   "website": "https://www.beenverified.com/",
+   "removal_url": "https://www.beenverified.com/app/optout/search",
+   "method": "web_form",
+   "categories": [
+    "name",
+    "phone",
+    "address",
+    "dob",
+    "email"
+   ],
+   "regions": [
+    "US",
+    "US-CA"
+   ],
+   "automation": "none",
+   "processing_time": null,
+   "checked_on": null,
+   "verification": {
+    "en": "A check by email or phone is usual. Read what the site asks before you give it.",
+    "ne": "सामान्यतया इमेल वा फोनबाट पुष्टि गरिन्छ। दिनुअघि साइटले के माग्छ पढ्नुहोस्।"
+   },
+   "steps": {
+    "en": [
+     "Search the site for your own listing and copy its web address.",
+     "Open the opt-out page and follow the site's steps.",
+     "Give only what the form requires.",
+     "Check again after a few weeks. Listings can come back."
+    ],
+    "ne": [
+     "साइटमा आफ्नो विवरण खोजेर त्यसको ठेगाना कपी गर्नुहोस्।",
+     "हटाउने (opt-out) पृष्ठ खोलेर साइटका चरण पछ्याउनुहोस्।",
+     "फारमले अनिवार्य मागेको मात्र दिनुहोस्।",
+     "केही हप्तापछि फेरि हेर्नुहोस्। विवरण फेरि आउन सक्छ।"
+    ]
+   }
+  },
+  {
+   "id": "truepeoplesearch",
+   "kind": "broker",
+   "effect": "removed_site",
+   "name": "TruePeopleSearch",
+   "website": "https://www.truepeoplesearch.com/",
+   "removal_url": "https://www.truepeoplesearch.com/removal",
+   "method": "web_form",
+   "categories": [
+    "name",
+    "phone",
+    "address",
+    "dob",
+    "email"
+   ],
+   "regions": [
+    "US",
+    "US-CA"
+   ],
+   "automation": "none",
+   "processing_time": null,
+   "checked_on": null,
+   "verification": {
+    "en": "A check by email or phone is usual. Read what the site asks before you give it.",
+    "ne": "सामान्यतया इमेल वा फोनबाट पुष्टि गरिन्छ। दिनुअघि साइटले के माग्छ पढ्नुहोस्।"
+   },
+   "steps": {
+    "en": [
+     "Search the site for your own listing and copy its web address.",
+     "Open the opt-out page and follow the site's steps.",
+     "Give only what the form requires.",
+     "Check again after a few weeks. Listings can come back."
+    ],
+    "ne": [
+     "साइटमा आफ्नो विवरण खोजेर त्यसको ठेगाना कपी गर्नुहोस्।",
+     "हटाउने (opt-out) पृष्ठ खोलेर साइटका चरण पछ्याउनुहोस्।",
+     "फारमले अनिवार्य मागेको मात्र दिनुहोस्।",
+     "केही हप्तापछि फेरि हेर्नुहोस्। विवरण फेरि आउन सक्छ।"
+    ]
+   }
+  },
+  {
+   "id": "fastpeoplesearch",
+   "kind": "broker",
+   "effect": "removed_site",
+   "name": "FastPeopleSearch",
+   "website": "https://www.fastpeoplesearch.com/",
+   "removal_url": "https://www.fastpeoplesearch.com/removal",
+   "method": "web_form",
+   "categories": [
+    "name",
+    "phone",
+    "address",
+    "dob",
+    "email"
+   ],
+   "regions": [
+    "US",
+    "US-CA"
+   ],
+   "automation": "none",
+   "processing_time": null,
+   "checked_on": null,
+   "verification": {
+    "en": "A check by email or phone is usual. Read what the site asks before you give it.",
+    "ne": "सामान्यतया इमेल वा फोनबाट पुष्टि गरिन्छ। दिनुअघि साइटले के माग्छ पढ्नुहोस्।"
+   },
+   "steps": {
+    "en": [
+     "Search the site for your own listing and copy its web address.",
+     "Open the opt-out page and follow the site's steps.",
+     "Give only what the form requires.",
+     "Check again after a few weeks. Listings can come back."
+    ],
+    "ne": [
+     "साइटमा आफ्नो विवरण खोजेर त्यसको ठेगाना कपी गर्नुहोस्।",
+     "हटाउने (opt-out) पृष्ठ खोलेर साइटका चरण पछ्याउनुहोस्।",
+     "फारमले अनिवार्य मागेको मात्र दिनुहोस्।",
+     "केही हप्तापछि फेरि हेर्नुहोस्। विवरण फेरि आउन सक्छ।"
+    ]
+   }
+  },
+  {
+   "id": "california_drop",
+   "kind": "broker",
+   "effect": "removed_site",
+   "name": "California DROP (all registered data brokers)",
+   "website": "https://privacy.ca.gov/",
+   "removal_url": "https://privacy.ca.gov/drop/",
+   "method": "web_form",
+   "categories": [
+    "name",
+    "phone",
+    "address",
+    "dob",
+    "email"
+   ],
+   "regions": [
+    "US-CA"
+   ],
+   "automation": "none",
+   "processing_time": null,
+   "checked_on": null,
+   "verification": {
+    "en": "For California residents only. Residency is verified.",
+    "ne": "क्यालिफोर्नियाका बासिन्दाका लागि मात्र। बसोबास पुष्टि गरिन्छ।"
+   },
+   "steps": {
+    "en": [
+     "Open the state's DROP page and verify that you live in California.",
+     "Submit one deletion request for registered data brokers.",
+     "Keep the ID the state gives you as your evidence."
+    ],
+    "ne": [
+     "राज्यको DROP पृष्ठ खोलेर क्यालिफोर्निया बसोबास पुष्टि गर्नुहोस्।",
+     "दर्ता भएका डाटा ब्रोकरका लागि एउटै मेटाउने अनुरोध पठाउनुहोस्।",
+     "राज्यले दिएको ID प्रमाणका रूपमा राख्नुहोस्।"
+    ]
+   }
+  },
+  {
+   "id": "site_account_deletion",
+   "kind": "account",
+   "effect": "removed_site",
+   "name": "Delete your account at the affected website",
+   "website": "https://justdeleteme.xyz/",
+   "removal_url": "https://justdeleteme.xyz/",
+   "method": "self_service",
+   "categories": [
+    "email",
+    "password",
+    "username",
+    "other"
+   ],
+   "regions": [
+    "global"
+   ],
+   "automation": "none",
+   "processing_time": null,
+   "checked_on": "2026-12-26",
+   "verification": {
+    "en": "Sign in to the website yourself. Never give us your password.",
+    "ne": "वेबसाइटमा आफैँ साइन इन गर्नुहोस्। हामीलाई पासवर्ड कहिल्यै नदिनुहोस्।"
+   },
+   "steps": {
+    "en": [
+     "Type the website's address yourself. Do not follow links in emails.",
+     "Change the password first if you reused it anywhere.",
+     "Look for account deletion in settings. JustDeleteMe (an independent directory) lists many.",
+     "If there is no option, send the account deletion letter."
+    ],
+    "ne": [
+     "वेबसाइटको ठेगाना आफैँ टाइप गर्नुहोस्। इमेलका लिंक नथिच्नुहोस्।",
+     "पासवर्ड अन्त पनि प्रयोग गरेको भए पहिले बदल्नुहोस्।",
+     "सेटिङमा खाता मेटाउने विकल्प खोज्नुहोस्। JustDeleteMe (स्वतन्त्र सूची) मा धेरै छन्।",
+     "विकल्प नभए खाता मेटाउने पत्र पठाउनुहोस्।"
+    ]
+   }
+  },
+  {
+   "id": "data_deletion_request",
+   "kind": "account",
+   "effect": "removed_site",
+   "name": "Personal data deletion request to an organisation",
+   "website": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+   "removal_url": null,
+   "method": "email",
+   "categories": [
+    "name",
+    "phone",
+    "address",
+    "dob",
+    "email",
+    "password",
+    "username",
+    "ip",
+    "financial",
+    "government_id",
+    "other"
+   ],
+   "regions": [
+    "global"
+   ],
+   "automation": "none",
+   "processing_time": null,
+   "checked_on": null,
+   "verification": {
+    "en": "The organisation may ask you to prove who you are.",
+    "ne": "संस्थाले तपाईंको पहिचान माग्न सक्छ।"
+   },
+   "steps": {
+    "en": [
+     "Find the privacy contact in the organisation's own privacy policy.",
+     "Build the letter with the generator and check every line.",
+     "Send it from the email address on the account.",
+     "Note the date and keep the reply as evidence."
+    ],
+    "ne": [
+     "संस्थाको गोपनीयता नीतिमा सम्पर्क ठेगाना खोज्नुहोस्।",
+     "पत्र बनाएर हरेक लाइन जाँच्नुहोस्।",
+     "खातामा भएको इमेलबाट पठाउनुहोस्।",
+     "मिति टिपेर जवाफ प्रमाणका रूपमा राख्नुहोस्।"
+    ]
+   }
+  }
+ ]
+}

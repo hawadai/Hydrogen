@@ -5,7 +5,7 @@ import type { ScanResult } from '../types/api';
 import { addHistory } from '../utils/storage';
 
 /** Runs one scan at a time, keeps the last request for retry, and records history if opted in. */
-export function useScan() {
+export function useScan({ record = true }: { record?: boolean } = {}) {
   const { historyEnabled } = useApp();
   const [result, setResult] = useState<ScanResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -13,8 +13,8 @@ export function useScan() {
   const busy = useRef(false);
   const last = useRef<(() => Promise<ScanResult>) | null>(null);
   const generation = useRef(0);
-  const opted = useRef(historyEnabled);
-  useEffect(() => void (opted.current = historyEnabled), [historyEnabled]);
+  const opted = useRef(historyEnabled && record);
+  useEffect(() => void (opted.current = historyEnabled && record), [historyEnabled, record]);
 
   const run = useCallback(async (request: () => Promise<ScanResult>) => {
     if (busy.current) return;

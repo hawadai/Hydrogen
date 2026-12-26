@@ -9,6 +9,9 @@ from ..config import settings
 
 MAX_BODY = 9 * 1024 * 1024       # image uploads (8 MB) plus multipart overhead
 MAX_JSON_BODY = 128 * 1024
+MAX_EML_BODY = 3 * 1024 * 1024    # a 2 MB email file plus multipart overhead
+UPLOAD_LIMITS = {"/api/scan/media": MAX_BODY, "/api/scan/qr/image": MAX_BODY, "/api/scan/email/file": MAX_EML_BODY,
+                 "/api/scan/screenshot": 5 * 1024 * 1024, "/api/dashboard/report": 4 * 1024 * 1024}
 WINDOW = 60.0
 
 
@@ -50,8 +53,8 @@ def error(status: int, code: str, message: str, headers: dict | None = None) -> 
 
 async def security_middleware(request: Request, call_next):
     path = request.url.path
-    if request.method == "POST":
-        limit_bytes = MAX_BODY if path == "/api/scan/media" else MAX_JSON_BODY
+    if request.method in ("POST", "PUT", "PATCH"):
+        limit_bytes = UPLOAD_LIMITS.get(path, MAX_JSON_BODY)
         length = request.headers.get("content-length")
         if length is None or not length.isdigit():
             return error(411, "LENGTH_REQUIRED", "A Content-Length header is required.")
@@ -62,6 +65,18 @@ async def security_middleware(request: Request, call_next):
         ip = client_ip(request)
         if path == "/api/reports" and request.method == "POST":
             allowed = limiter.allow(f"report:{ip}", 5, 600)
+        elif path == "/api/cleanup/workspace" and request.method == "POST":
+            allowed = limiter.allow(f"workspace:{ip}", 5, 600)
+        elif path in ("/api/dashboard/report", "/api/dashboard/corrections", "/api/dashboard/subscribe") and request.method == "POST":
+            allowed = limiter.allow(f"{path}:{ip}", 5, 600)
+        elif path in ("/api/admin/login", "/api/admin/setup"):
+            allowed = limiter.allow(f"login:{ip}", 10, 600)
+        elif path.startswith(("/api/dashboard/", "/api/admin/")):
+            allowed = limiter.allow(f"dashboard:{ip}", 240)
+        elif path.startswith("/api/cleanup/"):
+            allowed = limiter.allow(f"cleanup:{ip}", 90)
+        elif path.startswith("/api/breach/"):
+            allowed = limiter.allow(f"breach:{ip}", 20)  # four sources per check
         elif path.startswith("/api/scan/"):
             allowed = limiter.allow(f"scan:{ip}", 30)
         else:

@@ -52,7 +52,7 @@ export default function History() {
         <>
           <div className="grid gap-3 sm:grid-cols-3">
             <Input label={t('common.search')} type="search" value={q} onChange={(e) => setQ(e.target.value)} />
-            <Select label={t('history.type')} value={type} onChange={(e) => setType(e.target.value)} options={[{ value: '', label: t('common.all') }, ...(['url', 'message', 'email', 'phone', 'qr', 'media'] as const).map((v) => ({ value: v, label: t(`history.types.${v}`) }))]} />
+            <Select label={t('history.type')} value={type} onChange={(e) => setType(e.target.value)} options={[{ value: '', label: t('common.all') }, ...(['message', 'url', 'qr'] as const).map((v) => ({ value: v, label: t(`history.types.${v}`) }))]} />
             <Select label={t('history.level')} value={level} onChange={(e) => setLevel(e.target.value)} options={[{ value: '', label: t('common.all') }, ...(['high', 'moderate', 'low', 'unknown'] as const).map((v) => ({ value: v, label: t(`risk.${v}`) }))]} />
           </div>
           <ul className="space-y-3">

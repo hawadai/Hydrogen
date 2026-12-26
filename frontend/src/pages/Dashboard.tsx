@@ -13,13 +13,6 @@ import { useAsync } from '../hooks/useAsync';
 import { api } from '../services/api';
 import { getHistory } from '../utils/storage';
 
-/** Picks a scanner from what was typed. The value travels in router state, never in the URL. */
-export function routeFor(value: string): string {
-  if (/^\+?[\d\s-]{6,17}$/.test(value)) return '/phone-checker';
-  if (!/\s/.test(value) && /^([a-z]+:\/\/)?[\w.-]+\.[a-z]{2,}([/:?#]|$)/i.test(value)) return '/link-scanner';
-  return '/message-scanner';
-}
-
 export default function Dashboard() {
   const { t } = useTranslation();
   const { historyEnabled } = useApp();
@@ -34,7 +27,7 @@ export default function Dashboard() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const value = quick.trim();
-    if (value.length >= 3) navigate(routeFor(value), { state: { value } });
+    if (value.length >= 3) navigate('/link-scanner', { state: { value } });
   };
 
   const reports = data.data?.[0].items ?? [];

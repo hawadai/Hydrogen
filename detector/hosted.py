@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 from app import app as detector_app, health as detector_health
 
 MAX_UPLOAD_MB = 4  # Vercel rejects request bodies over 4.5 MB
-SCANS_PER_MINUTE = 6  # per visitor and per instance; inference is expensive
+SCANS_PER_MINUTE = 30  # per visitor and per instance; inference is expensive
 
 app = FastAPI(title="Framecheck (hosted)", docs_url=None, redoc_url=None, openapi_url=None)
 recent: dict[str, deque] = defaultdict(deque)

@@ -2,6 +2,7 @@ import io
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+import numpy as np
 from PIL import Image, PngImagePlugin
 from fastapi.testclient import TestClient
 from app import app
@@ -68,6 +69,12 @@ class EvidenceTests(unittest.TestCase):
         self.assertIn("EXIF",m["matched_locations"])
         self.assertIn("midjourney",m["keywords"])
         self.assertIn("trainedAlgorithmicMedia",m["source_markers"])
+
+    def test_misread_capital_i(self):
+        lines=[([[0,0],[90,0],[90,20],[0,20]],"Made with Al",0.9)]
+        with patch("signals.reader",return_value=lambda image:(lines,None)):
+            found=visible(np.zeros((64,128,3),np.uint8))
+        self.assertEqual(found["matches"][0]["labels"],["Made with AI"])
 
     def test_ocr_unavailable(self):
         with patch("signals.reader",return_value=None):

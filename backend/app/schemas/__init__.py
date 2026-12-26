@@ -8,13 +8,15 @@ RiskLevel = Literal["low", "moderate", "high", "unknown"]
 Severity = Literal["info", "low", "moderate", "high"]
 
 CATEGORIES = [
-    "otp", "wallet_reward", "banking", "employment", "shopping", "impersonation",
-    "lottery", "investment", "qr_payment", "misinformation", "fake_screenshot", "other",
+    "phishing", "wallet_reward", "banking", "otp", "employment", "foreign_employment", "shopping", "delivery", "investment",
+    "lottery", "social_media", "impersonation", "romance", "support_call", "trading", "gaming", "loan_refund",
+    "account_suspension", "qr_payment", "government", "misinformation", "fake_screenshot", "other",
 ]
 PROVINCES = ["koshi", "madhesh", "bagmati", "gandaki", "lumbini", "karnali", "sudurpashchim"]
 Category = Literal[
-    "otp", "wallet_reward", "banking", "employment", "shopping", "impersonation",
-    "lottery", "investment", "qr_payment", "misinformation", "fake_screenshot", "other",
+    "phishing", "wallet_reward", "banking", "otp", "employment", "foreign_employment", "shopping", "delivery", "investment",
+    "lottery", "social_media", "impersonation", "romance", "support_call", "trading", "gaming", "loan_refund",
+    "account_suspension", "qr_payment", "government", "misinformation", "fake_screenshot", "other",
 ]
 Province = Literal["koshi", "madhesh", "bagmati", "gandaki", "lumbini", "karnali", "sudurpashchim"]
 ReportType = Literal["phone", "url", "email", "social", "payment", "other"]
@@ -31,6 +33,7 @@ class ScanBase(Strict):
 
 class UrlScanRequest(ScanBase):
     url: str = Field(min_length=3, max_length=2048)
+    online_check: bool = False  # ask outside services about the website name
 
 
 class MessageScanRequest(ScanBase):
@@ -89,16 +92,6 @@ class ScanResponse(BaseModel):
     ai_status: Literal["not_requested", "used", "unavailable"] = "not_requested"
     ai: AiInsight | None = None
     details: dict = Field(default_factory=dict)
-
-
-class ReportCreate(Strict):
-    scam_type: ReportType
-    scam_category: Category
-    identifier: str | None = Field(default=None, max_length=320)
-    description: str = Field(min_length=20, max_length=1500)
-    province: Province | None = None
-    # Honeypot: real people never see this field.
-    website: str = Field(default="", max_length=200)
 
 
 class QuizAnswer(Strict):

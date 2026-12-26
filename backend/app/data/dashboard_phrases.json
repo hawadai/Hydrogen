@@ -1,0 +1,102 @@
+{
+ "asks_code": {
+  "terms": [
+   "otp",
+   "mpin",
+   "pin code",
+   "verification code",
+   "password",
+   "cvv",
+   "ओटिपी",
+   "पासवर्ड",
+   "कोड पठा",
+   "code pathau"
+  ],
+  "en": "It asks for a secret code or password.",
+  "ne": "यसले गोप्य कोड वा पासवर्ड माग्छ।"
+ },
+ "urgency": {
+  "terms": [
+   "urgent",
+   "immediately",
+   "within 24 hours",
+   "today only",
+   "act now",
+   "last chance",
+   "तुरुन्त",
+   "अहिले नै",
+   "आजै",
+   "turunta",
+   "aajai",
+   "ahile nai"
+  ],
+  "en": "It rushes you so you do not check.",
+  "ne": "जाँच्न नपाओस् भनी हतार गराउँछ।"
+ },
+ "prize": {
+  "terms": [
+   "congratulations",
+   "you have won",
+   "you won",
+   "lottery",
+   "cashback",
+   "free gift",
+   "prize",
+   "बधाई",
+   "जित्नुभयो",
+   "पुरस्कार",
+   "चिट्ठा",
+   "badhai",
+   "jitnu bhayo",
+   "puraskar"
+  ],
+  "en": "It promises an unexpected reward.",
+  "ne": "अप्रत्याशित पुरस्कारको लोभ देखाउँछ।"
+ },
+ "payment": {
+  "terms": [
+   "registration fee",
+   "processing fee",
+   "pay rs",
+   "deposit",
+   "send money",
+   "advance",
+   "शुल्क",
+   "पैसा पठा",
+   "रकम पठा",
+   "paisa pathau",
+   "shulka"
+  ],
+  "en": "It asks you to pay first.",
+  "ne": "पहिले पैसा तिर्न भन्छ।"
+ },
+ "threat": {
+  "terms": [
+   "blocked",
+   "suspended",
+   "arrest",
+   "legal action",
+   "will be closed",
+   "बन्द हुनेछ",
+   "पक्राउ",
+   "कारबाही",
+   "banda huncha",
+   "pakrau"
+  ],
+  "en": "It frightens you with a penalty.",
+  "ne": "सजाय वा बन्दको डर देखाउँछ।"
+ },
+ "link": {
+  "terms": [
+   "click here",
+   "click the link",
+   "[link:",
+   "login here",
+   "यो लिंक",
+   "लिंक खोल",
+   "link kholnu"
+  ],
+  "en": "It pushes you to open a link.",
+  "ne": "लिंक खोल्न जोड दिन्छ।"
+ }
+}

@@ -5,8 +5,9 @@ export type Severity = 'info' | 'low' | 'moderate' | 'high';
 export type ScanType = 'url' | 'message' | 'email' | 'phone' | 'media' | 'qr';
 
 export const CATEGORIES = [
-  'otp', 'wallet_reward', 'banking', 'employment', 'shopping', 'impersonation',
-  'lottery', 'investment', 'qr_payment', 'misinformation', 'fake_screenshot', 'other',
+  'phishing', 'wallet_reward', 'banking', 'otp', 'employment', 'foreign_employment', 'shopping', 'delivery', 'investment',
+  'lottery', 'social_media', 'impersonation', 'romance', 'support_call', 'trading', 'gaming', 'loan_refund',
+  'account_suspension', 'qr_payment', 'government', 'misinformation', 'fake_screenshot', 'other',
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
 
@@ -52,15 +53,6 @@ export interface Report {
   created_at: string;
   verification_status: string;
   is_demo: boolean;
-}
-
-export interface ReportInput {
-  scam_type: ReportType;
-  scam_category: Category;
-  identifier: string | null;
-  description: string;
-  province: Province | null;
-  website: string;
 }
 
 export interface Stats {

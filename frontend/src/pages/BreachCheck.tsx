@@ -1,14 +1,21 @@
 import { DatabaseZap, ExternalLink, Lock, ScanSearch } from 'lucide-react';
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CleanupSummary } from '../components/cleanup/CleanupSummary';
 import { ErrorState, SkeletonLoader } from '../components/ui/feedback';
 import { Button, Card, Input } from '../components/ui/primitives';
-import { emailBreaches, RateLimited, siteBreaches, type EmailBreach, type SiteBreach } from '../services/breaches';
+import { maskEmail, type Findings } from '../services/cleanup';
+import { EMAIL_SOURCES, groupBySite, lookupSource, RateLimited, siteBreaches, type EmailSource, type SiteBreach, type SourceResult } from '../services/breaches';
 
 /** Trusted services, opened only when the visitor clicks. Nothing they typed is added to the address. */
 const SERVICES = [
   { key: 'hibp', name: 'Have I Been Pwned', url: 'https://haveibeenpwned.com/' },
   { key: 'passwords', name: 'Pwned Passwords', url: 'https://haveibeenpwned.com/Passwords' },
+  { key: 'hpi', name: 'HPI Identity Leak Checker', url: 'https://ilc.hpi.de/' },
+  { key: 'bonn', name: 'University of Bonn Leak Checker', url: 'https://leakchecker.uni-bonn.de/en/index' },
+  { key: 'cybernews', name: 'Cybernews', url: 'https://cybernews.com/personal-data-leak-check/' },
+  { key: 'fsecure', name: 'F-Secure', url: 'https://www.f-secure.com/us-en/identity-theft-checker' },
+  { key: 'bitdefender', name: 'Bitdefender', url: 'https://www.bitdefender.com/en-us/consumer/digital-footprint-checker' },
   { key: 'safeBrowsing', name: 'Google Safe Browsing', url: 'https://transparencyreport.google.com/safe-browsing/search' },
   { key: 'virustotal', name: 'VirusTotal', url: 'https://www.virustotal.com/' },
   { key: 'phishtank', name: 'PhishTank', url: 'https://phishtank.org/' },
@@ -16,6 +23,16 @@ const SERVICES = [
 ] as const;
 
 const SHOWN = 8;
+
+const SOURCE_INFO: Record<EmailSource, { name: string; url: string }> = {
+  xposedornot: { name: 'XposedOrNot', url: 'https://xposedornot.com/' },
+  leakcheck: { name: 'LeakCheck', url: 'https://leakcheck.io/' },
+  orelys: { name: 'Orelys', url: 'https://docs.orelys.io/data-breaches/breach-search' },
+  projectdiscovery: { name: 'ProjectDiscovery', url: 'https://docs.projectdiscovery.io/api-reference/leaks/get-email-stats' },
+  infosearch: { name: 'InfoSearch', url: 'https://infosearch.io/docs' },
+};
+
+type Outcome = SourceResult | 'limited' | 'failed';
 
 function Source({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -26,12 +43,13 @@ function Source({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-function Entry({ title, meta, data }: { title: string; meta: string; data: string[] }) {
+function Entry({ title, meta, data, details }: { title: string; meta: string; data: string[]; details?: ReactNode }) {
   return (
     <li className="rounded-xl border border-line bg-surface p-3 text-sm">
       <p className="font-semibold break-words">{title}</p>
       <p className="text-muted break-words">{meta}</p>
       {data.length > 0 && <p className="mt-1 break-words">{data.join(', ')}</p>}
+      {details}
     </li>
   );
 }
@@ -40,38 +58,94 @@ function EmailCheck() {
   const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [invalid, setInvalid] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [result, setResult] = useState<{ breaches: EmailBreach[]; pastes: number } | null>(null);
+  const [asked, setAsked] = useState(false);
+  const [outcomes, setOutcomes] = useState<Partial<Record<EmailSource, Outcome>>>({});
+  const [catalog, setCatalog] = useState<SiteBreach[]>([]);
+  const [filter, setFilter] = useState('');
   const [all, setAll] = useState(false);
+  const run = useRef(0);
 
   const change = (value: string) => {
+    run.current++; // answers for the previous address are ignored
     setEmail(value);
     setInvalid(false);
-    setError('');
-    setResult(null);
+    setAsked(false);
+    setOutcomes({});
+    setFilter('');
     setAll(false);
   };
 
-  const submit = async (e?: FormEvent) => {
+  const done = Object.keys(outcomes).length;
+  const loading = asked && done < EMAIL_SOURCES.length;
+
+  const submit = (e?: FormEvent) => {
     e?.preventDefault();
     const address = email.trim();
-    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address);
+    const ok = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(address);
     setInvalid(!ok);
     if (!ok || loading) return;
-    setLoading(true);
-    setError('');
-    setResult(null);
-    try {
-      setResult(await emailBreaches(address));
-    } catch (failure) {
-      setError(t(failure instanceof RateLimited ? 'breach.limit' : 'breach.failed'));
-    } finally {
-      setLoading(false);
+    const mine = ++run.current;
+    setAsked(true);
+    setOutcomes({});
+    setAll(false);
+    // Public incident descriptions for the sites that match. The address is not part of this request.
+    siteBreaches().then(setCatalog, () => {});
+    for (const source of EMAIL_SOURCES) {
+      lookupSource(source, address)
+        .catch((failure: unknown): Outcome => (failure instanceof RateLimited ? 'limited' : 'failed'))
+        .then((outcome) => mine === run.current && setOutcomes((previous) => ({ ...previous, [source]: outcome })));
     }
   };
 
-  const passwords = result?.breaches.filter((b) => b.data.some((d) => /password/i.test(d))).length ?? 0;
+  const answered = EMAIL_SOURCES.flatMap((source) => {
+    const outcome = outcomes[source];
+    return typeof outcome === 'object' && !outcome.skipped ? [{ source, ...outcome }] : [];
+  });
+  const groups = groupBySite(answered);
+  const failed = Object.values(outcomes).filter((o) => typeof o === 'string').length;
+  const skipped = Object.values(outcomes).some((o) => typeof o === 'object' && o.skipped);
+  const flagged = answered.some((r) => r.flagged);
+  const hidden = answered.reduce((total, r) => total + (r.hidden ?? 0), 0);
+  const pastes = answered.reduce((total, r) => total + (r.pastes ?? 0), 0);
+  const fields = answered.find((r) => r.fields?.length)?.fields;
+  const found = groups.length > 0 || flagged || hidden > 0 || pastes > 0;
+  const passwords = groups.filter((g) => g.rows.some((r) => r.data?.some((d) => /password/i.test(d)))).length;
+
+  const needle = filter.trim().toLowerCase();
+  const matches = groups.filter((g) => g.key.includes(needle) || g.rows.some((r) => `${r.name} ${SOURCE_INFO[r.source].name}`.toLowerCase().includes(needle)));
+
+  // What the cleanup feature works from: only what the sources reported, and no email address.
+  // Very long results are summed up after the first 200, to keep the request small.
+  const labels = (values: string[]) => [...new Set(values)].slice(0, 40).map((d) => d.slice(0, 80));
+  const beyond = groups.slice(200);
+  const findings: Findings = {
+    breaches: groups.slice(0, 200).map((g) => ({
+      name: (g.key.includes('.') ? g.key : g.rows[0].name).slice(0, 120),
+      date: (g.latest ?? '').slice(0, 80),
+      data: labels(g.rows.flatMap((r) => r.data ?? [])),
+    })),
+    extra_types: labels([...(fields ?? []), ...beyond.flatMap((g) => g.rows.flatMap((r) => r.data ?? []))]),
+    unnamed: beyond.length + (hidden || (flagged && !groups.length ? 1 : 0)),
+  };
+
+  const status = (source: EmailSource) => {
+    const outcome = outcomes[source];
+    if (!outcome) return t('breach.checking');
+    if (typeof outcome === 'string') return t(outcome === 'limited' ? 'breach.limited' : 'breach.unavailable');
+    if (outcome.skipped) return t('breach.skipped');
+    if (outcome.rows.length) return t('breach.reports', { total: outcome.rows.length });
+    if (outcome.flagged) return t('breach.flagged');
+    return t(outcome.pastes ? 'breach.textMatch' : 'breach.noneShort');
+  };
+
+  const headline = () => {
+    if (groups.length) return t('breach.found', { total: groups.length });
+    if (found) return t('breach.exposed');
+    if (loading) return t('breach.checking');
+    if (!answered.length) return t('breach.failed');
+    // A source that did not answer is a gap, so this is not the same as "not found".
+    return t(failed ? 'breach.incomplete' : 'breach.none');
+  };
 
   return (
     <Card>
@@ -92,34 +166,96 @@ function EmailCheck() {
           {t('breach.check')}
         </Button>
       </form>
-      <div className="mt-4" aria-live="polite">
-        {loading && <SkeletonLoader lines={4} />}
-        {error && <ErrorState message={error} onRetry={() => void submit()} />}
-        {result && result.breaches.length === 0 && <p className="rounded-xl border border-line bg-surface p-3 text-sm">{t('breach.none')}</p>}
-        {result && result.breaches.length > 0 && (
-          <div className="space-y-3">
-            <p className="text-base font-bold text-high">{t('breach.found', { total: result.breaches.length })}</p>
-            {passwords > 0 && <p className="text-sm font-semibold">{t('breach.passwords', { total: passwords })}</p>}
+
+      {asked && (
+        <div className="mt-4 space-y-3">
+          <p role="status" className={`text-base font-bold ${found ? 'text-high' : ''}`}>
+            {headline()}
+          </p>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {EMAIL_SOURCES.map((source) => (
+              <li key={source} className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm">
+                <span className="font-semibold">{SOURCE_INFO[source].name}</span>
+                <span className={typeof outcomes[source] === 'string' ? 'text-moderate' : 'text-muted'}>{status(source)}</span>
+              </li>
+            ))}
+          </ul>
+          {!loading && (failed > 0 || skipped) && (
+            <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
+              <span>{t('breach.gaps')}</span>
+              {failed > 0 && (
+                <Button variant="secondary" onClick={() => submit()}>
+                  {t('common.retry')}
+                </Button>
+              )}
+            </div>
+          )}
+          {!loading && !found && answered.length > 0 && <p className="text-sm text-muted">{t('breach.noneNote')}</p>}
+          {groups.length > 1 && <p className="text-sm text-muted">{t('breach.grouped')}</p>}
+          {passwords > 0 && <p className="text-sm font-semibold">{t('breach.passwords', { total: passwords })}</p>}
+          {flagged && <p className="text-sm">{t('breach.flaggedNote')}</p>}
+          {hidden > 0 && <p className="text-sm">{t('breach.hidden', { total: hidden })}</p>}
+          {pastes > 0 && <p className="text-sm">{t('breach.pastes', { total: pastes })}</p>}
+          {fields && <p className="text-sm text-muted break-words">{t('breach.fields', { list: fields.join(', ') })}</p>}
+          {found && (
             <ul className="list-disc space-y-1 pl-5 text-sm">
               <li>{t('breach.step1')}</li>
               <li>{t('breach.step2')}</li>
               <li>{t('breach.step3')}</li>
             </ul>
+          )}
+          {groups.length > SHOWN && <Input label={t('breach.filter')} type="search" value={filter} onChange={(e) => setFilter(e.target.value)} />}
+          {groups.length > 0 && (
             <ul className="space-y-2">
-              {(all ? result.breaches : result.breaches.slice(0, SHOWN)).map((b) => (
-                <Entry key={`${b.name}-${b.year}`} title={`${b.name} (${b.year})`} meta={[b.domain, b.records ? t('breach.records', { n: b.records.toLocaleString() }) : ''].filter(Boolean).join(' · ')} data={b.data} />
-              ))}
+              {(all ? matches : matches.slice(0, SHOWN)).map((group) => {
+                const related = catalog.filter((b) => b.domain && b.domain.toLowerCase() === group.key);
+                const summaries = group.rows.flatMap((r) => (r.details ? [r.details] : []));
+                return (
+                  <Entry
+                    key={group.key}
+                    title={group.key.includes('.') ? group.key : group.rows[0].name}
+                    meta={group.rows
+                      .map((r) => [SOURCE_INFO[r.source].name, r.date || t('breach.noDate'), r.unverified ? t('breach.unverified') : ''].filter(Boolean).join(' '))
+                      .join(' · ')}
+                    data={[...new Set(group.rows.flatMap((r) => r.data ?? []))]}
+                    details={
+                      (summaries.length > 0 || related.length > 0) && (
+                        <details className="mt-1">
+                          <summary className="cursor-pointer text-link">{t('breach.incident')}</summary>
+                          {summaries.map((text) => (
+                            <p key={text} className="mt-1 break-words text-muted">
+                              {text}
+                            </p>
+                          ))}
+                          {related.map((b) => (
+                            <p key={b.name} className="mt-1 break-words text-muted">
+                              {t('breach.publicIncident', { title: b.title, date: b.date, data: b.data.join(', ') })}
+                            </p>
+                          ))}
+                        </details>
+                      )
+                    }
+                  />
+                );
+              })}
             </ul>
-            {!all && result.breaches.length > SHOWN && (
-              <Button variant="secondary" onClick={() => setAll(true)}>
-                {t('breach.showAll', { total: result.breaches.length })}
-              </Button>
-            )}
-          </div>
-        )}
-        {result && result.pastes > 0 && <p className="mt-2 text-sm">{t('breach.pastes', { total: result.pastes })}</p>}
+          )}
+          {!all && matches.length > SHOWN && (
+            <Button variant="secondary" onClick={() => setAll(true)}>
+              {t('breach.showAll', { total: matches.length })}
+            </Button>
+          )}
+          {!loading && answered.length > 0 && <CleanupSummary findings={findings} maskedEmail={maskEmail(email)} />}
+        </div>
+      )}
+      <p className="mt-2 text-sm text-muted">{t('breach.sourceEmail')}</p>
+      <div className="flex flex-wrap gap-x-4">
+        {EMAIL_SOURCES.map((source) => (
+          <Source key={source} href={SOURCE_INFO[source].url}>
+            {SOURCE_INFO[source].name}
+          </Source>
+        ))}
       </div>
-      <Source href="https://xposedornot.com/">{t('breach.sourceEmail')}</Source>
     </Card>
   );
 }

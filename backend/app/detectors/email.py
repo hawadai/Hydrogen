@@ -3,9 +3,10 @@ import re
 
 from ..data.brands import BRANDS, FREE_MAIL
 from ..schemas import EmailScanRequest, Indicator
+from . import kit
 from .message import analyse_message
 from .risk import indicator
-from .url import brand_findings, registrable_domain
+from .url import InvalidUrl, analyse_url, brand_findings, registrable_domain
 
 SENDER_RE = re.compile(r"^\s*(?:\"?(?P<name>[^\"<]*?)\"?\s*<)?(?P<email>[^<>\s@]+@[^<>\s@]+\.[^<>\s@]+)>?\s*$")
 DANGEROUS = {"exe", "apk", "scr", "bat", "cmd", "js", "vbs", "jar", "msi", "ps1", "iso", "lnk", "hta"}
@@ -37,6 +38,10 @@ def analyse_email(req: EmailScanRequest) -> tuple[list[Indicator], dict]:
         details["sender_domain"] = host
         claimed = _claimed_brand(f"{match['name'] or ''} {req.subject} {address.split('@')[0]}")
         official = any(domain in domains for _, domains in BRANDS.values())
+        listing = kit.domain_list(host)
+        if listing.get("match") and not official:
+            code = "listed_stale" if listing["state"] == "stale" else "listed_phishing"
+            found.append(indicator(code, f"{host} (PhishDestroy {listing['downloaded'][:10]})", lang))
         if domain in FREE_MAIL:
             claimed = claimed if claimed != "Google" else None
             if claimed:
@@ -62,3 +67,33 @@ def analyse_email(req: EmailScanRequest) -> tuple[list[Indicator], dict]:
     for item in found:
         unique.setdefault(item.code, item)
     return list(unique.values()), details
+
+
+def analyse_eml(raw: bytes, lang: str = "en") -> tuple[list[Indicator], dict]:
+    """An uploaded .eml: the checks above on its text, plus what only the headers and HTML can show."""
+    parsed_mail = kit.read_eml(raw)
+    mail = parsed_mail["parsed"]
+    found, details = analyse_email(EmailScanRequest.model_construct(
+        sender=mail["sender"], subject=mail["subject"], body=mail["body"],
+        attachments=mail["attachment_names"], language=lang))
+    codes = {i.code for i in found}
+
+    def add(code: str, evidence: str = "") -> None:
+        if code not in codes:
+            codes.add(code)
+            found.append(indicator(code, evidence, lang))
+
+    for item in parsed_mail["evidence"]:
+        if item["code"] in ("reply_domain", "misleading_anchor"):
+            add(item["code"])
+        elif item["code"] == "sender_count":
+            add("invalid_sender")
+    for href in mail["links"]:  # targets hidden behind HTML link text
+        try:
+            for hit in analyse_url(href, lang)[0]:
+                add(hit.code, href)
+        except InvalidUrl:
+            continue
+    details.update(subject=mail["subject"], attachments=parsed_mail["attachments"],
+                   reported_authentication=parsed_mail["reported_authentication"])
+    return found, details

@@ -1,6 +1,6 @@
 /**
- * Public breach data. These calls go straight from the visitor's browser to the source, so CyberSaathi
- * never receives the email address, and each visitor uses their own share of the source's rate limit.
+ * Breach data. XposedOrNot and Have I Been Pwned are called straight from the visitor's browser. The
+ * other email sources refuse browser calls, so those go through our server, which stores nothing.
  */
 export interface EmailBreach {
   name: string;
@@ -21,6 +21,78 @@ export interface SiteBreach {
 }
 
 export class RateLimited extends Error {}
+
+export const SERVER_SOURCES = ['leakcheck', 'orelys', 'projectdiscovery', 'infosearch'] as const;
+export const EMAIL_SOURCES = ['xposedornot', ...SERVER_SOURCES] as const;
+export type EmailSource = (typeof EMAIL_SOURCES)[number];
+
+export interface LeakRow {
+  name: string;
+  domain?: string;
+  date: string;
+  data?: string[];
+  unverified?: boolean;
+  details?: string;
+}
+
+export interface SourceResult {
+  rows: LeakRow[];
+  /** Exposure reported without naming a site. */
+  flagged?: boolean;
+  /** Sensitive breaches counted but not named. */
+  hidden?: number;
+  /** Data types across all matches, not tied to one site. */
+  fields?: string[];
+  pastes?: number;
+  skipped?: boolean;
+}
+
+export async function lookupSource(source: EmailSource, email: string): Promise<SourceResult> {
+  if (source === 'xposedornot') {
+    const { breaches, pastes } = await emailBreaches(email);
+    return { pastes, rows: breaches.map((b) => ({ name: b.name, domain: b.domain, date: b.year, data: b.data })) };
+  }
+  const response = await fetch(`${import.meta.env.VITE_API_URL ?? ''}/api/breach/${source}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+    signal: AbortSignal.timeout(65_000),
+    referrerPolicy: 'no-referrer',
+  });
+  if (response.status === 429) throw new RateLimited();
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
+export interface LeakGroup {
+  key: string;
+  latest: string;
+  rows: (LeakRow & { source: EmailSource })[];
+}
+
+/** The same breach is often reported by several sources: put them together by site. */
+export function groupBySite(results: { source: EmailSource; rows: LeakRow[] }[]): LeakGroup[] {
+  const groups = new Map<string, LeakGroup>();
+  for (const { source, rows } of results) {
+    for (const row of rows) {
+      const domain = (row.domain ?? '').trim();
+      const key = (domain.includes('.') ? domain : row.name).toLowerCase().trim().replace(/^www[.]/, '');
+      const group = groups.get(key) ?? { key, latest: '', rows: [] };
+      groups.set(key, group);
+      group.rows.push({ ...row, source });
+      if (row.date > group.latest) group.latest = row.date;
+    }
+  }
+  // A source that names a company without its address ("Adobe") belongs with "adobe.com".
+  for (const [key, group] of groups) {
+    const site = !key.includes('.') && groups.get(`${key}.com`);
+    if (!site) continue;
+    site.rows.push(...group.rows);
+    if (group.latest > site.latest) site.latest = group.latest;
+    groups.delete(key);
+  }
+  return [...groups.values()].sort((a, b) => b.latest.localeCompare(a.latest) || a.key.localeCompare(b.key));
+}
 
 async function getJson(url: string): Promise<unknown> {
   const response = await fetch(url, { signal: AbortSignal.timeout(20_000), referrerPolicy: 'no-referrer' });

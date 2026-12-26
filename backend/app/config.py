@@ -22,6 +22,12 @@ class Settings:
         self.temporary_storage = hosted and not os.getenv("DATABASE_URL")
         self.max_upload_mb = 4 if hosted else 8  # Vercel rejects request bodies over 4.5 MB
         self.database_url = os.getenv("DATABASE_URL") or default_db
+        # Hosted Postgres addresses start "postgres://" or "postgresql://": use the installed driver.
+        for prefix in ("postgres://", "postgresql://"):
+            if self.database_url.startswith(prefix):
+                self.database_url = "postgresql+psycopg://" + self.database_url.removeprefix(prefix)
+        retention = os.getenv("CLEANUP_RETENTION_DAYS", "180")
+        self.cleanup_retention_days = int(retention) if retention in ("30", "90", "180", "365") else 180
         self.cors_origins = [
             o.strip()
             for o in os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")

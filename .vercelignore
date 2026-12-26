@@ -5,9 +5,17 @@ dist
 __pycache__
 .pytest_cache
 backend/data
+backend/app/data/phishing_list.txt.gz
 .env
 .env.*
 !.env.example
+
+# backend/app/data/lists IS uploaded: ftc.gov refuses downloads from Vercel, so the publisher's copy
+# is the fallback. Run "python prepare.py" in backend before publishing.
+
+# Switched off for now, so not published
+detector
+frontend/public/examples/media
 
 # Model weights are too big to upload; the Vercel build downloads them (detector/models.py)
 detector/models

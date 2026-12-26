@@ -1,12 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Siren } from 'lucide-react';
 import { Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { reveal } from '../../animations';
 import { SkeletonLoader } from '../ui/feedback';
 import { Navbar } from './Navbar';
 import { Sidebar } from './Sidebar';
+import { TabBar } from './TabBar';
 
 export function AppLayout() {
   const { t } = useTranslation();
@@ -27,7 +27,7 @@ export function AppLayout() {
 
   return (
     <div className="min-h-dvh lg:pl-64">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-white">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-on-primary">
         {t('nav.skip')}
       </a>
       <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-line bg-surface lg:block">
@@ -44,18 +44,14 @@ export function AppLayout() {
         )}
       </AnimatePresence>
       <Navbar onMenu={() => setOpen(true)} />
-      <main id="main" className="mx-auto max-w-6xl px-3 py-6 pb-24 sm:px-6">
+      <main id="main" className="mx-auto max-w-6xl px-4 py-5 pb-28 sm:px-6 lg:pb-10">
         <motion.div key={pathname} variants={reveal} initial="hidden" animate="show">
           <Suspense fallback={<SkeletonLoader lines={6} />}>
             <Outlet />
           </Suspense>
         </motion.div>
       </main>
-      {pathname !== '/emergency' && (
-        <Link to="/emergency" aria-label={t('nav.emergency')} className="fixed bottom-4 right-4 z-20 flex size-14 items-center justify-center rounded-full border border-high bg-card text-high shadow-lg lg:hidden">
-          <Siren className="size-6" />
-        </Link>
-      )}
+      <TabBar />
     </div>
   );
 }

@@ -89,7 +89,7 @@ export function SkeletonLoader({ lines = 3, className }: { lines?: number; class
 
 export function Toast({ message }: { message: string | null }) {
   return (
-    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
+    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-20 z-50 lg:bottom-4 flex justify-center px-4">
       <AnimatePresence>
         {message && (
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} className="rounded-xl border border-line bg-raised px-4 py-3 text-sm shadow-lg">

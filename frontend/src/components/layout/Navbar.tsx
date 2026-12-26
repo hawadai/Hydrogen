@@ -11,8 +11,8 @@ export function Navbar({ onMenu }: { onMenu: () => void }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const key = {
-    '/dashboard': 'dashboard', '/link-scanner': 'link', '/media-detector': 'media', '/phone-checker': 'phone',
-    '/email-scanner': 'email', '/message-scanner': 'message', '/qr-scanner': 'qr', '/breach-check': 'breach', '/reports': 'reports',
+    '/dashboard': 'dashboard', '/scam-dashboard': 'scams', '/screenshot-checker': 'screenshot', '/link-scanner': 'link',
+    '/qr-scanner': 'qr', '/breach-check': 'breach', '/privacy-cleanup': 'cleanup', '/privacy-cleanup/start': 'cleanup', '/reports': 'reports',
     '/report-scam': 'report', '/emergency': 'emergency', '/academy': 'academy', '/history': 'history',
     '/settings': 'settings', '/about': 'about',
   }[pathname];
@@ -31,45 +31,46 @@ export function Navbar({ onMenu }: { onMenu: () => void }) {
   );
 }
 
-/** Public navigation on the landing page. */
+/** Floating navigation on the home page. */
 export function LandingNav() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const links = [
-    { to: '/', label: t('nav.home') },
-    { to: '/#tools', label: t('nav.tools') },
-    { to: '/academy', label: t('nav.academy') },
-    { to: '/reports', label: t('nav.community') },
+    { to: '/#solutions', label: t('home.nav.solutions') },
+    { to: '/#platform', label: t('home.nav.platform') },
+    { to: '/academy', label: t('home.nav.resources') },
+    { to: '/about', label: t('home.nav.company') },
   ];
   const items = links.map((l) => (
-    <Link key={l.to} to={l.to} onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-muted hover:text-fg">
+    <Link key={l.to} to={l.to} onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-md px-3 text-sm text-muted transition-colors hover:text-fg">
       {l.label}
     </Link>
   ));
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2">
-        <Logo />
-        <nav className="ml-6 hidden flex-1 lg:flex">{items}</nav>
-        <div className="ml-auto flex items-center gap-1.5">
-          <LanguageSwitcher />
-          <ThemeToggle />
-          <span className="hidden sm:block">
-            <ButtonLink to="/dashboard">{t('nav.getStarted')}</ButtonLink>
-          </span>
-          <Button variant="ghost" className="size-11 p-0! lg:hidden" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? t('nav.close') : t('nav.menu')}>
-            {open ? <X className="size-5" /> : <Menu className="size-5" />}
-          </Button>
+    <header className="fixed inset-x-0 top-0 z-30 px-3 pt-3">
+      <div className="mx-auto max-w-6xl rounded-xl border border-line bg-surface/75 shadow-[var(--shadow)] backdrop-blur-xl">
+        <div className="flex items-center gap-2 px-3 py-1.5">
+          <Logo />
+          <nav className="ml-6 hidden flex-1 lg:flex">{items}</nav>
+          <div className="ml-auto flex items-center gap-1.5">
+            <LanguageSwitcher />
+            <ThemeToggle />
+            <span className="hidden sm:block">
+              <ButtonLink to="/dashboard">{t('nav.getStarted')}</ButtonLink>
+            </span>
+            <Button variant="ghost" className="size-11 p-0! lg:hidden" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? t('nav.close') : t('nav.menu')}>
+              {open ? <X className="size-5" /> : <Menu className="size-5" />}
+            </Button>
+          </div>
         </div>
+        {open && (
+          <nav className="border-t border-line px-3 py-2 lg:hidden">
+            {items}
+            <Link to="/emergency" className="flex min-h-11 items-center px-3 text-sm text-high">{t('nav.emergency')}</Link>
+            <ButtonLink to="/dashboard" className="mt-1 w-full">{t('nav.getStarted')}</ButtonLink>
+          </nav>
+        )}
       </div>
-      {open && (
-        <nav className="border-t border-line px-4 py-2 lg:hidden">
-          {items}
-          <ButtonLink to="/dashboard" className="mt-1 w-full">
-            {t('nav.getStarted')}
-          </ButtonLink>
-        </nav>
-      )}
     </header>
   );
 }

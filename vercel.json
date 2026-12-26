@@ -13,21 +13,14 @@
     "api": {
       "root": "backend",
       "entrypoint": "app.main:app",
-      "buildCommand": "python fetch_phishing_list.py"
-    },
-    "detector": {
-      "root": "detector",
-      "entrypoint": "hosted:app",
-      "buildCommand": "python models.py"
+      "buildCommand": "python prepare.py"
     }
   },
+  "schedules": {
+    "scam-sources": { "schedule": "*/30 * * * *", "path": "/api/jobs/sync", "requestMethod": "GET" },
+    "scam-daily": { "schedule": "15 2 * * *", "path": "/api/jobs/daily", "requestMethod": "GET" }
+  },
   "rewrites": [
-    {
-      "source": "/api/media/(.*)",
-      "destination": {
-        "service": "detector"
-      }
-    },
     {
       "source": "/api/(.*)",
       "destination": {
@@ -47,7 +40,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net blob:; worker-src 'self' blob:; connect-src 'self' https: data:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://challenges.cloudflare.com blob:; frame-src 'self' https://challenges.cloudflare.com; worker-src 'self' blob:; connect-src 'self' https: data:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
         },
         {
           "key": "X-Content-Type-Options",

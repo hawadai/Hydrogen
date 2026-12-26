@@ -1,0 +1,866 @@
+[
+ {
+  "slug": "phishing",
+  "icon": "🎣",
+  "name_en": "Phishing links and fake websites",
+  "name_ne": "फिसिङ लिंक र नक्कली वेबसाइट",
+  "keywords": [
+   "phishing",
+   "fake website",
+   "fake link",
+   "फिसिङ",
+   "नक्कली वेबसाइट"
+  ],
+  "content": {
+   "en": {
+    "how": "A message pushes you to a copy of a real website that records what you type.",
+    "signs": [
+     "Address is slightly misspelled",
+     "Pressure to act now",
+     "Asks you to log in from a message link"
+    ],
+    "tips": [
+     "Type the official address yourself",
+     "Never log in from a message link"
+    ],
+    "example": "Your account is blocked. Verify today at hxxp://bank-verify[.]example"
+   },
+   "ne": {
+    "how": "सन्देशले तपाईंलाई असली जस्तै देखिने नक्कली वेबसाइटमा लैजान्छ, जहाँ टाइप गरेको कुरा चोरिन्छ।",
+    "signs": [
+     "ठेगाना अलिक फरक लेखिएको",
+     "तुरुन्त गर्न दबाब",
+     "सन्देशको लिंकबाट लगइन गर्न भन्ने"
+    ],
+    "tips": [
+     "आधिकारिक ठेगाना आफैँ टाइप गर्नुहोस्",
+     "सन्देशको लिंकबाट कहिल्यै लगइन नगर्नुहोस्"
+    ],
+    "example": "Your account is blocked. Verify today at hxxp://bank-verify[.]example"
+   }
+  }
+ },
+ {
+  "slug": "wallet_reward",
+  "icon": "💳",
+  "name_en": "eSewa and Khalti payment scams",
+  "name_ne": "eSewa र Khalti भुक्तानी ठगी",
+  "keywords": [
+   "esewa",
+   "khalti",
+   "wallet",
+   "cashback",
+   "ईसेवा",
+   "खल्ती",
+   "वालेट"
+  ],
+  "content": {
+   "en": {
+    "how": "A fake cashback, reward or wrong-transfer story gets you to share a code or send money.",
+    "signs": [
+     "Unexpected cashback",
+     "Asks for OTP or MPIN",
+     "Screenshot of a payment you cannot see in your app"
+    ],
+    "tips": [
+     "Check your wallet app yourself",
+     "Never share OTP or MPIN"
+    ],
+    "example": "Congratulations! You won Rs 25,000 cashback. Send your OTP to claim."
+   },
+   "ne": {
+    "how": "नक्कली क्यासब्याक, पुरस्कार वा गल्तीले पैसा आएको कथा भनेर कोड वा पैसा मागिन्छ।",
+    "signs": [
+     "अचानक क्यासब्याक",
+     "OTP वा MPIN माग्ने",
+     "एपमा नदेखिने भुक्तानीको स्क्रिनसट"
+    ],
+    "tips": [
+     "वालेट एप आफैँ जाँच्नुहोस्",
+     "OTP वा MPIN कसैलाई नदिनुहोस्"
+    ],
+    "example": "Congratulations! You won Rs 25,000 cashback. Send your OTP to claim."
+   }
+  }
+ },
+ {
+  "slug": "banking",
+  "icon": "🏦",
+  "name_en": "Banking and financial fraud",
+  "name_ne": "बैंकिङ तथा वित्तीय ठगी",
+  "keywords": [
+   "bank",
+   "atm",
+   "card",
+   "बैंक",
+   "एटिएम",
+   "कार्ड"
+  ],
+  "content": {
+   "en": {
+    "how": "Callers or messages posing as a bank ask for card or login details, or move money without consent.",
+    "signs": [
+     "Asks for card number or CVV",
+     "Claims your card is blocked"
+    ],
+    "tips": [
+     "Call the number printed on your card",
+     "Turn on transaction alerts"
+    ],
+    "example": "Dear customer, your card will be closed. Reply with your card number."
+   },
+   "ne": {
+    "how": "बैंक बनेर कार्ड वा लगइन विवरण मागिन्छ वा अनुमति बिना पैसा सारिन्छ।",
+    "signs": [
+     "कार्ड नम्बर वा CVV माग्ने",
+     "कार्ड ब्लक भयो भन्ने"
+    ],
+    "tips": [
+     "कार्डमा लेखिएको नम्बरमा फोन गर्नुहोस्",
+     "कारोबार सूचना खोल्नुहोस्"
+    ],
+    "example": "Dear customer, your card will be closed. Reply with your card number."
+   }
+  }
+ },
+ {
+  "slug": "otp",
+  "icon": "🔐",
+  "name_en": "OTP and verification code theft",
+  "name_ne": "OTP र प्रमाणीकरण कोड चोरी",
+  "keywords": [
+   "otp",
+   "verification code",
+   "ओटिपी",
+   "कोड"
+  ],
+  "content": {
+   "en": {
+    "how": "Someone asks you to read out or forward a one-time code, which lets them into your account.",
+    "signs": [
+     "'I sent a code by mistake'",
+     "Urgent request for a code"
+    ],
+    "tips": [
+     "A code is only for you",
+     "Hang up and check your account"
+    ],
+    "example": "I sent a code to your phone by mistake, please tell me the number."
+   },
+   "ne": {
+    "how": "एक पटकको कोड पढेर वा फर्वार्ड गरेर दिन भनिन्छ, जसले खातामा पस्न दिन्छ।",
+    "signs": [
+     "'गल्तीले कोड पठाएँ' भन्ने",
+     "कोड तुरुन्त माग्ने"
+    ],
+    "tips": [
+     "कोड तपाईंका लागि मात्र हो",
+     "फोन काटेर खाता जाँच्नुहोस्"
+    ],
+    "example": "I sent a code to your phone by mistake, please tell me the number."
+   }
+  }
+ },
+ {
+  "slug": "employment",
+  "icon": "💼",
+  "name_en": "Fake job opportunities",
+  "name_ne": "नक्कली जागिर अवसर",
+  "keywords": [
+   "job",
+   "work from home",
+   "vacancy",
+   "जागिर",
+   "रोजगार"
+  ],
+  "content": {
+   "en": {
+    "how": "An easy, well-paid job asks for a registration or training fee first.",
+    "signs": [
+     "Fee before work",
+     "No interview",
+     "Contact only by chat"
+    ],
+    "tips": [
+     "Real employers do not sell jobs",
+     "Check the company independently"
+    ],
+    "example": "Work from home, earn Rs 3,000 daily. Pay Rs 500 to register."
+   },
+   "ne": {
+    "how": "सजिलो र राम्रो तलबको जागिरका नाममा पहिले दर्ता वा तालिम शुल्क मागिन्छ।",
+    "signs": [
+     "काम अघि शुल्क",
+     "अन्तर्वार्ता नलिने",
+     "च्याटमा मात्र सम्पर्क"
+    ],
+    "tips": [
+     "साँचो रोजगारदाताले जागिर बेच्दैन",
+     "कम्पनी आफैँ जाँच्नुहोस्"
+    ],
+    "example": "Work from home, earn Rs 3,000 daily. Pay Rs 500 to register."
+   }
+  }
+ },
+ {
+  "slug": "foreign_employment",
+  "icon": "✈️",
+  "name_en": "Foreign employment and visa scams",
+  "name_ne": "वैदेशिक रोजगार र भिसा ठगी",
+  "keywords": [
+   "visa",
+   "foreign employment",
+   "manpower",
+   "वैदेशिक",
+   "भिसा",
+   "म्यानपावर"
+  ],
+  "content": {
+   "en": {
+    "how": "Unlicensed agents take money for work or visas abroad that do not exist.",
+    "signs": [
+     "Guaranteed visa",
+     "Cash without receipt",
+     "No licensed manpower company"
+    ],
+    "tips": [
+     "Check the agency's licence with the Department of Foreign Employment",
+     "Get receipts"
+    ],
+    "example": "Europe work visa in 30 days, guaranteed. Deposit today."
+   },
+   "ne": {
+    "how": "अनुमति नलिएका एजेन्टले नभएको विदेशी काम वा भिसाका नाममा पैसा लिन्छन्।",
+    "signs": [
+     "भिसा ग्यारेन्टी",
+     "रसिद बिना नगद",
+     "इजाजत प्राप्त मेनपावर नभएको"
+    ],
+    "tips": [
+     "वैदेशिक रोजगार विभागमा इजाजत जाँच्नुहोस्",
+     "रसिद लिनुहोस्"
+    ],
+    "example": "Europe work visa in 30 days, guaranteed. Deposit today."
+   }
+  }
+ },
+ {
+  "slug": "shopping",
+  "icon": "🛍️",
+  "name_en": "Online shopping scams",
+  "name_ne": "अनलाइन किनमेल ठगी",
+  "keywords": [
+   "shopping",
+   "online store",
+   "order",
+   "अनलाइन किनमेल"
+  ],
+  "content": {
+   "en": {
+    "how": "A page takes advance payment for goods that never arrive or are not as shown.",
+    "signs": [
+     "Price far below normal",
+     "Advance payment only"
+    ],
+    "tips": [
+     "Prefer cash on delivery",
+     "Check page history and reviews"
+    ],
+    "example": "Latest phone Rs 9,999 only today. Pay advance to book."
+   },
+   "ne": {
+    "how": "सामान नपठाउने वा फरक पठाउने पेजले अग्रिम भुक्तानी लिन्छ।",
+    "signs": [
+     "मूल्य धेरै सस्तो",
+     "अग्रिम भुक्तानी मात्र"
+    ],
+    "tips": [
+     "डेलिभरीमा भुक्तानी रोज्नुहोस्",
+     "पेजको इतिहास र समीक्षा हेर्नुहोस्"
+    ],
+    "example": "Latest phone Rs 9,999 only today. Pay advance to book."
+   }
+  }
+ },
+ {
+  "slug": "delivery",
+  "icon": "📦",
+  "name_en": "Fake delivery and parcel scams",
+  "name_ne": "नक्कली डेलिभरी र पार्सल ठगी",
+  "keywords": [
+   "parcel",
+   "delivery",
+   "courier",
+   "customs",
+   "पार्सल",
+   "भन्सार"
+  ],
+  "content": {
+   "en": {
+    "how": "A message claims a parcel is stuck and asks for a small fee or your details.",
+    "signs": [
+     "Parcel you did not order",
+     "Fee by link"
+    ],
+    "tips": [
+     "Check with the courier directly"
+    ],
+    "example": "Your parcel is held at customs. Pay Rs 200 at hxxp://post-fee[.]example"
+   },
+   "ne": {
+    "how": "पार्सल रोकियो भन्दै सानो शुल्क वा विवरण मागिन्छ।",
+    "signs": [
+     "नमगाएको पार्सल",
+     "लिंकबाट शुल्क"
+    ],
+    "tips": [
+     "कुरियरसँग सिधै बुझ्नुहोस्"
+    ],
+    "example": "Your parcel is held at customs. Pay Rs 200 at hxxp://post-fee[.]example"
+   }
+  }
+ },
+ {
+  "slug": "investment",
+  "icon": "💰",
+  "name_en": "Investment and cryptocurrency scams",
+  "name_ne": "लगानी र क्रिप्टो ठगी",
+  "keywords": [
+   "invest",
+   "crypto",
+   "bitcoin",
+   "forex",
+   "ponzi",
+   "लगानी",
+   "क्रिप्टो"
+  ],
+  "content": {
+   "en": {
+    "how": "Promises of fixed high returns collect deposits; early payouts build trust, then it vanishes.",
+    "signs": [
+     "Guaranteed returns",
+     "Recruit friends to earn",
+     "Crypto trading is not permitted in Nepal"
+    ],
+    "tips": [
+     "No real investment guarantees profit"
+    ],
+    "example": "Double your money in 7 days. Join our VIP crypto group."
+   },
+   "ne": {
+    "how": "ठूलो निश्चित प्रतिफलको वाचा गरी पैसा उठाइन्छ र पछि गायब हुन्छ।",
+    "signs": [
+     "निश्चित प्रतिफल",
+     "साथी ल्याए कमाइ",
+     "नेपालमा क्रिप्टो कारोबार अनुमति छैन"
+    ],
+    "tips": [
+     "कुनै साँचो लगानीले नाफा ग्यारेन्टी गर्दैन"
+    ],
+    "example": "Double your money in 7 days. Join our VIP crypto group."
+   }
+  }
+ },
+ {
+  "slug": "lottery",
+  "icon": "🎁",
+  "name_en": "Fake giveaways and lottery scams",
+  "name_ne": "नक्कली उपहार र चिट्ठा ठगी",
+  "keywords": [
+   "lottery",
+   "prize",
+   "giveaway",
+   "lucky draw",
+   "चिट्ठा",
+   "पुरस्कार",
+   "उपहार"
+  ],
+  "content": {
+   "en": {
+    "how": "You are told you won a prize and must pay a fee or share details to receive it.",
+    "signs": [
+     "A lottery you never entered",
+     "Fee to release a prize"
+    ],
+    "tips": [
+     "Real prizes do not need a payment"
+    ],
+    "example": "You won a car in our lucky draw. Pay tax Rs 15,000 first."
+   },
+   "ne": {
+    "how": "पुरस्कार जितेको भनी शुल्क वा विवरण मागिन्छ।",
+    "signs": [
+     "नखेलेको चिट्ठा",
+     "पुरस्कार पाउन शुल्क"
+    ],
+    "tips": [
+     "साँचो पुरस्कारका लागि पैसा तिर्नुपर्दैन"
+    ],
+    "example": "You won a car in our lucky draw. Pay tax Rs 15,000 first."
+   }
+  }
+ },
+ {
+  "slug": "social_media",
+  "icon": "📱",
+  "name_en": "Facebook and social media scams",
+  "name_ne": "फेसबुक र सामाजिक सञ्जाल ठगी",
+  "keywords": [
+   "facebook",
+   "messenger",
+   "tiktok",
+   "instagram",
+   "social media",
+   "फेसबुक",
+   "टिकटक",
+   "सामाजिक सञ्जाल"
+  ],
+  "content": {
+   "en": {
+    "how": "Hacked or cloned profiles ask contacts for money or push harmful links.",
+    "signs": [
+     "Friend asks for money by chat",
+     "New profile with a familiar photo"
+    ],
+    "tips": [
+     "Call the person before sending money",
+     "Turn on two-step sign-in"
+    ],
+    "example": "Hi, it's me, my phone broke. Can you send Rs 5,000 now?"
+   },
+   "ne": {
+    "how": "ह्याक वा नक्कली प्रोफाइलले चिनेकासँग पैसा माग्छ वा खराब लिंक पठाउँछ।",
+    "signs": [
+     "साथीले च्याटमा पैसा माग्ने",
+     "चिनेको फोटो भएको नयाँ प्रोफाइल"
+    ],
+    "tips": [
+     "पैसा पठाउनुअघि फोन गर्नुहोस्",
+     "दुई चरण लगइन खोल्नुहोस्"
+    ],
+    "example": "Hi, it's me, my phone broke. Can you send Rs 5,000 now?"
+   }
+  }
+ },
+ {
+  "slug": "impersonation",
+  "icon": "👤",
+  "name_en": "Impersonation scams",
+  "name_ne": "अरू बनेर गरिने ठगी",
+  "keywords": [
+   "impersonat",
+   "posing as",
+   "नक्कली पहिचान"
+  ],
+  "content": {
+   "en": {
+    "how": "Someone pretends to be a relative, official or company to get money or details.",
+    "signs": [
+     "Cannot be verified",
+     "Asks for secrecy"
+    ],
+    "tips": [
+     "Verify through a number you already know"
+    ],
+    "example": "This is your uncle's friend, he had an accident, send money urgently."
+   },
+   "ne": {
+    "how": "आफन्त, अधिकारी वा कम्पनी बनेर पैसा वा विवरण मागिन्छ।",
+    "signs": [
+     "प्रमाणित गर्न नसकिने",
+     "गोप्य राख्न भन्ने"
+    ],
+    "tips": [
+     "पहिलेदेखि थाहा भएको नम्बरबाट पुष्टि गर्नुहोस्"
+    ],
+    "example": "This is your uncle's friend, he had an accident, send money urgently."
+   }
+  }
+ },
+ {
+  "slug": "romance",
+  "icon": "💔",
+  "name_en": "Romance scams",
+  "name_ne": "प्रेम सम्बन्धका नाममा ठगी",
+  "keywords": [
+   "romance",
+   "dating",
+   "प्रेम"
+  ],
+  "content": {
+   "en": {
+    "how": "An online relationship builds trust and then asks for money, gifts fees or investments.",
+    "signs": [
+     "Never video calls",
+     "Sudden emergency"
+    ],
+    "tips": [
+     "Never send money to someone you have not met"
+    ],
+    "example": "I sent you a gift parcel from abroad; please pay the customs charge."
+   },
+   "ne": {
+    "how": "अनलाइन सम्बन्ध बनाएर पछि पैसा, उपहार शुल्क वा लगानी मागिन्छ।",
+    "signs": [
+     "भिडियो कल नगर्ने",
+     "अचानक आपत"
+    ],
+    "tips": [
+     "नभेटेको व्यक्तिलाई पैसा नपठाउनुहोस्"
+    ],
+    "example": "I sent you a gift parcel from abroad; please pay the customs charge."
+   }
+  }
+ },
+ {
+  "slug": "support_call",
+  "icon": "📞",
+  "name_en": "Fake customer support calls",
+  "name_ne": "नक्कली ग्राहक सेवा कल",
+  "keywords": [
+   "customer care",
+   "customer support",
+   "helpline",
+   "ग्राहक सेवा"
+  ],
+  "content": {
+   "en": {
+    "how": "A caller posing as support asks you to install an app or share codes.",
+    "signs": [
+     "Unrequested call",
+     "Asks you to install screen sharing"
+    ],
+    "tips": [
+     "Hang up and call the official number"
+    ],
+    "example": "This is wallet support. Install this app so we can fix your account."
+   },
+   "ne": {
+    "how": "ग्राहक सेवा बनेर एप इन्स्टल गर्न वा कोड दिन भनिन्छ।",
+    "signs": [
+     "नमागेको कल",
+     "स्क्रिन सेयर एप इन्स्टल गर्न भन्ने"
+    ],
+    "tips": [
+     "फोन काटेर आधिकारिक नम्बरमा सम्पर्क गर्नुहोस्"
+    ],
+    "example": "This is wallet support. Install this app so we can fix your account."
+   }
+  }
+ },
+ {
+  "slug": "trading",
+  "icon": "🤝",
+  "name_en": "Fake trading and middleman scams",
+  "name_ne": "नक्कली कारोबार र बिचौलिया ठगी",
+  "keywords": [
+   "middleman",
+   "escrow",
+   "trading scam",
+   "बिचौलिया"
+  ],
+  "content": {
+   "en": {
+    "how": "A fake middleman or escrow takes money or goods during a private sale.",
+    "signs": [
+     "Insists on their middleman",
+     "Fake payment proof"
+    ],
+    "tips": [
+     "Confirm money arrived before handing over"
+    ],
+    "example": "Send the item to my agent; he has already received my payment."
+   },
+   "ne": {
+    "how": "निजी किनबेचमा नक्कली बिचौलियाले पैसा वा सामान लिन्छ।",
+    "signs": [
+     "आफ्नै बिचौलिया प्रयोग गर्न जोड",
+     "नक्कली भुक्तानी प्रमाण"
+    ],
+    "tips": [
+     "सामान दिनुअघि पैसा आएको पक्का गर्नुहोस्"
+    ],
+    "example": "Send the item to my agent; he has already received my payment."
+   }
+  }
+ },
+ {
+  "slug": "gaming",
+  "icon": "🎮",
+  "name_en": "Online gaming scams",
+  "name_ne": "अनलाइन गेमिङ ठगी",
+  "keywords": [
+   "free fire",
+   "pubg",
+   "game",
+   "diamond",
+   "गेम"
+  ],
+  "content": {
+   "en": {
+    "how": "Cheap game credits or account trades steal money or logins.",
+    "signs": [
+     "Free diamonds or UC",
+     "Asks for your game login"
+    ],
+    "tips": [
+     "Buy only from official stores"
+    ],
+    "example": "Free 10,000 diamonds! Log in here to receive."
+   },
+   "ne": {
+    "how": "सस्तो गेम क्रेडिट वा खाता किनबेचका नाममा पैसा वा लगइन चोरिन्छ।",
+    "signs": [
+     "निःशुल्क डायमन्ड वा UC",
+     "गेम लगइन माग्ने"
+    ],
+    "tips": [
+     "आधिकारिक स्टोरबाट मात्र किन्नुहोस्"
+    ],
+    "example": "Free 10,000 diamonds! Log in here to receive."
+   }
+  }
+ },
+ {
+  "slug": "loan_refund",
+  "icon": "💸",
+  "name_en": "Fake loan and refund scams",
+  "name_ne": "नक्कली ऋण र रकम फिर्ता ठगी",
+  "keywords": [
+   "loan",
+   "refund",
+   "ऋण",
+   "कर्जा",
+   "फिर्ता"
+  ],
+  "content": {
+   "en": {
+    "how": "An instant loan or refund needs a processing fee or your banking details first.",
+    "signs": [
+     "Fee before the loan",
+     "No checks at all"
+    ],
+    "tips": [
+     "Borrow only from licensed institutions"
+    ],
+    "example": "Instant loan Rs 5 lakh approved. Pay Rs 2,000 processing fee."
+   },
+   "ne": {
+    "how": "तुरुन्त ऋण वा रकम फिर्ताका लागि पहिले शुल्क वा बैंक विवरण मागिन्छ।",
+    "signs": [
+     "ऋण अघि शुल्क",
+     "कुनै जाँच नहुने"
+    ],
+    "tips": [
+     "इजाजत प्राप्त संस्थाबाट मात्र ऋण लिनुहोस्"
+    ],
+    "example": "Instant loan Rs 5 lakh approved. Pay Rs 2,000 processing fee."
+   }
+  }
+ },
+ {
+  "slug": "account_suspension",
+  "icon": "🚨",
+  "name_en": "Fake account suspension warnings",
+  "name_ne": "खाता निलम्बनको नक्कली चेतावनी",
+  "keywords": [
+   "suspend",
+   "account blocked",
+   "निलम्बन",
+   "खाता बन्द"
+  ],
+  "content": {
+   "en": {
+    "how": "A warning that your account will close pushes you to click and sign in.",
+    "signs": [
+     "Countdown or threat",
+     "Link to 'restore' access"
+    ],
+    "tips": [
+     "Open the app directly to check"
+    ],
+    "example": "Your account will be suspended in 24 hours. Confirm at hxxp://secure-login[.]example"
+   },
+   "ne": {
+    "how": "खाता बन्द हुने डर देखाएर लिंकमा लगइन गराइन्छ।",
+    "signs": [
+     "समय सीमा वा धम्की",
+     "पहुँच फिर्ता पाउन लिंक"
+    ],
+    "tips": [
+     "एप सिधै खोलेर जाँच्नुहोस्"
+    ],
+    "example": "Your account will be suspended in 24 hours. Confirm at hxxp://secure-login[.]example"
+   }
+  }
+ },
+ {
+  "slug": "qr_payment",
+  "icon": "📲",
+  "name_en": "QR code payment scams",
+  "name_ne": "QR कोड भुक्तानी ठगी",
+  "keywords": [
+   "qr code",
+   "qr",
+   "क्युआर"
+  ],
+  "content": {
+   "en": {
+    "how": "A swapped or sent QR code takes your money instead of paying you.",
+    "signs": [
+     "'Scan to receive money'",
+     "Sticker placed over a shop code"
+    ],
+    "tips": [
+     "You never scan to receive money",
+     "Check the name before paying"
+    ],
+    "example": "Scan this QR to receive your refund."
+   },
+   "ne": {
+    "how": "साटिएको वा पठाइएको QR कोडले पैसा पाउनुको सट्टा काट्छ।",
+    "signs": [
+     "'पैसा पाउन स्क्यान गर' भन्ने",
+     "पसलको कोडमाथि अर्को स्टिकर"
+    ],
+    "tips": [
+     "पैसा पाउन कहिल्यै स्क्यान गर्नुपर्दैन",
+     "तिर्नुअघि नाम जाँच्नुहोस्"
+    ],
+    "example": "Scan this QR to receive your refund."
+   }
+  }
+ },
+ {
+  "slug": "government",
+  "icon": "🏛️",
+  "name_en": "Government impersonation scams",
+  "name_ne": "सरकारी निकाय बनेर ठगी",
+  "keywords": [
+   "police",
+   "government",
+   "court",
+   "प्रहरी",
+   "सरकारी",
+   "अदालत"
+  ],
+  "content": {
+   "en": {
+    "how": "Callers posing as police, court or tax officials demand payment to avoid action.",
+    "signs": [
+     "Threat of arrest",
+     "Payment to a personal wallet"
+    ],
+    "tips": [
+     "Officials do not collect fines by personal wallet"
+    ],
+    "example": "This is Cyber Bureau. Pay a fine now or you will be arrested."
+   },
+   "ne": {
+    "how": "प्रहरी, अदालत वा कर अधिकारी बनेर कारबाहीको डर देखाई पैसा मागिन्छ।",
+    "signs": [
+     "पक्राउको धम्की",
+     "व्यक्तिगत वालेटमा भुक्तानी"
+    ],
+    "tips": [
+     "अधिकारीले व्यक्तिगत वालेटमा जरिवाना लिँदैनन्"
+    ],
+    "example": "This is Cyber Bureau. Pay a fine now or you will be arrested."
+   }
+  }
+ },
+ {
+  "slug": "misinformation",
+  "icon": "📰",
+  "name_en": "Misinformation",
+  "name_ne": "गलत सूचना",
+  "keywords": [
+   "rumour",
+   "fake news",
+   "गलत सूचना"
+  ],
+  "content": {
+   "en": {
+    "how": "False claims spread as news to cause panic or drive clicks.",
+    "signs": [
+     "No named source"
+    ],
+    "tips": [
+     "Check official channels before sharing"
+    ],
+    "example": "Forward to 10 groups or your SIM will be closed."
+   },
+   "ne": {
+    "how": "भ्रम फैलाउन वा क्लिक बढाउन झुटा दाबी समाचार जस्तै फैलाइन्छ।",
+    "signs": [
+     "स्रोत नखुलेको"
+    ],
+    "tips": [
+     "सेयर गर्नुअघि आधिकारिक स्रोत जाँच्नुहोस्"
+    ],
+    "example": "Forward to 10 groups or your SIM will be closed."
+   }
+  }
+ },
+ {
+  "slug": "fake_screenshot",
+  "icon": "🖼️",
+  "name_en": "Fake payment screenshots",
+  "name_ne": "नक्कली भुक्तानी स्क्रिनसट",
+  "keywords": [
+   "fake screenshot",
+   "स्क्रिनसट"
+  ],
+  "content": {
+   "en": {
+    "how": "An edited screenshot claims a payment that never happened.",
+    "signs": [
+     "Money not in your app"
+    ],
+    "tips": [
+     "Trust your own app, not a picture"
+    ],
+    "example": "Paid already, see screenshot. Please send the goods."
+   },
+   "ne": {
+    "how": "नभएको भुक्तानी देखाउन सम्पादन गरिएको स्क्रिनसट पठाइन्छ।",
+    "signs": [
+     "एपमा पैसा नदेखिने"
+    ],
+    "tips": [
+     "तस्बिर होइन, आफ्नै एप पत्याउनुहोस्"
+    ],
+    "example": "Paid already, see screenshot. Please send the goods."
+   }
+  }
+ },
+ {
+  "slug": "other",
+  "icon": "🚨",
+  "name_en": "Other reported scams",
+  "name_ne": "अन्य ठगी",
+  "keywords": [],
+  "content": {
+   "en": {
+    "how": "Scams that fit no other group.",
+    "signs": [
+     "Pressure and secrecy"
+    ],
+    "tips": [
+     "Pause and verify before acting"
+    ],
+    "example": "Act now and tell no one."
+   },
+   "ne": {
+    "how": "अन्य समूहमा नपर्ने ठगी।",
+    "signs": [
+     "दबाब र गोप्यता"
+    ],
+    "tips": [
+     "रोकिएर पुष्टि गरेर मात्र अघि बढ्नुहोस्"
+    ],
+    "example": "Act now and tell no one."
+   }
+  }
+ }
+]
