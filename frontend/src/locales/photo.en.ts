@@ -1,16 +1,23 @@
 export const photoEn = {
   title: 'Photo Privacy Scanner', desc: 'See what your photo could reveal before you share it.',
   privacy: 'Your photo stays on this device. Location AI is optional.',
-  add: 'Choose a photo or drop it here', limits: 'JPEG or PNG, up to 25 MB and 64 megapixels. The original file is never changed.',
+  add: 'Choose a photo or drop it here', limits: 'JPEG, PNG, HEIC or WebP, up to 25 MB and 64 megapixels. The original file is never changed.',
   replace: 'Replace', clear: 'Clear', preview: 'Your photo',
   empty: 'Your findings will appear here', emptyText: 'Add a photo to see its hidden details: location, time and camera.',
   size: '{{width}} × {{height}} pixels', reading: 'Reading the hidden details…', ready: 'Hidden details read.', cleared: 'Photo cleared.',
   reject: {
-    type: 'This file is not a JPEG or PNG picture, so it was not opened. It could still have a location inside.',
+    type: 'This file is not a JPEG, PNG, HEIC or WebP picture, so it was not opened. It could still have a location inside.',
     size: 'This file is larger than 25 MB, so it was not opened. It could still have a location inside.',
     empty: 'This file is empty.',
   },
   noPreview: 'The picture cannot be shown, because it is damaged or larger than 64 megapixels. Its hidden details were still checked. The AI needs a picture it can open.',
+  noPreviewHeic: 'This browser cannot show iPhone HEIC pictures. The hidden details were still checked. To use the AI, open this page in Safari or save the photo as a JPEG.',
+  why: {
+    stripped: 'This copy has no camera details. Why?', noGps: 'This copy has no location. Why?',
+    apps: 'WhatsApp, Facebook, Instagram and screenshots usually remove hidden details.',
+    phone: 'A phone can remove the location before this page gets the photo. On iPhone, tap Options while choosing the photo and turn on Location.',
+    original: 'The original photo may still have them. To check it, copy the original to a computer and open it here.',
+  },
   gps: {
     title: 'Recorded GPS', found: 'Recorded GPS', none: 'No usable GPS found', unreadable: 'Metadata unreadable',
     foundNote: 'Anyone who gets this file can read these coordinates. They can be edited or wrong.',
@@ -37,7 +44,7 @@ export const photoEn = {
     closest: 'Closest matches', score: 'model comparison score {{score}}',
     scoreNote: 'A higher score means the photo looks more like the description. It is not a probability.',
   },
-  details: { title: 'Photo details', none: 'No capture details found.', taken: 'Taken', offset: 'UTC offset', noOffset: 'not recorded', camera: 'Camera', lens: 'Lens', software: 'Software', size: 'Size', raw: 'All hidden tags' },
+  details: { title: 'Photo details', none: 'No capture details found.', taken: 'Taken', offset: 'UTC offset', noOffset: 'not recorded', saved: 'Date in file', settings: 'Settings', altitude: 'Altitude', owner: 'Owner', serial: 'Serial number', camera: 'Camera', lens: 'Lens', software: 'Software', size: 'Size', raw: 'All hidden tags' },
   objects: {
     title: 'Objects in the photo', button: 'Identify objects', note: 'Optional. Downloads about 3 MB on first use and runs on this device.',
     busy: 'Looking for objects…', score: 'model score {{score}}', caution: 'These are guesses from a small model and can be wrong. Names are in English.',

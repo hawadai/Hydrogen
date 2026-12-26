@@ -10,7 +10,8 @@ import { aiBusy, askAi, stopAi, type Label, type Step } from '../services/photo/
 import { MAX_BYTES, MAX_PIXELS, identify, mapLink, readTags, type Tags } from '../services/photo/metadata';
 import type { PlaceGuess } from '../services/photo/rank';
 
-const ACCEPT = 'image/jpeg,image/png';
+// HEIC must be listed: otherwise iPhones turn the photo into a JPEG first and can drop its hidden details
+const ACCEPT = 'image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif';
 const WEAK = 0.2; // below this PhotoTrace gives no example for an object
 const CREDITS = [
   ['CLIP', 'https://github.com/openai/CLIP'],
@@ -26,6 +27,7 @@ interface Photo {
   bytes: number;
   width: number;
   height: number;
+  heic: boolean;
   tags: Tags | null;
   url: string | null;
   view: 'loading' | 'shown' | 'failed';
@@ -117,7 +119,7 @@ export default function PhotoPrivacy() {
 
     const pixelCount = kind.width * kind.height;
     const viewable = pixelCount > 0 && pixelCount <= MAX_PIXELS;
-    setPhoto({ name: file.name, bytes: file.size, width: kind.width, height: kind.height, tags: null, url: null, view: viewable ? 'loading' : 'failed' });
+    setPhoto({ name: file.name, bytes: file.size, width: kind.width, height: kind.height, heic: kind.type === 'heic', tags: null, url: null, view: viewable ? 'loading' : 'failed' });
     setStatus(t('photo.reading'));
     const patch = (part: Partial<Photo>) => !stale() && setPhoto((now) => now && { ...now, ...part });
 
@@ -181,9 +183,14 @@ export default function PhotoPrivacy() {
   const facts = photo && tags
     ? ([
         ['taken', tags.taken],
+        ['saved', tags.saved],
         ['offset', tags.offset ?? (tags.taken && t('photo.details.noOffset'))],
         ['camera', tags.camera],
         ['lens', tags.lens],
+        ['settings', tags.settings],
+        ['altitude', tags.altitude],
+        ['owner', tags.owner],
+        ['serial', tags.serial],
         ['software', tags.software],
         ['size', photo.width > 0 && t('photo.size', { width: photo.width, height: photo.height })],
       ] as const).filter(([, value]) => value)
@@ -223,7 +230,7 @@ export default function PhotoPrivacy() {
               ) : photo.view === 'loading' ? (
                 <div className="h-56 animate-pulse rounded-xl bg-raised" />
               ) : (
-                <p className="rounded-xl border border-moderate/50 bg-moderate/10 p-4 text-sm">{t('photo.noPreview')}</p>
+                <p className="rounded-xl border border-moderate/50 bg-moderate/10 p-4 text-sm">{t(photo.heic ? 'photo.noPreviewHeic' : 'photo.noPreview')}</p>
               )}
               <p className="break-all text-sm">
                 <span className="line-clamp-2 font-medium" title={photo.name}>{photo.name}</span>
@@ -275,6 +282,16 @@ export default function PhotoPrivacy() {
                     <p className="text-sm text-muted">{t(`photo.gps.${tags.gps}Note`)}</p>
                     {at?.placeholder && <p className="text-sm text-moderate">{t('photo.gps.zero')}</p>}
                     {tags.incomplete && <p className="text-sm text-moderate">{t('photo.gps.incomplete')}</p>}
+                    {tags.gps === 'none' && !tags.incomplete && (
+                      <div className="space-y-2 rounded-xl border border-line bg-surface p-4 text-sm">
+                        <p className="font-semibold">{t(tags.camera || tags.taken ? 'photo.why.noGps' : 'photo.why.stripped')}</p>
+                        <ul className="list-disc space-y-1 pl-5 text-muted">
+                          <li>{t('photo.why.apps')}</li>
+                          <li>{t('photo.why.phone')}</li>
+                          <li>{t('photo.why.original')}</li>
+                        </ul>
+                      </div>
+                    )}
                     {tags.places.length > 0 && <p className="break-words text-sm text-moderate">{t('photo.gps.places', { names: tags.places.join(', ') })}</p>}
                     {at && <MapLink query={spot!} label={t('photo.gps.map')} note={t('photo.gps.mapNote')} />}
                   </>

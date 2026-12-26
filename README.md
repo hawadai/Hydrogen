@@ -100,7 +100,9 @@ record. The picture is not kept.
 `/photo-privacy` answers "what could someone learn from my photo before I share it?". It is adapted from PhotoTrace. Everything
 runs **in the browser**: the photo, its name, tags, coordinates and results are never sent, saved or added to Scan History.
 
-- **Limits**: JPEG and PNG, 25 MB, 64 megapixels. The kind of file is read from its bytes, so a renamed SVG or HEIC is refused.
+- **Limits**: JPEG, PNG, HEIC and WebP, 25 MB, 64 megapixels. The kind of file is read from its bytes, so a renamed SVG is refused.
+  Chrome and Edge cannot show HEIC, so there only its hidden details are read and the AI is off.
+- **Missing details** are often not a fault: chat apps and phones can remove them before the page gets the photo. The page says so.
 - **Recorded GPS** (`services/photo/metadata.ts`) needs a valid range and a stated direction (N/S, E/W). The exifr parser fills in a
   coordinate even without a direction; that value is dropped. Compressed or unusual tags can be missed.
 - **AI location estimate** (`ai.worker.ts`, `rank.ts`): CLIP ViT-B/32 compares the whole photo and its middle with 334 landmarks,

@@ -63,6 +63,34 @@ test('shows no place without a hemisphere, and does not list the guess the parse
   assert.ok(!/"latitude"/.test(tags.raw));
 });
 
+test('reads the same details from WebP and HEIC, and says when a block is lost', async () => {
+  const source = Buffer.from(jpeg(kathmandu));
+  const tiff = source.subarray(12, 12 + source.readUInt16BE(4) - 8);
+  const own = (b: Buffer) => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer;
+  const chunk = (name: string, body: Buffer) => {
+    const head = Buffer.alloc(8);
+    head.write(name, 'latin1');
+    head.writeUInt32LE(body.length, 4);
+    return Buffer.concat([head, body, Buffer.alloc(body.length % 2)]);
+  };
+  const riff = Buffer.concat([Buffer.from('WEBP'), chunk('VP8X', Buffer.from([8, 0, 0, 0, 0x8f, 1, 0, 0x2b, 1, 0])), chunk('EXIF', tiff)]);
+  const webp = own(chunk('RIFF', riff));
+  assert.deepEqual(identify(new Uint8Array(webp)), { type: 'webp', width: 400, height: 300 });
+  assert.ok(Math.abs((await readTags(webp)).coordinates!.lat - 27.705) < 1e-9);
+
+  const start = Buffer.from('\0\0\0\x18ftypheic\0\0\0\0mif1heic\0\0\0\x14ispe\0\0\0\0\0\0\x01\x90\0\0\x01\x2c..infe..Exif\0..mdat', 'latin1');
+  const heic = own(Buffer.concat([start, Buffer.from('\0\0\0\x06Exif\0\0', 'latin1'), tiff, Buffer.alloc(90_000, 7)]));
+  assert.deepEqual(identify(new Uint8Array(heic)), { type: 'heic', width: 400, height: 300 });
+  assert.ok(Math.abs((await readTags(heic)).coordinates!.lon - 85.3075) < 1e-9);
+  assert.equal((await readTags(own(start))).gps, 'unreadable');
+});
+
+test('accepts the ways phones write a direction and rounded seconds', async () => {
+  assert.ok((await readTags(jpeg({ ...kathmandu, latRef: 'n', lonRef: 'e' }))).coordinates);
+  assert.ok((await readTags(jpeg({ ...kathmandu, lat: [27, 42, 60] }))).coordinates);
+  assert.equal((await readTags(jpeg({ ...kathmandu, latRef: 'E' }))).coordinates, null);
+});
+
 test('refuses impossible numbers and marks 0, 0', async () => {
   assert.equal((await readTags(jpeg({ ...kathmandu, lat: [97, 0, 0] }))).coordinates, null);
   assert.equal((await readTags(jpeg({ ...kathmandu, lat: [27, 75, 0] }))).coordinates, null);
@@ -77,7 +105,7 @@ test('tells no metadata from damaged metadata', async () => {
 test('knows a file by its bytes', () => {
   assert.deepEqual(identify(new Uint8Array(jpeg())), { type: 'jpeg', width: 400, height: 300 });
   assert.equal(identify(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>')), null);
-  assert.equal(identify(Buffer.from('\0\0\0\x18ftypheic\0\0\0\0mif1heic\0\0\0\0\0\0\0\0', 'latin1')), null);
+  assert.equal(identify(Buffer.from('\0\0\0\x18ftypavif\0\0\0\0mif1avif\0\0\0\0\0\0\0\0', 'latin1')), null);
   assert.equal(identify(new Uint8Array([0xff, 0xd8])), null);
 });
 
