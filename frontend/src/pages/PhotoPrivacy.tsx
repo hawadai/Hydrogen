@@ -1,13 +1,14 @@
 /** Shows what a photo could give away. The photo and every result stay in this page's memory and are dropped on clear or leave. */
-import { ChevronDown, ExternalLink, Lock, MapPin, ScanSearch } from 'lucide-react';
+import { ChevronDown, Lock, MapPin, ScanSearch } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScanImage } from '../components/layout/tools';
+import { AddressLookup, MapLink, OnlineSearch } from '../components/scanners/PhotoOnline';
 import { FileUploader } from '../components/scanners/ScannerShell';
 import { EmptyState, SkeletonLoader } from '../components/ui/feedback';
 import { Button, Card, cx } from '../components/ui/primitives';
 import { aiBusy, askAi, stopAi, type Label, type Step } from '../services/photo/ai';
-import { MAX_BYTES, MAX_PIXELS, identify, mapLink, readTags, type Tags } from '../services/photo/metadata';
+import { MAX_BYTES, MAX_PIXELS, identify, readTags, type Tags } from '../services/photo/metadata';
 import type { PlaceGuess } from '../services/photo/rank';
 import type { Words } from '../services/photo/words';
 
@@ -32,22 +33,11 @@ interface Photo {
   heic: boolean;
   tags: Tags | null;
   url: string | null;
+  picture: HTMLImageElement | null;
   view: 'loading' | 'shown' | 'failed';
 }
 type Run<T> = { state: 'idle' } | { state: 'busy'; step: Step } | { state: 'failed'; why: 'download' | 'run' } | { state: 'done'; result: T };
 const IDLE = { state: 'idle' } as const;
-
-function MapLink({ query, label, note }: { query: string; label: string; note: string }) {
-  return (
-    <div>
-      <a href={mapLink(query)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-link underline underline-offset-4">
-        {label}
-        <ExternalLink className="size-4 shrink-0" aria-hidden />
-      </a>
-      <p className="text-xs text-muted">{note}</p>
-    </div>
-  );
-}
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -123,7 +113,7 @@ export default function PhotoPrivacy() {
 
     const pixelCount = kind.width * kind.height;
     const viewable = pixelCount > 0 && pixelCount <= MAX_PIXELS;
-    setPhoto({ name: file.name, bytes: file.size, width: kind.width, height: kind.height, heic: kind.type === 'heic', tags: null, url: null, view: viewable ? 'loading' : 'failed' });
+    setPhoto({ name: file.name, bytes: file.size, width: kind.width, height: kind.height, heic: kind.type === 'heic', tags: null, url: null, picture: null, view: viewable ? 'loading' : 'failed' });
     setStatus(t('photo.reading'));
     const patch = (part: Partial<Photo>) => !stale() && setPhoto((now) => now && { ...now, ...part });
 
@@ -142,7 +132,7 @@ export default function PhotoPrivacy() {
       await img.decode();
       if (stale()) return;
       image.current = img;
-      patch({ url: link, view: 'shown', width: img.naturalWidth, height: img.naturalHeight });
+      patch({ url: link, picture: img, view: 'shown', width: img.naturalWidth, height: img.naturalHeight });
     } catch {
       patch({ view: 'failed' });
     }
@@ -313,6 +303,7 @@ export default function PhotoPrivacy() {
                     )}
                     {tags.places.length > 0 && <p className="break-words text-sm text-moderate">{t('photo.gps.places', { names: tags.places.join(', ') })}</p>}
                     {at && <MapLink query={spot!} label={t('photo.gps.map')} note={t('photo.gps.mapNote')} />}
+                    {at && !at.placeholder && <AddressLookup lat={at.lat} lon={at.lon} />}
                   </>
                 )}
               </section>
@@ -389,6 +380,8 @@ export default function PhotoPrivacy() {
                   )}
                 </section>
               )}
+
+              {photo.picture && <OnlineSearch image={photo.picture} />}
             </Card>
 
             {tags && (

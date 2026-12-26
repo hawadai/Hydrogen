@@ -15,7 +15,7 @@ from .detectors.media import InvalidImage
 from .detectors.phone import InvalidPhone
 from .detectors.url import InvalidUrl
 from .middleware.security import error, security_middleware
-from .routes import admin, breach, cleanup, community, dashboard, jobs, scan
+from .routes import admin, breach, cleanup, community, dashboard, jobs, photo, scan
 from .services import dashboard_core, list_updater, removal_registry
 
 log = logging.getLogger("cybersaathi")
@@ -82,6 +82,7 @@ def health():
 
 
 app.include_router(scan.router)
+app.include_router(photo.router)
 app.include_router(community.router)
 app.include_router(breach.router)
 app.include_router(cleanup.router)

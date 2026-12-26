@@ -10,6 +10,15 @@ const client = axios.create({ baseURL: `${import.meta.env.VITE_API_URL ?? ''}/ap
 // The image/video detector runs as its own service; in development Vite forwards /api/media to it.
 const detector = axios.create({ baseURL: import.meta.env.VITE_DETECTOR_URL || '/api/media', timeout: 180_000 });
 
+export interface PhotoSearch {
+  place: string;
+  city: string;
+  country: string;
+  confidence: 'low' | 'medium' | 'high';
+  clues: string[];
+  map: { name: string; lat: number; lon: number; exact: boolean } | null;
+}
+
 export const currentLang = (): Lang => (i18n.language === 'ne' ? 'ne' : 'en');
 
 /** Turns any failure into a sentence a person can act on. */
@@ -63,6 +72,16 @@ export const api = {
         onUploadProgress: (e) => e.total && onProgress(Math.round((e.loaded / e.total) * 100)),
       })
       .then((r) => r.data);
+  },
+  photoStatus: () => client.get<{ search: boolean }>('/photo/status').then((r) => r.data.search === true),
+  photoAddress: (lat: number, lon: number, signal: AbortSignal) =>
+    client.post<{ address: string | null }>('/photo/address', { lat, lon, language: currentLang() }, { signal }).then((r) => r.data.address),
+  photoSearch: (picture: Blob, signal: AbortSignal) => {
+    const form = new FormData();
+    form.append('file', picture, 'photo.jpg');
+    form.append('agreed', 'true');
+    form.append('language', currentLang());
+    return client.post<PhotoSearch>('/photo/locate', form, { signal, timeout: 70_000 }).then((r) => r.data);
   },
   detectorHealth: () =>
     detector.get<DetectorHealth>('/health').then((r) => {

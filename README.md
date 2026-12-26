@@ -98,7 +98,7 @@ record. The picture is not kept.
 ## Photo Privacy Scanner
 
 `/photo-privacy` answers "what could someone learn from my photo before I share it?". It is adapted from PhotoTrace. Everything
-runs **in the browser**: the photo, its name, tags, coordinates and results are never sent, saved or added to Scan History.
+runs **in the browser** unless a visitor presses one of the two online buttons. Nothing is saved or added to Scan History.
 
 - **Limits**: JPEG, PNG, HEIC and WebP, 25 MB, 64 megapixels. The kind of file is read from its bytes, so a renamed SVG is refused.
   Chrome and Edge cannot show HEIC, so there only its hidden details are read and the AI is off.
@@ -110,6 +110,13 @@ runs **in the browser**: the photo, its name, tags, coordinates and results are 
   probabilities, and accuracy has not been measured. The worker receives pixels and nothing else.
 - **Words in the photo** (`words.ts`): two PaddleOCR models (Apache 2.0, from RapidOCR) read signs, and names in the place list or in
   `data/nepal-places.json` are shown. Only full names count. Nepali (Devanagari) writing is not read.
+- **Show the address** (online, no key): sends the GPS coordinates through our server to OpenStreetMap's Nominatim. Its
+  [usage policy](https://operations.osmfoundation.org/policies/nominatim/) allows one request a second for the whole site, wants
+  OpenStreetMap credited and gives no guarantee, so it is only for small use. The server waits its turn and remembers recent answers,
+  but only per running copy.
+- **Search online with Google AI** (online, needs `GEMINI_API_KEY` on the server; hidden without it): sends a copy of up to 1600 pixels
+  without hidden details to Gemini, then looks the answer up on the map. On the free plan Google may use the picture to improve its
+  products, and the page says so. A small, quick Gemini model is asked first; `GEMINI_MODEL` and one more are tried if it cannot answer. No service can bring back GPS that was removed from a file; this is a guess from what is visible.
 - **Downloads**: nothing until asked. The estimate needs about 120 MB, object recognition about 3 MB.
 - **The model file** (89 MB) is not in Git. `npm run build` runs `scripts/photo-model.mjs`, which downloads a fixed version, checks its
   SHA-256 and splits it into 8 MB parts in `public/photo-ai/`. For `npm run dev`, run `node scripts/photo-model.mjs` once.
@@ -175,7 +182,7 @@ All settings are in [backend/.env.example](backend/.env.example) and
 
 | Variable | Effect |
 |---|---|
-| `GEMINI_API_KEY` | Adds plain-language AI explanations (only when the user ticks consent) |
+| `GEMINI_API_KEY` | Adds plain-language AI explanations (only when the user ticks consent) and the online search in the Photo Privacy Scanner. Free key: [AI Studio](https://aistudio.google.com/apikey) |
 | `SAFE_BROWSING_API_KEY` | Adds Google Safe Browsing reputation for links (same consent) |
 
 Without them the local rule engine does all the analysis. **Neither integration has been

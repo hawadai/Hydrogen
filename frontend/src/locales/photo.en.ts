@@ -1,6 +1,6 @@
 export const photoEn = {
   title: 'Photo Privacy Scanner', desc: 'See what your photo could reveal before you share it.',
-  privacy: 'Your photo stays on this device. Location AI is optional.',
+  privacy: 'Your photo stays on this device unless you press an online search button.',
   add: 'Choose a photo or drop it here', limits: 'JPEG, PNG, HEIC or WebP, up to 25 MB and 64 megapixels. The original file is never changed.',
   replace: 'Replace', clear: 'Clear', preview: 'Your photo',
   empty: 'Your findings will appear here', emptyText: 'Add a photo to see its hidden details: location, time and camera.',
@@ -47,6 +47,16 @@ export const photoEn = {
   words: {
     title: 'Words in the photo', place: 'Place name written in the photo', read: 'Words read: {{words}}', none: 'No clear words found. Nepali writing cannot be read yet.',
     caution: 'A name on a sign can also be a shop or brand from somewhere else.',
+  },
+  online: {
+    title: 'Stronger search online', button: 'Search online with Google AI', busy: 'Searching…', again: 'Search again',
+    about: 'Sends a smaller copy of this picture, without its hidden details, to Google. Google may keep it, let people review it and use it to improve its products. Do not use this for private photos.',
+    found: 'Most likely place', none: 'Google AI could not tell where this is.', clues: 'What gave it away',
+    sure: { low: 'The AI says it is not sure.', medium: 'The AI says it is fairly sure.', high: 'The AI says it is sure. It can still be wrong.' },
+    exact: 'Found on the map', area: 'Only the town or area was found on the map', noMap: 'This name was not found on the map, so no position is shown.',
+    caution: 'This is a guess from the picture, not a GPS record.', credit: 'Map data:',
+    addressButton: 'Show the address', addressBusy: 'Looking up the address…', address: 'Nearest address', noAddress: 'No address is known here.',
+    addressNote: 'Sends these coordinates through our server to OpenStreetMap. Nothing is saved.',
   },
   details: { title: 'Photo details', none: 'No capture details found.', taken: 'Taken', offset: 'UTC offset', noOffset: 'not recorded', saved: 'Date in file', settings: 'Settings', altitude: 'Altitude', owner: 'Owner', serial: 'Serial number', camera: 'Camera', lens: 'Lens', software: 'Software', size: 'Size', raw: 'All hidden tags' },
   objects: {
