@@ -2,10 +2,11 @@ import { DatabaseZap, ExternalLink, Lock, ScanSearch } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CleanupSummary } from '../components/cleanup/CleanupSummary';
+import { ChecksLeft, LockedCard } from '../components/plans/PlanParts';
 import { ErrorState } from '../components/ui/feedback';
 import { Button, Card, Input } from '../components/ui/primitives';
 import { maskEmail, type Findings } from '../services/cleanup';
-import { EMAIL_SOURCES, groupBySite, lookupSource, RateLimited, siteBreaches, type EmailSource, type SiteBreach, type SourceResult } from '../services/breaches';
+import { EMAIL_SOURCES, groupBySite, lookupSource, NoChecksLeft, RateLimited, siteBreaches, startCheck, type EmailSource, type SiteBreach, type SourceResult, type Ticket } from '../services/breaches';
 
 /** Trusted services, opened only when the visitor clicks. Nothing they typed is added to the address. */
 const SERVICES = [
@@ -63,6 +64,9 @@ function EmailCheck() {
   const [catalog, setCatalog] = useState<SiteBreach[]>([]);
   const [filter, setFilter] = useState('');
   const [all, setAll] = useState(false);
+  const [stopped, setStopped] = useState<string | null>(null);
+  const [full, setFull] = useState(true);
+  const pass = useRef<Ticket & { until: number } | null>(null); // lets failed sources be asked again without a second check
   const run = useRef(0);
 
   const change = (value: string) => {
@@ -70,28 +74,42 @@ function EmailCheck() {
     setEmail(value);
     setInvalid(false);
     setAsked(false);
+    setStopped(null);
+    pass.current = null;
     setOutcomes({});
     setFilter('');
     setAll(false);
   };
 
   const done = Object.keys(outcomes).length;
-  const loading = asked && done < EMAIL_SOURCES.length;
+  const loading = asked && !stopped && done < EMAIL_SOURCES.length;
 
-  const submit = (e?: FormEvent) => {
-    e?.preventDefault();
+  const submit = async (again: boolean) => {
     const address = email.trim();
     const ok = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(address);
     setInvalid(!ok);
     if (!ok || loading) return;
     const mine = ++run.current;
+    const known = again && pass.current && pass.current.until > Date.now() ? pass.current : null;
+    const sources = EMAIL_SOURCES.filter((source) => !known || typeof outcomes[source] !== 'object');
     setAsked(true);
-    setOutcomes({});
+    setStopped(null);
+    setOutcomes(known ? Object.fromEntries(Object.entries(outcomes).filter(([, o]) => typeof o === 'object')) : {});
     setAll(false);
+    let ticket: Ticket;
+    try {
+      ticket = known ?? (await startCheck(address));
+    } catch (failure) {
+      if (mine === run.current) setStopped(t(failure instanceof NoChecksLeft ? 'plans.limitReached' : failure instanceof RateLimited ? 'breach.limit' : 'errors.network'));
+      return;
+    }
+    if (mine !== run.current) return;
+    if (!known) pass.current = { ...ticket, until: Date.now() + 13 * 60_000 };
+    setFull(ticket.full);
     // Public incident descriptions for the sites that match. The address is not part of this request.
-    siteBreaches().then(setCatalog, () => {});
-    for (const source of EMAIL_SOURCES) {
-      lookupSource(source, address)
+    if (ticket.full) siteBreaches().then(setCatalog, () => {});
+    for (const source of sources) {
+      lookupSource(source, address, ticket)
         .catch((failure: unknown): Outcome => (failure instanceof RateLimited ? 'limited' : 'failed'))
         .then((outcome) => mine === run.current && setOutcomes((previous) => ({ ...previous, [source]: outcome })));
     }
@@ -108,7 +126,10 @@ function EmailCheck() {
   const hidden = answered.reduce((total, r) => total + (r.hidden ?? 0), 0);
   const pastes = answered.reduce((total, r) => total + (r.pastes ?? 0), 0);
   const fields = answered.find((r) => r.fields?.length)?.fields;
-  const found = groups.length > 0 || flagged || hidden > 0 || pastes > 0;
+  // Sources overlap and cannot be compared without names, so the largest single answer is the safe number.
+  const locked = Math.max(0, ...answered.map((r) => r.locked ?? 0));
+  const kinds = [...new Set(answered.flatMap((r) => r.kinds ?? []))];
+  const found = groups.length > 0 || locked > 0 || flagged || hidden > 0 || pastes > 0;
   const passwords = groups.filter((g) => g.rows.some((r) => r.data?.some((d) => /password/i.test(d)))).length;
 
   const needle = filter.trim().toLowerCase();
@@ -133,13 +154,15 @@ function EmailCheck() {
     if (!outcome) return t('breach.checking');
     if (typeof outcome === 'string') return t(outcome === 'limited' ? 'breach.limited' : 'breach.unavailable');
     if (outcome.skipped) return t('breach.skipped');
-    if (outcome.rows.length) return t('breach.reports', { count: outcome.rows.length });
+    const reports = outcome.rows.length || outcome.locked;
+    if (reports) return t('breach.reports', { count: reports });
     if (outcome.flagged) return t('breach.flagged');
     return t(outcome.pastes ? 'breach.textMatch' : 'breach.noneShort');
   };
 
   const headline = () => {
     if (groups.length) return t('breach.found', { count: groups.length });
+    if (locked) return t('plans.breach.atLeast', { count: locked });
     if (found) return t('breach.exposed');
     if (loading) return t('breach.checking');
     if (!answered.length) return t('breach.failed');
@@ -150,7 +173,7 @@ function EmailCheck() {
   return (
     <Card>
       <h2 className="text-lg font-bold">{t('breach.emailTitle')}</h2>
-      <form noValidate onSubmit={submit} className="mt-3 space-y-3">
+      <form noValidate onSubmit={(e: FormEvent) => { e.preventDefault(); void submit(false); }} className="mt-3 space-y-3">
         <Input label={t('breach.email')} type="email" value={email} onChange={(e) => change(e.target.value)} maxLength={254} autoComplete="off" spellCheck={false} disabled={loading} aria-invalid={invalid} />
         {invalid && (
           <p role="alert" className="text-sm text-high">
@@ -165,9 +188,11 @@ function EmailCheck() {
           <ScanSearch className="size-4" aria-hidden />
           {t('breach.check')}
         </Button>
+        <ChecksLeft />
       </form>
 
-      {asked && (
+      {stopped && <ErrorState message={stopped} onRetry={() => void submit(false)} />}
+      {asked && !stopped && (
         <div className="mt-4 space-y-3">
           <p role="status" className={`text-base font-bold ${found ? 'text-high' : ''}`}>
             {headline()}
@@ -184,7 +209,7 @@ function EmailCheck() {
             <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
               <span>{t('breach.gaps')}</span>
               {failed > 0 && (
-                <Button variant="secondary" onClick={() => submit()}>
+                <Button variant="secondary" onClick={() => void submit(true)}>
                   {t('common.retry')}
                 </Button>
               )}
@@ -197,9 +222,11 @@ function EmailCheck() {
           {hidden > 0 && <p className="text-sm">{t('breach.hidden', { total: hidden })}</p>}
           {pastes > 0 && <p className="text-sm">{t('breach.pastes', { count: pastes })}</p>}
           {fields && <p className="text-sm text-muted break-words">{t('breach.fields', { list: fields.join(', ') })}</p>}
+          {kinds.length > 0 && <p className="break-words text-sm">{t('plans.breach.kinds', { list: kinds.join(', ') })}</p>}
+          {kinds.some((kind) => /password/i.test(kind)) && <p className="text-sm font-semibold">{t('plans.breach.passwords')}</p>}
           {found && (
             <ul className="list-disc space-y-1 pl-5 text-sm">
-              <li>{t('breach.step1')}</li>
+              <li>{t(full ? 'breach.step1' : 'plans.breach.step1')}</li>
               <li>{t('breach.step2')}</li>
               <li>{t('breach.step3')}</li>
             </ul>
@@ -245,7 +272,8 @@ function EmailCheck() {
               {t('breach.showAll', { total: matches.length })}
             </Button>
           )}
-          {!loading && answered.length > 0 && <CleanupSummary findings={findings} maskedEmail={maskEmail(email)} />}
+          {!full && !loading && found && <LockedCard title={t('plans.breach.title')} text={t('plans.breach.text')} />}
+          {full && !loading && answered.length > 0 && <CleanupSummary findings={findings} maskedEmail={maskEmail(email)} />}
         </div>
       )}
       <p className="mt-2 text-sm text-muted">{t('breach.sourceEmail')}</p>

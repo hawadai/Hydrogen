@@ -3,6 +3,7 @@ import { ChevronDown, Lock, MapPin, ScanSearch } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScanImage } from '../components/layout/tools';
+import { PhotoCompanies } from '../components/scanners/PhotoCompanies';
 import { AddressLookup, MapLink, OnlineSearch } from '../components/scanners/PhotoOnline';
 import { FileUploader } from '../components/scanners/ScannerShell';
 import { EmptyState, SkeletonLoader } from '../components/ui/feedback';
@@ -14,7 +15,6 @@ import type { Words } from '../services/photo/words';
 
 // HEIC must be listed: otherwise iPhones turn the photo into a JPEG first and can drop its hidden details
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif';
-const WEAK = 0.2; // below this PhotoTrace gives no example for an object
 const CREDITS = [
   ['CLIP', 'https://github.com/openai/CLIP'],
   ['Natural Earth', 'https://github.com/nvkelso/natural-earth-vector'],
@@ -197,13 +197,6 @@ export default function PhotoPrivacy() {
         ['software', tags.software],
         ['size', photo.width > 0 && t('photo.size', { width: photo.width, height: photo.height })],
       ] as const).filter(([, value]) => value)
-    : [];
-  const examples = tags
-    ? [
-        at && !at.placeholder && t('photo.reveal.gps'),
-        (tags.camera || tags.lens) && t('photo.reveal.camera'),
-        labels && (labels[0].score < WEAK ? t('photo.reveal.weak') : t('photo.reveal.object', { name: labels[0].name })),
-      ].filter((line): line is string => Boolean(line))
     : [];
   const progress = (step: Step, label: string) => (
     <>
@@ -428,18 +421,9 @@ export default function PhotoPrivacy() {
                       <p className="text-xs text-muted">{t('photo.objects.note')}</p>
                     </>
                   )}
-                  <Panel title={t('photo.reveal.title')}>
-                    {examples.length > 0 ? (
-                      <>
-                        <p>{t('photo.reveal.intro')}</p>
-                        <ul className="list-disc space-y-1 pl-5">{examples.map((line) => <li key={line}>{line}</li>)}</ul>
-                      </>
-                    ) : (
-                      <p>{t('photo.reveal.none')}</p>
-                    )}
-                    <p className="text-muted">{t('photo.reveal.limit')}</p>
-                  </Panel>
                 </Card>
+
+                <PhotoCompanies key={photo.url ?? photo.name} tags={tags} words={words.state === 'done' ? words.result : null} guess={guess?.best?.name ?? null} objects={labels} image={photo.picture} />
 
                 <Card>
                   <h2 className="text-lg font-semibold">{t('photo.advice.title')}</h2>

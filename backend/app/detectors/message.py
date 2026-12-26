@@ -54,7 +54,7 @@ PATTERNS: dict[str, list[str]] = {
         rf"paisa{GAP}(?:double|dobbar)", rf"(?:पैसा|लगानी){GAP}(?:दोब्बर|ग्यारेन्टी)",
     ],
     "urgency": [
-        r"immediately|urgent(?:ly)?|right now|act now|hurry|last chance|expires? (?:today|soon|in \d+)|within \d+ ?(?:hours?|hrs?|minutes?|mins?)|before (?:midnight|it(?:'s| is) too late)",
+        r"immediately|urgent(?:ly)?|right now|act now|hurry|last chance|expires? (?:today|soon|in \d+)|within \d+ ?(?:hours?|hrs?|minutes?|mins?)|(?:blocked|suspended|closed|deactivated|disconnected) (?:today|tonight|tomorrow)|before (?:midnight|it(?:'s| is) too late)",
         r"turuntai|turunta|chito(?: garnu\w*)?|aajai|ahile nai", r"तुरुन्तै?|अहिल्यै|आजै|चाँडो|२४ घण्टा",
     ],
     "account_threat": [
@@ -94,6 +94,11 @@ NEGATION_BEFORE = re.compile(r"(?:\bnever\b|\bdo not\b|\bdon'?t\b|\bwill never\b
 NEGATION_INSIDE = re.compile(r"\bnadi\w+|\bna ?patha\w*|\bnabhan\w*|\bnot share\b|नदिनु|नपठाउनु|नभन्नु|नगर्नु|सेयर नगर", re.IGNORECASE)
 NEGATION_AFTER = re.compile(r"^[^.!?।\n]{0,25}?(?:\bwith anyone\b|\bkasailai\b[^.!?\n]{0,15}\bna\w+|कसैलाई[^.!?।\n]{0,15}न)", re.IGNORECASE)
 NEGATABLE = {"otp_request", "credential_request", "money_request", "remote_access"}
+# "I will transfer the amount" is a promise, not a request.
+OWN_PAYMENT = re.compile(r"\b(?:i will|i'll|i can|i am going to|let me)\s+(?:\w+\s+)?$", re.IGNORECASE)
+# A map pin is not a secret PIN.
+MAP_PIN = re.compile(r"\bpin(?=\s+(?:location|on (?:the |google )?maps?)\b)|(?<=\bdrop a )pin\b|(?<=\bdrop the )pin\b|(?<=\bdrop your )pin\b"
+                     r"|(?<=\blocation )pin\b|(?<=\bmap )pin\b", re.IGNORECASE)
 
 
 def _is_negated(text: str, match: re.Match) -> bool:
@@ -107,7 +112,9 @@ def find_patterns(text: str, lang: str) -> list[Indicator]:
     found: list[Indicator] = []
     for code, patterns in COMPILED.items():
         hit = next(
-            (m for p in patterns for m in p.finditer(text) if not (code in NEGATABLE and _is_negated(text, m))),
+            (m for p in patterns for m in p.finditer(text)
+             if not (code in NEGATABLE and _is_negated(text, m))
+             and not (code == "money_request" and OWN_PAYMENT.search(text[max(0, m.start() - 40): m.start()]))),
             None,
         )
         if hit:
@@ -156,8 +163,13 @@ def link_findings(text: str, lang: str) -> tuple[list[Indicator], list[dict]]:
 
 
 def analyse_message(text: str, lang: str = "en") -> tuple[list[Indicator], dict]:
-    found = find_patterns(text, lang)
-    found += kit_patterns(text, lang, {i.code for i in found})
+    words = MAP_PIN.sub("---", text)  # same length, so evidence positions stay right
+    found = find_patterns(words, lang)
+    found += kit_patterns(words, lang, {i.code for i in found})
+    for item in found if words != text else []:
+        start = words.find(item.evidence) if item.evidence else -1
+        if start >= 0:
+            item.evidence = text[start: start + len(item.evidence)]
     # A bare brand mention is normal; only count it alongside another warning.
     links_found, links = link_findings(text, lang)
     if [i.code for i in found] == ["impersonation"] and not links_found:

@@ -20,6 +20,7 @@ from ..schemas import (EmailScanRequest, Indicator, MessageScanRequest, PhoneSca
                        UrlScanRequest)
 from ..scannerkit import reputation
 from ..services import link_reputation, phishing_list
+from ..services.plans import one_check
 from ..services.external import add_ai, check_reputation
 from ..services.reports import phone_summary
 from ..utils.privacy import clean_text, redact
@@ -90,7 +91,7 @@ def capabilities():
                               "downloaded": saved, "entries": len(domains) + len(links)}}}
 
 
-@router.post("/url", response_model=ScanResponse)
+@router.post("/url", response_model=ScanResponse, dependencies=[Depends(one_check)])
 async def scan_url(req: UrlScanRequest):
     lang = req.language
     found, details = analyse_url(req.url, lang)
@@ -111,7 +112,7 @@ async def scan_url(req: UrlScanRequest):
     return await add_ai(result, req.url, req.language, req.allow_external_ai)
 
 
-@router.post("/message", response_model=ScanResponse)
+@router.post("/message", response_model=ScanResponse, dependencies=[Depends(one_check)])
 async def scan_message(req: MessageScanRequest):
     text = clean_text(req.text)
     found, details = analyse_message(text, req.language)
@@ -127,7 +128,7 @@ PAYMENT_RE = re.compile(
 EDIT_CODES = ("editing_software", "ai_generation_metadata")
 
 
-@router.post("/screenshot", response_model=ScanResponse)
+@router.post("/screenshot", response_model=ScanResponse, dependencies=[Depends(one_check)])
 async def scan_screenshot(file: UploadFile | None = File(None), text: str = Form("", max_length=5000),
                           online_check: bool = Form(False), language: Literal["en", "ne"] = Form("en")):
     """Checks the words read from a screenshot, the links in them, and the picture file's own records.
@@ -182,7 +183,7 @@ async def scan_screenshot(file: UploadFile | None = File(None), text: str = Form
     return result
 
 
-@router.post("/email", response_model=ScanResponse)
+@router.post("/email", response_model=ScanResponse, dependencies=[Depends(one_check)])
 async def scan_email(req: EmailScanRequest):
     found, details = analyse_email(req)
     result = assess("email", found, req.language, details=details, limitations=[t(
@@ -191,7 +192,7 @@ async def scan_email(req: EmailScanRequest):
     return await add_ai(result, f"Subject: {req.subject}\n{req.body}", req.language, req.allow_external_ai)
 
 
-@router.post("/email/file", response_model=ScanResponse)
+@router.post("/email/file", response_model=ScanResponse, dependencies=[Depends(one_check)])
 async def scan_email_file(file: UploadFile = File(...), language: Literal["en", "ne"] = Form("en")):
     lang = language
     found, details = analyse_eml(await read_upload(file, EML_BYTES), lang)
@@ -203,7 +204,7 @@ async def scan_email_file(file: UploadFile = File(...), language: Literal["en", 
     return assess("email", found, lang, details=details, limitations=limitations)
 
 
-@router.post("/qr/image", response_model=ScanResponse)
+@router.post("/qr/image", response_model=ScanResponse, dependencies=[Depends(one_check)])
 async def scan_qr_image(file: UploadFile = File(...), language: Literal["en", "ne"] = Form("en")):
     """For pictures the browser could not read: the server decodes them and then applies the same checks."""
     lang = language
@@ -226,7 +227,7 @@ async def scan_qr_image(file: UploadFile = File(...), language: Literal["en", "n
         "भुक्तानी कोडको पाउने व्यक्ति यहाँ पुष्टि गर्न सकिँदैन। वालेट एपमा नाम जाँच्नुहोस्।"), *notes])
 
 
-@router.post("/qr", response_model=ScanResponse)
+@router.post("/qr", response_model=ScanResponse, dependencies=[Depends(one_check)])
 async def scan_qr(req: QrScanRequest):
     found, details = analyse_qr(req.content, req.language)
     result = assess("qr", found, req.language, details=details, limitations=[t(
@@ -238,7 +239,7 @@ async def scan_qr(req: QrScanRequest):
     return await add_ai(result, req.content, req.language, req.allow_external_ai)
 
 
-@router.post("/phone", response_model=ScanResponse)
+@router.post("/phone", response_model=ScanResponse, dependencies=[Depends(one_check)])
 def scan_phone(req: PhoneScanRequest, db: Session = Depends(get_db)):
     lang = req.language
     e164 = normalise(req.number, req.country_code)
@@ -300,7 +301,7 @@ def scan_phone(req: PhoneScanRequest, db: Session = Depends(get_db)):
     return result
 
 
-@router.post("/media", response_model=ScanResponse)
+@router.post("/media", response_model=ScanResponse, dependencies=[Depends(one_check)])
 async def scan_media(file: UploadFile = File(...), language: Literal["en", "ne"] = Form("en")):
     try:
         data = await file.read(MAX_BYTES + 1)

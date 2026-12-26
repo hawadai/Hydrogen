@@ -7,7 +7,7 @@ import pytest
 
 from test_api import client, reset_limits  # noqa: F401  (also sets the isolated environment)
 
-from app.services import breach_sources
+from app.services import breach_sources, plans
 
 EMAIL = "someone@example.com"
 
@@ -28,7 +28,7 @@ def replies(monkeypatch):
 
 
 def post(client, source, email=EMAIL):
-    return client.post(f"/api/breach/{source}", json={"email": email})
+    return client.post(f"/api/breach/{source}", json={"email": email, "ticket": plans.breach_ticket(email, full=True)})
 
 
 def test_leakcheck_sends_only_part_of_a_hash(client, replies):
@@ -95,9 +95,9 @@ def test_unknown_source(client):
 
 
 def test_lookups_are_rate_limited(client, replies):
-    replies[0]["leakcheck.io"] = [(200, {"success": False, "error": "Not found"})] * 30
-    codes = [post(client, "leakcheck").status_code for _ in range(21)]
-    assert codes[:20] == [200] * 20 and codes[20] == 429
+    replies[0]["leakcheck.io"] = [(200, {"success": False, "error": "Not found"})] * 40
+    codes = [post(client, "leakcheck").status_code for _ in range(26)]
+    assert codes[:25] == [200] * 25 and codes[25] == 429
 
 
 def test_request_addresses_are_not_logged():

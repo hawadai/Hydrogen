@@ -2,6 +2,9 @@
  * Breach data. XposedOrNot and Have I Been Pwned are called straight from the visitor's browser. The
  * other email sources refuse browser calls, so those go through our server, which stores nothing.
  */
+import axios from 'axios';
+import { checkUsed, planHeaders } from './plans';
+
 export interface EmailBreach {
   name: string;
   domain: string;
@@ -21,6 +24,8 @@ export interface SiteBreach {
 }
 
 export class RateLimited extends Error {}
+/** Today's checks are used up. */
+export class NoChecksLeft extends Error {}
 
 export const SERVER_SOURCES = ['leakcheck', 'orelys', 'projectdiscovery', 'infosearch'] as const;
 export const EMAIL_SOURCES = ['xposedornot', ...SERVER_SOURCES] as const;
@@ -45,17 +50,43 @@ export interface SourceResult {
   fields?: string[];
   pastes?: number;
   skipped?: boolean;
+  /** On the free plan: how many places were found, without naming them, and which kinds of data. */
+  locked?: number;
+  kinds?: string[];
 }
 
-export async function lookupSource(source: EmailSource, email: string): Promise<SourceResult> {
+export interface Ticket {
+  ticket: string;
+  /** The plan shows which sites leaked the data. */
+  full: boolean;
+}
+
+const base = `${import.meta.env.VITE_API_URL ?? ''}/api/breach`;
+
+/** Counts one check, however many sources are then asked. */
+export async function startCheck(email: string): Promise<Ticket> {
+  try {
+    return (await axios.post<Ticket>(`${base}/start`, { email }, { headers: planHeaders(), timeout: 30_000 })).data;
+  } catch (error) {
+    const status = axios.isAxiosError(error) ? error.response?.status : 0;
+    if (status === 402) throw new NoChecksLeft();
+    if (status === 429) throw new RateLimited();
+    throw error;
+  } finally {
+    checkUsed();
+  }
+}
+
+export async function lookupSource(source: EmailSource, email: string, { ticket, full }: Ticket): Promise<SourceResult> {
   if (source === 'xposedornot') {
     const { breaches, pastes } = await emailBreaches(email);
+    if (!full) return { pastes, rows: [], locked: breaches.length, kinds: [...new Set(breaches.flatMap((b) => b.data))] };
     return { pastes, rows: breaches.map((b) => ({ name: b.name, domain: b.domain, date: b.year, data: b.data })) };
   }
-  const response = await fetch(`${import.meta.env.VITE_API_URL ?? ''}/api/breach/${source}`, {
+  const response = await fetch(`${base}/${source}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email }),
+    body: JSON.stringify({ email, ticket }),
     signal: AbortSignal.timeout(65_000),
     referrerPolicy: 'no-referrer',
   });

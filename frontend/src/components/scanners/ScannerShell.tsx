@@ -3,6 +3,7 @@ import { FlaskConical, Lock, ScanSearch, UploadCloud, type LucideIcon } from 'lu
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../../context/AppContext';
+import { ChecksLeft } from '../plans/PlanParts';
 import { EmptyState, ErrorState } from '../ui/feedback';
 import { Button, Card, cx } from '../ui/primitives';
 
@@ -126,6 +127,7 @@ export function ScannerShell({ icon: Icon, tint, title, description, loading, er
                 </Button>
               )}
             </div>
+            <ChecksLeft />
             <p className="flex items-center gap-2 text-xs text-muted">
               <Lock className="size-3.5 shrink-0" aria-hidden />
               {t('common.privacy')}

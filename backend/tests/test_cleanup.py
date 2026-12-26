@@ -7,16 +7,25 @@ from test_api import client, reset_limits  # noqa: F401
 
 from app.config import settings
 from app.database import SessionLocal
+from app.main import app
 from app.middleware.security import limiter
 from app.models import utcnow
 from app.models.cleanup import CleanupSession, CleanupUser, RemovalRequest
-from app.services import cleanup, removal_registry
+from app.services import cleanup, plans, removal_registry
 
 FINDINGS = {"breaches": [
     {"name": "example-shop.com", "date": "2024", "data": ["Email addresses", "Passwords", "IP addresses"]},
     {"name": "other-site.com", "date": "2021", "data": ["Phone numbers", "Names"]},
 ]}
 SESSION = {**FINDINGS, "masked_email": "ab***@example.com", "consent": True}
+
+
+@pytest.fixture(autouse=True)
+def subscribed():
+    """Privacy Cleanup is part of the paid plans; test_plans.py checks the lock itself."""
+    app.dependency_overrides[plans.paid_plan] = lambda: "standard"
+    yield
+    app.dependency_overrides.pop(plans.paid_plan, None)
 
 
 def auth(client):

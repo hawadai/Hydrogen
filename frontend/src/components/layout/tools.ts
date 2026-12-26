@@ -1,4 +1,4 @@
-import { createLucideIcon, DatabaseZap, Flag, History, Info, LayoutGrid, Link as LinkIcon, QrCode, ScanText, Settings, Siren, Sparkles } from 'lucide-react';
+import { createLucideIcon, DatabaseZap, Flag, Gem, History, Info, LayoutGrid, Link as LinkIcon, QrCode, ScanText, Settings, Siren, Sparkles } from 'lucide-react';
 
 /** A picture inside scan corners: Lucide has both parts but not together. */
 export const ScanImage = createLucideIcon('ScanImage', [
@@ -24,6 +24,7 @@ export const MORE = [
   { key: 'dashboard', to: '/dashboard', icon: LayoutGrid },
   ...TOOLS,
   { key: 'cleanup', to: '/privacy-cleanup', icon: Sparkles },
+  { key: 'plans', to: '/plans', icon: Gem },
   { key: 'reports', to: '/reports', icon: Flag },
   { key: 'emergency', to: '/emergency', icon: Siren },
   { key: 'history', to: '/history', icon: History },

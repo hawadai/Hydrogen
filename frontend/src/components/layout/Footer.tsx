@@ -12,6 +12,7 @@ export function Footer() {
     ['/scam-dashboard', t('site.nav.dashboard')],
     ['/academy', t('site.nav.learn')],
     ['/report-scam', t('site.nav.report')],
+    ['/plans', t('nav.plans')],
     ['/contact#official', t('site.footer.resources')],
     ['/privacy', t('site.footer.privacy')],
     ['/terms', t('site.footer.terms')],

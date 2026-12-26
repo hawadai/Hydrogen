@@ -9,7 +9,7 @@ export const ne: Messages = {
   nav: {
     home: 'गृहपृष्ठ', tools: 'सुरक्षा उपकरण', academy: 'सुरक्षा पाठशाला', community: 'समुदाय', getStarted: 'सुरु गर्नुहोस्',
     dashboard: 'ड्यासबोर्ड', link: 'लिंक जाँच', media: 'AI तस्बिर जाँच', phone: 'फोन नम्बर जाँच', email: 'इमेल जाँच',
-    message: 'सन्देश जाँच', screenshot: 'स्क्रिनसट जाँच', photo: 'फोटो गोपनीयता जाँच', cleanup: 'गोपनीयता सफाइ', qr: 'QR जाँच', breach: 'डाटा चुहावट जाँच', reports: 'ठगी रिपोर्ट', report: 'ठगी रिपोर्ट गर्नुहोस्', scams: 'ठगी ड्यासबोर्ड', history: 'जाँच इतिहास',
+    message: 'सन्देश जाँच', screenshot: 'स्क्रिनसट जाँच', photo: 'फोटो गोपनीयता जाँच', cleanup: 'गोपनीयता सफाइ', plans: 'योजनाहरू', qr: 'QR जाँच', breach: 'डाटा चुहावट जाँच', reports: 'ठगी रिपोर्ट', report: 'ठगी रिपोर्ट गर्नुहोस्', scams: 'ठगी ड्यासबोर्ड', history: 'जाँच इतिहास',
     settings: 'सेटिङ', about: 'हाम्रोबारे', emergency: 'म ठगिएँ', menu: 'मेनु खोल्नुहोस्', close: 'बन्द गर्नुहोस्', skip: 'मुख्य सामग्रीमा जानुहोस्',
     theme: 'रङ थिम बदल्नुहोस्', language: 'भाषा',
   },

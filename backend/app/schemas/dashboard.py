@@ -99,7 +99,7 @@ class ReportPatch(Strict):
     category: str | None = Field(default=None, max_length=32)
     brand: str | None = Field(default=None, max_length=32)
     public_summary: str | None = Field(default=None, max_length=600)
-    duplicate_of: int | None = Field(default=None, ge=1)
+    duplicate_of: int | None = Field(default=None, ge=1, le=2**31 - 1)
 
 
 class PatternPatch(Strict):

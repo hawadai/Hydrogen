@@ -14,7 +14,7 @@ from ..database import get_db
 from ..models import ScamReport, utcnow
 from ..models.dashboard import (AdminSession, AdminUser, Brand, Correction, Evidence, ExternalItem, ImportLog, MessagePattern,
                                 ModerationLog, ReportDetail, ScamCategory, Source, SourceState, Warning_)
-from ..schemas import PROVINCES
+from ..schemas import PROVINCES, RowId
 from ..schemas.dashboard import (ArticleIn, BrandIn, CategoryIn, Credentials, ImportIn, PatternPatch, ReportPatch, SetupIn,
                                  SourceIn, SourcePatch, UserIn, UserPatch, WarningIn)
 from ..services import admin_auth as auth, dashboard_news, dashboard_notify as notify, dashboard_reports, dashboard_sources, dashboard_stats as stats
@@ -87,7 +87,7 @@ def overview(user: AdminUser = staff, db: Session = Depends(get_db)):
 
 
 @router.get("/reports")
-def reports(moderation: str = "pending", offset: int = Query(0, ge=0), user: AdminUser = staff, db: Session = Depends(get_db)):
+def reports(moderation: str = "pending", offset: int = Query(0, ge=0, le=1_000_000), user: AdminUser = staff, db: Session = Depends(get_db)):
     query = (select(ScamReport, ReportDetail).outerjoin(ReportDetail, ReportDetail.report_id == ScamReport.id)
              .where(ScamReport.is_demo.is_(False)))
     if moderation != "all":
@@ -106,7 +106,7 @@ def reports(moderation: str = "pending", offset: int = Query(0, ge=0), user: Adm
 
 
 @router.patch("/reports/{report_id}")
-def moderate(report_id: int, body: ReportPatch, user: AdminUser = staff, db: Session = Depends(get_db)):
+def moderate(report_id: RowId, body: ReportPatch, user: AdminUser = staff, db: Session = Depends(get_db)):
     row = need(db, ScamReport, report_id)
     detail = db.get(ReportDetail, report_id)
     if detail is None:
@@ -143,7 +143,7 @@ def moderate(report_id: int, body: ReportPatch, user: AdminUser = staff, db: Ses
 
 
 @router.delete("/reports/{report_id}")
-def remove_report(report_id: int, user: AdminUser = boss, db: Session = Depends(get_db)):
+def remove_report(report_id: RowId, user: AdminUser = boss, db: Session = Depends(get_db)):
     """Permanent removal, for correction and deletion requests."""
     need(db, ScamReport, report_id)
     db.execute(delete(Evidence).where(Evidence.report_id == report_id))
@@ -153,7 +153,7 @@ def remove_report(report_id: int, user: AdminUser = boss, db: Session = Depends(
 
 
 @router.get("/reports/{report_id}/evidence")
-def evidence(report_id: int, user: AdminUser = staff, db: Session = Depends(get_db)):
+def evidence(report_id: RowId, user: AdminUser = staff, db: Session = Depends(get_db)):
     row = db.scalar(select(Evidence).where(Evidence.report_id == report_id))
     if not row:
         raise HTTPException(404, "No screenshot.")
@@ -170,7 +170,7 @@ def patterns(status: str = "pending", user: AdminUser = staff, db: Session = Dep
 
 
 @router.patch("/patterns/{pattern_id}")
-def edit_pattern(pattern_id: int, body: PatternPatch, user: AdminUser = staff, db: Session = Depends(get_db)):
+def edit_pattern(pattern_id: RowId, body: PatternPatch, user: AdminUser = staff, db: Session = Depends(get_db)):
     row = need(db, MessagePattern, pattern_id)
     if body.text:
         row.text = redact(body.text)
@@ -208,7 +208,7 @@ def publish_warning(body: WarningIn, user: AdminUser = staff, db: Session = Depe
 
 
 @router.put("/warnings/{warning_id}")
-def edit_warning(warning_id: int, body: WarningIn, user: AdminUser = staff, db: Session = Depends(get_db)):
+def edit_warning(warning_id: RowId, body: WarningIn, user: AdminUser = staff, db: Session = Depends(get_db)):
     row = need(db, Warning_, warning_id)
     check_refs(db, body.category, body.brand)
     for key, value in body.model_dump().items():
@@ -399,7 +399,7 @@ def corrections(user: AdminUser = staff, db: Session = Depends(get_db)):
 
 
 @router.post("/corrections/{correction_id}/close")
-def close_correction(correction_id: int, user: AdminUser = staff, db: Session = Depends(get_db)):
+def close_correction(correction_id: RowId, user: AdminUser = staff, db: Session = Depends(get_db)):
     need(db, Correction, correction_id).status = "closed"
     return done(db, user, "close_correction", correction_id, changed=False)
 
@@ -425,7 +425,7 @@ def add_user(body: UserIn, user: AdminUser = boss, db: Session = Depends(get_db)
 
 
 @router.patch("/users/{user_id}")
-def edit_user(user_id: int, body: UserPatch, user: AdminUser = boss, db: Session = Depends(get_db)):
+def edit_user(user_id: RowId, body: UserPatch, user: AdminUser = boss, db: Session = Depends(get_db)):
     row = need(db, AdminUser, user_id)
     if row.id == user.id:
         raise HTTPException(422, "You cannot change your own role or disable yourself.")

@@ -7,12 +7,16 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
+import test_api  # noqa: F401  (sets the isolated environment first)
+
 from app.config import settings
+from app.database import Base, engine
 from app.main import app
 from app.middleware.security import limiter
 from app.services import photo_place
 
 client = TestClient(app)
+Base.metadata.create_all(engine)  # the daily count needs its table
 GUESS = {"place": "Salon de Kathmandu", "city": "Kathmandu", "country": "Nepal", "confidence": "high", "clues": ["Sign on the wall"]}
 
 
@@ -114,3 +118,24 @@ def test_address(fake):
     assert ask(lat=27.7044, lon=85.3069).status_code == 200
     assert len(fake["calls"]) == 1  # the second came from memory
     assert ask(lat=91, lon=0).status_code == 422
+
+
+PROFILE = {"learn": [{"topic": "food", "fact": " You eat momo. ", "clue": "A plate of momo"}, {"topic": "home", "fact": "  ", "clue": "x"}],
+           "ads": [{"ad": "Food delivery", "why": "Restaurant food"}] * 9}
+
+
+def profile(agreed="true"):
+    return client.post("/api/photo/profile", files={"file": ("x.jpg", picture(), "image/jpeg")}, data={"agreed": agreed})
+
+
+def test_profile_asks_only_after_consent_and_hides_the_details(fake):
+    fake["guess"] = PROFILE
+    assert profile(agreed="false").status_code == 422 and fake["calls"] == []
+    reply = profile().json()
+    assert reply["learn"] == [{"topic": "food", "fact": "You eat momo.", "clue": "A plate of momo"}] and len(reply["ads"]) == 5
+    assert len(fake["calls"]) == 1 and b"SecretCamera" not in fake["calls"][0].content
+
+
+def test_profile_refuses_an_answer_in_the_wrong_shape(fake):
+    fake["guess"] = {"learn": [{"topic": "religion", "fact": "x"}], "ads": []}
+    assert profile().status_code == 502

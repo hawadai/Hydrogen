@@ -3,7 +3,7 @@ import ipaddress
 import re
 from urllib.parse import unquote, urlsplit
 
-from ..data.brands import BRANDS, KEYWORDS, RISKY_TLDS, SHORTENERS, TWO_LEVEL_SUFFIXES
+from ..data.brands import ASKING, BRANDS, KEYWORDS, NAMES, RISKY_TLDS, SHORTENERS, TWO_LEVEL_SUFFIXES, WELL_KNOWN
 from ..schemas import Indicator
 from ..services import phishing_list
 from . import kit
@@ -43,9 +43,9 @@ def _as_ip(host: str):
     try:
         return ipaddress.ip_address(host.strip("[]"))
     except ValueError:
-        # Integer or hex forms such as http://3232235777/
-        if re.fullmatch(r"(0x[0-9a-f]+|\d{8,10})", host):
-            number = int(host, 0)
+        # Integer, hex and octal forms such as http://3232235777/. A leading 0 means octal, as in browsers.
+        if re.fullmatch(r"0x[0-9a-f]+|0[0-7]{7,11}|[1-9][0-9]{7,9}", host):
+            number = int(host, 8) if re.match(r"0[0-7]", host) else int(host, 0)
             if number <= 0xFFFFFFFF:
                 return ipaddress.ip_address(number)
     return None
@@ -84,15 +84,20 @@ def brand_findings(host: str, domain: str, path: str, lang: str) -> list[Indicat
             if exact:
                 return [indicator("brand_impersonation", f"{host} (not {domains[0]})", lang)]
             if len(token) >= 5:
-                for part in {main, *main.split("-")}:
+                for part in {main, *main.split("-")} - NAMES:
                     disguised = part.translate(HOMOGLYPHS).replace("rn", "m").replace("vv", "w")
                     limit = 1 if len(token) < 8 else 2
                     if (disguised == token and part != token) or 0 < edit_distance(part, token) <= limit:
                         return [indicator("lookalike_domain", f"{part} ≈ {brand}", lang)]
-    # Brand only in the path, e.g. attacker.top/esewa/login
+    # Brand only in the path, e.g. attacker.top/esewa/login. News stories and app pages name brands there too,
+    # so it counts only as a folder or page of its own, or next to words that ask for something.
+    if domain in WELL_KNOWN:
+        return []
     lowered = path.lower()
+    asking = host.rsplit(".", 1)[-1] in RISKY_TLDS or any(word in f"{host}{lowered}" for word in ASKING)
+    pages = {segment.split(".")[0] for segment in lowered.split("?")[0].split("/")}
     for brand, (tokens, domains) in BRANDS.items():
-        if any(len(t) >= 5 and t in lowered for t in tokens):
+        if any(len(t) >= 5 and (t in pages or (asking and t in lowered)) for t in tokens):
             return [indicator("brand_impersonation", f"'{brand}' in the path of {domain}", lang)]
     return []
 

@@ -63,12 +63,38 @@ export const photoEn = {
     title: 'Objects in the photo', button: 'Identify objects', note: 'Optional. Downloads about 3 MB on first use and runs on this device.',
     busy: 'Looking for objects…', score: 'model score {{score}}', caution: 'These are guesses from a small model and can be wrong. Names are in English.',
   },
-  reveal: {
-    title: 'What might this reveal?', intro: 'Made-up examples of adverts that details like these could suggest:',
-    gps: 'A saved location could suggest cafés or tours nearby.', camera: 'A camera or lens model could suggest accessories for it.',
-    object: 'A photo that looks like “{{name}}” could suggest related products.', weak: 'The object guess was too weak for an example.',
-    none: 'Nothing in the hidden details suggests an example.',
-    limit: 'The file cannot show whether Meta or Google used it, or which adverts anyone saw.',
+  companies: {
+    title: 'What companies can learn from this photo', intro: 'This is in the file you would upload. The adverts are examples of what each detail could lead to.',
+    none: 'Nothing found so far. The picture itself can still tell a company a lot.',
+    more: 'To add what the picture itself shows, press “Estimate location from photo” and “Identify objects” above. Both run on this device.',
+    ad: 'Example advert:',
+    found: { where: 'Where you were', when: 'When you were there', device: 'Your phone or camera', app: 'App that saved the photo', identity: 'A name or serial number', words: 'Words in the picture', guess: 'A place it looks like', object: 'What is in the picture' },
+    learn: {
+      where: 'Over several photos, exact places can show your home, work and habits.', when: 'Dates and times can show your routine and when you travel.',
+      device: 'The model hints at its age and price.', app: 'Shows which editing app or phone version you use.',
+      identity: 'The same number in other photos can link them to one camera or person.', words: 'Software can read signs, shop names and labels.',
+      guess: 'Software can recognise a place even without GPS.', object: 'Software can sort photos by what is in them.',
+    },
+    ads: {
+      where: 'cafés, hotels and shops nearby.', when: 'trips and events at the same time next year.', device: 'cases, repairs or a newer model.', app: 'editing apps, filters and storage.',
+      identity: 'none directly. It helps link your photos together.', words: 'the shop or brand on the sign, and its competitors.', guess: 'tours, flights and hotels for that place.', object: 'products related to this.',
+    },
+    topics: {
+      food: 'food delivery and restaurants.', vehicle: 'insurance, parts and new vehicles.', pets: 'pet food and vets.', tech: 'gadgets and accessories.',
+      fashion: 'clothes, shoes and beauty products.', travel: 'tours, hotels and outdoor gear.', sport: 'sportswear and gyms.', home: 'furniture and home goods.',
+    },
+    ai: {
+      title: 'Look deeper with Google AI', button: 'Show what a company’s AI could see', busy: 'Looking…', again: 'Look again', none: 'The AI found little to learn from this photo.',
+      learn: 'What it could learn', clue: 'Because of: {{clue}}', ads: 'Adverts that could follow', caution: 'These are guesses by an AI. They are not adverts you were shown.',
+    },
+    who: 'What each company says', policy: '{{name}}: read it yourself',
+    each: {
+      meta: 'Meta says it uses what it collects to personalise what you see, including adverts. That can include details about a photo, such as its place and date.',
+      whatsapp: 'Photos in personal chats are end-to-end encrypted, so WhatsApp cannot see them. A photo sent as a document can keep its hidden details for the person who gets it.',
+      google: 'Google says photos stored here are not used for adverts, unless you connect them to another service that shows adverts, such as Search. It can estimate a place from landmarks.',
+      tiktok: 'Its policy from 14 January 2027 says it collects when and where content was made, recognises objects and scenery in it, and uses this for adverts too.',
+    },
+    limit: 'The file cannot show whether any company used it, or which adverts anyone saw. Removing hidden details does not hide what is in the picture.',
   },
   advice: {
     title: 'Before you share',

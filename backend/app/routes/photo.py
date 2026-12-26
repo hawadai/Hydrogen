@@ -1,12 +1,13 @@
 """Optional online help for the Photo Privacy Scanner. Every call is started by the visitor; nothing is stored."""
 from typing import Literal
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 from ..config import settings
 from ..services import photo_place
+from ..services.plans import one_check
 from .scan import read_upload, t
 
 router = APIRouter(prefix="/api/photo", tags=["photo"])
@@ -43,13 +44,28 @@ async def address(req: Position):
         raise refuse(problem, req.language) from None
 
 
-@router.post("/locate")
-async def locate(file: UploadFile = File(...), agreed: bool = Form(False), language: Literal["en", "ne"] = Form("en")):
+async def shrunk(file: UploadFile, agreed: bool, language: str) -> bytes:
     data = await read_upload(file, MAX_PICTURE)
     if not agreed:
         raise HTTPException(422, t(language, "Agree to send the picture to Google first.", "पहिले तस्बिर Google लाई पठाउन सहमति दिनुहोस्।"))
+    return await run_in_threadpool(photo_place.shrink, data)
+
+
+@router.post("/profile", dependencies=[Depends(one_check)])
+async def profile(file: UploadFile = File(...), agreed: bool = Form(False), language: Literal["en", "ne"] = Form("en")):
+    """What an advertising company could work out from the picture, and which kinds of adverts that suggests."""
+    picture = await shrunk(file, agreed, language)
     try:
-        guess = await photo_place.ask_ai(await run_in_threadpool(photo_place.shrink, data), language)
+        return await photo_place.ask_profile(picture, language)
+    except photo_place.ServiceProblem as problem:
+        raise refuse(problem, language) from None
+
+
+@router.post("/locate", dependencies=[Depends(one_check)])
+async def locate(file: UploadFile = File(...), agreed: bool = Form(False), language: Literal["en", "ne"] = Form("en")):
+    picture = await shrunk(file, agreed, language)
+    try:
+        guess = await photo_place.ask_ai(picture, language)
     except photo_place.ServiceProblem as problem:
         raise refuse(problem, language) from None
     try:

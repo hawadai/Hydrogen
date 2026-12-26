@@ -1,5 +1,5 @@
 import { ScanText, TriangleAlert } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { OnlineChecks, type OnlineResult } from '../components/scanners/OnlineChecks';
@@ -49,6 +49,7 @@ export default function ScreenshotChecker() {
   const [problem, setProblem] = useState<string | null>(null);
   const [catalogue, setCatalogue] = useState<ScamDbAnswer | 'loading' | null>(null);
   const [example, setExample] = useState(0);
+  const comparing = useRef(0); // an answer for an earlier picture is ignored
 
   useEffect(() => {
     if (!file) return setPreview(null);
@@ -58,6 +59,7 @@ export default function ScreenshotChecker() {
   }, [file]);
 
   const reset = () => {
+    comparing.current++;
     setProblem(null);
     setCatalogue(null);
     scan.reset();
@@ -91,12 +93,13 @@ export default function ScreenshotChecker() {
     setProblem(null);
     setScanned(words);
     setCatalogue(null);
+    const mine = ++comparing.current;
     void scan.run(async () => {
       const result = await api.scanScreenshot(file, words, online);
       const shareable = (result.details as unknown as Details).shareable;
-      if (compare && shareable) {
+      if (compare && shareable && mine === comparing.current) {
         setCatalogue('loading');
-        void compareWithScamDb(shareable).then(setCatalogue);
+        void compareWithScamDb(shareable).then((answer) => mine === comparing.current && setCatalogue(answer));
       }
       return result;
     });

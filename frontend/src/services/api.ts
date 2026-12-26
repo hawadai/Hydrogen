@@ -1,11 +1,29 @@
 import axios from 'axios';
 import i18n from '../locales';
+import { checkUsed, planHeaders } from './plans';
 import type {
   Category, DeepReport, DetectorHealth, EmergencyPlan, Health, IncidentType, Lang, Province, Question, QuizResult, Report,
   ScanResult, Stats,
 } from '../types/api';
 
 const client = axios.create({ baseURL: `${import.meta.env.VITE_API_URL ?? ''}/api`, timeout: 30_000 });
+
+/** These count towards the plan's daily limit. */
+const COUNTED = /^\/(scan\/|photo\/(locate|profile))/;
+client.interceptors.request.use((config) => {
+  if (COUNTED.test(config.url ?? '')) for (const [name, value] of Object.entries(planHeaders())) config.headers.set(name, value);
+  return config;
+});
+client.interceptors.response.use(
+  (response) => {
+    if (COUNTED.test(response.config.url ?? '')) checkUsed();
+    return response;
+  },
+  (error: unknown) => {
+    if (axios.isAxiosError(error) && error.response?.status === 402) checkUsed();
+    throw error;
+  },
+);
 
 // The image/video detector runs as its own service; in development Vite forwards /api/media to it.
 const detector = axios.create({ baseURL: import.meta.env.VITE_DETECTOR_URL || '/api/media', timeout: 180_000 });
@@ -19,12 +37,20 @@ export interface PhotoSearch {
   map: { name: string; lat: number; lon: number; exact: boolean } | null;
 }
 
+/** What an advertising company could learn, as Google's AI sees it. */
+export interface PhotoProfile {
+  learn: { topic: string; fact: string; clue: string }[];
+  ads: { ad: string; why: string }[];
+}
+
 export const currentLang = (): Lang => (i18n.language === 'ne' ? 'ne' : 'en');
 
 /** Turns any failure into a sentence a person can act on. */
 export function errorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
-    const data = error.response?.data as { error?: { message?: string }; detail?: unknown } | undefined;
+    const data = error.response?.data as { error?: { message?: string; code?: string }; detail?: unknown } | undefined;
+    if (data?.error?.code === 'DAILY_LIMIT') return i18n.t('plans.limitReached');
+    if (data?.error?.code === 'PLAN_NEEDED') return i18n.t('plans.needed');
     if (data?.error?.message) return data.error.message;
     if (typeof data?.detail === 'string') return data.detail; // detector service
     if (error.code === 'ECONNABORTED') return i18n.t('errors.timeout');
@@ -82,6 +108,13 @@ export const api = {
     form.append('agreed', 'true');
     form.append('language', currentLang());
     return client.post<PhotoSearch>('/photo/locate', form, { signal, timeout: 70_000 }).then((r) => r.data);
+  },
+  photoProfile: (picture: Blob, signal: AbortSignal) => {
+    const form = new FormData();
+    form.append('file', picture, 'photo.jpg');
+    form.append('agreed', 'true');
+    form.append('language', currentLang());
+    return client.post<PhotoProfile>('/photo/profile', form, { signal, timeout: 70_000 }).then((r) => r.data);
   },
   detectorHealth: () =>
     detector.get<DetectorHealth>('/health').then((r) => {

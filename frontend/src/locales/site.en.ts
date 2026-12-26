@@ -4,7 +4,7 @@ export const siteEn = {
   hero: {
     line1: 'Stay Aware.', line2: 'Stay Safe.',
     lead: 'Recognise scams, protect your information and help make Nepal safer online.',
-    primary: 'Explore Scam Alerts', secondary: 'Learn How Scams Work', note: 'Free to use. No account needed.',
+    primary: 'Explore Scam Alerts', secondary: 'Learn How Scams Work', note: 'Free to start. No account needed.',
   },
   alerts: {
     title: 'Latest Scam Alerts', note: 'Warnings our moderators have checked.', verified: 'Verified', news: 'News report',
@@ -90,11 +90,12 @@ export const siteEn = {
     official: 'Official Resources', officialNote: 'For money lost or threats, contact these directly. Checked on {{date}}.', visit: 'Official site',
   },
   privacy: {
-    title: 'Privacy Policy', updated: 'Last updated 26 December 2026',
+    title: 'Privacy Policy', updated: 'Last updated 27 December 2026',
     sections: [
       { h: 'In short', p: ['You do not need an account. There are no advertising or tracking scripts.'] },
-      { h: 'What you check', p: ['Links, QR codes and screenshots are analysed and not stored. Words in a screenshot are read on your own device.', 'Photo Privacy Scanner reads your photo on your own device. The photo and its results are never saved. If you press Search online, a smaller copy without hidden details goes through our server to Google, which may keep it and use it to improve its products, and the place name it finds goes to OpenStreetMap. If you press Show the address, the coordinates go through our server to OpenStreetMap. A Google Maps link sends a place to Google only if you open it.'] },
+      { h: 'What you check', p: ['Links, QR codes and screenshots are analysed and not stored. Words in a screenshot are read on your own device.', 'Photo Privacy Scanner reads your photo on your own device. The photo and its results are never saved. If you press one of the Google AI buttons, a smaller copy without hidden details goes through our server to Google, which may keep it and use it to improve its products, and the place name it finds goes to OpenStreetMap. If you press Show the address, the coordinates go through our server to OpenStreetMap. A Google Maps link sends a place to Google only if you open it.'] },
       { h: 'Kept on your device', p: ['Language, colour theme, quiz progress and, only if you turn it on, scan history. History keeps the result, never what you checked. You can erase it all in Settings.'] },
+      { h: 'Plans and payment', p: ['A plan belongs to a random key kept in your browser. We store a one-way code of that key, the plan, its end date, the amount and the payment number. We do not store your name, card, eSewa ID or password. You pay on eSewa’s own site.', 'To count daily checks we keep a number beside a one-way code made from a random browser name and your network address. The code changes every day, and the counts are removed after about two days.'] },
       { h: 'Reports you send', p: ['Numbers, emails, links, codes and names we recognise are removed from your text before it is saved. A number or link you report is masked and matched using a keyed code.', 'A screenshot can be seen only by moderators, has its location data removed and is deleted after 180 days. A one-way code made from your network address limits spam and repeat reports.'] },
       { h: 'Other services', p: ['Online link checks send only the website name to the security services listed beside the option.', 'Data Breach Check sends your email address to XposedOrNot, and through our server to Orelys, ProjectDiscovery and InfoSearch. LeakCheck receives a shortened scrambled code of it.', 'The screenshot comparison with scamdb.dev happens only if you tick it. The site is hosted on Vercel and its database on Neon, which may keep technical logs.'] },
       { h: 'Privacy Cleanup and alerts', p: ['Cleanup progress and alert subscriptions are saved only if you agree, and you can remove them.'] },
@@ -102,10 +103,11 @@ export const siteEn = {
     ],
   },
   terms: {
-    title: 'Terms and Conditions', updated: 'Last updated 26 December 2026',
+    title: 'Terms and Conditions', updated: 'Last updated 27 December 2026',
     sections: [
-      { h: 'What this is', p: ['A free, independent awareness website. It is not the police, a bank, a wallet or a government service.'] },
+      { h: 'What this is', p: ['An independent awareness website with a free plan and paid plans. It is not the police, a bank, a wallet or a government service.'] },
       { h: 'Results are guidance', p: ['A check shows warning signs. It cannot prove that something is fraud or that it is safe. You decide what to do.'] },
+      { h: 'Paid plans', p: ['A plan is one payment for 30 days. It does not renew by itself. It adds features and checks, but cannot promise that every leak or scam is found.', 'Keep your plan key safe: we cannot recover a lost one. If you paid and the plan did not start, or something went wrong, tell us on the Contact page with your eSewa payment number.'] },
       { h: 'Reporting', p: ['Report only what you believe is true. Do not include private details about yourself or others. Moderators may edit, hide or remove reports.', 'Sending a report here is not a police complaint.'] },
       { h: 'News and other sources', p: ['Headlines belong to their publishers and link to the original. A news story is not a finding of guilt.'] },
       { h: 'Emergencies', p: ['If money is at risk, call your bank or wallet first. In immediate danger, call the police on 100.'] },

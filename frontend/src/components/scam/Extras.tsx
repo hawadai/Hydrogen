@@ -163,7 +163,7 @@ export function Track() {
 
   const correct = async (e: FormEvent) => {
     e.preventDefault();
-    if (!target.trim() || message.trim().length < 10) return;
+    if (!target.trim() || message.trim().length < 10) return toast(t('scam.track.short'));
     try {
       await scam.correction(target, message);
       setTarget('');

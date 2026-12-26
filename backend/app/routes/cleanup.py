@@ -16,9 +16,12 @@ from ..models.cleanup import (CleanupAction, CleanupPreference, CleanupSession, 
                               RemovalRequestEvent)
 from ..schemas.cleanup import (ActionUpdate, Findings, Preferences, RequestsIn, RequestUpdate, SessionIn)
 from ..services import cleanup, removal_registry
+from ..services.plans import paid_plan
 from ..utils.privacy import CODE_RE, clean_text, keyed_hash
 
 router = APIRouter(prefix="/api/cleanup", tags=["cleanup"])
+# Export and delete stay open to everyone: people can always get and remove what was saved about them.
+PAID = [Depends(paid_plan)]
 log = logging.getLogger("cybersaathi.cleanup")  # ids and event names only, never content
 if not log.handlers:
     log.addHandler(logging.StreamHandler())
@@ -118,7 +121,7 @@ def analyse(req: Findings):
     return cleanup.analyse([b.model_dump() for b in req.breaches], req.extra_types, req.unnamed)
 
 
-@router.post("/workspace", status_code=201)
+@router.post("/workspace", status_code=201, dependencies=PAID)
 def create_workspace(db: Session = Depends(get_db)):
     cleanup.purge_inactive(db, int(os.getenv("CLEANUP_PURGE_DAYS", "365")))
     key = secrets.token_urlsafe(32)
@@ -130,7 +133,7 @@ def create_workspace(db: Session = Depends(get_db)):
     return {"key": key}
 
 
-@router.get("/workspace")
+@router.get("/workspace", dependencies=PAID)
 def workspace(user: CleanupUser = Depends(current_user), db: Session = Depends(get_db)):
     return workspace_view(db, user)
 
@@ -142,7 +145,7 @@ def delete_workspace(user: CleanupUser = Depends(current_user), db: Session = De
     return {"success": True}
 
 
-@router.patch("/preferences")
+@router.patch("/preferences", dependencies=PAID)
 def set_preferences(req: Preferences, user: CleanupUser = Depends(current_user), db: Session = Depends(get_db)):
     row = preferences(db, user)
     for field, value in req.model_dump(exclude_none=True).items():
@@ -153,7 +156,7 @@ def set_preferences(req: Preferences, user: CleanupUser = Depends(current_user),
     return workspace_view(db, user)
 
 
-@router.post("/sessions", status_code=201)
+@router.post("/sessions", status_code=201, dependencies=PAID)
 def save_session(req: SessionIn, user: CleanupUser = Depends(current_user), db: Session = Depends(get_db)):
     if not req.consent:
         raise HTTPException(422, "Consent is needed before a check can be saved.")
@@ -178,7 +181,7 @@ def save_session(req: SessionIn, user: CleanupUser = Depends(current_user), db: 
     return workspace_view(db, user)
 
 
-@router.patch("/actions/{action_id}")
+@router.patch("/actions/{action_id}", dependencies=PAID)
 def update_action(action_id: str, req: ActionUpdate, user: CleanupUser = Depends(current_user),
                   db: Session = Depends(get_db)):
     row = db.get(CleanupAction, action_id)
@@ -194,7 +197,7 @@ def open_key(user_id: str, provider_id: str, request_type: str, target: str) -> 
     return keyed_hash(f"open:{user_id}:{provider_id}:{request_type}:{target.strip().lower()}")
 
 
-@router.post("/requests")
+@router.post("/requests", dependencies=PAID)
 def create_requests(req: RequestsIn, user: CleanupUser = Depends(current_user), db: Session = Depends(get_db)):
     """Adds tracker entries. Nothing is sent to any provider."""
     if not req.consent:
@@ -237,7 +240,7 @@ def private_text(value: str) -> str:
                        clean_text(value).strip())
 
 
-@router.patch("/requests/{request_id}")
+@router.patch("/requests/{request_id}", dependencies=PAID)
 def update_request(request_id: str, req: RequestUpdate, user: CleanupUser = Depends(current_user),
                    db: Session = Depends(get_db)):
     row = db.get(RemovalRequest, request_id)

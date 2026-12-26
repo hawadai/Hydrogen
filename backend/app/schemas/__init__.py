@@ -1,6 +1,7 @@
 """Request and response shapes. Mirrors docs/API.md and frontend/src/types/api.ts."""
-from typing import Literal
+from typing import Annotated, Literal
 
+from fastapi import Path
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 Lang = Literal["en", "ne"]
@@ -70,6 +71,9 @@ class Indicator(BaseModel):
     severity: Severity
     evidence: str
     description: str
+
+
+RowId = Annotated[int, Path(ge=1, le=2**31 - 1)]  # what the database can hold
 
 
 class AiInsight(BaseModel):

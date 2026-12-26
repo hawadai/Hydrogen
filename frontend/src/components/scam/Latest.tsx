@@ -1,5 +1,5 @@
 import { ExternalLink, Newspaper, SlidersHorizontal } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Meta, NewsData, NewsFilters, Story, StoryGroup } from '../../services/scam';
 import { dateOnly } from '../../utils/format';
@@ -52,7 +52,7 @@ export function ScamKinds({ meta, kinds }: { meta: Meta; kinds: StoryGroup[] }) 
                 </div>
                 {more.length > 0 && (
                   <details className="mt-2 text-sm">
-                    <summary className="cursor-pointer font-medium text-link">{t('scam.latest.more', { total: group.count - 1 })}</summary>
+                    <summary className="cursor-pointer font-medium text-link">{t('scam.latest.more', { total: more.length })}</summary>
                     <ul className="mt-2 space-y-2">
                       {more.map((s) => <li key={s.id}><Headline story={s} /><Source story={s} /></li>)}
                     </ul>
@@ -85,9 +85,11 @@ export function ScamNews({ meta, data, filters, onChange }: NewsProps) {
   const names = new Map(meta.categories.map((c) => [c.slug, c.name]));
   const nameOf = (kind: string) => (kind === 'other' ? t('scam.latest.other') : (names.get(kind) ?? kind));
   const filtered = JSON.stringify(filters) !== JSON.stringify(NO_FILTERS);
+  const current = useRef(filters); // a search that starts after a pause must keep choices made meanwhile
+  current.current = filters;
   const set = (change: Partial<NewsFilters>) => {
     setLimit(5);
-    onChange({ ...filters, ...change });
+    onChange({ ...current.current, ...change });
   };
 
   // wait for a pause in typing before searching

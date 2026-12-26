@@ -19,6 +19,8 @@ export default function QrScanner() {
   const scan = useScan();
   const [content, setContent] = useState('');
   const [consent, setConsent] = useState(false);
+  const agreed = useRef(consent); // the camera reads this later, after the box may have changed
+  agreed.current = consent;
   const [problem, setProblem] = useState<string | null>(null);
   const [camera, setCamera] = useState(false);
   const [onServer, setOnServer] = useState(false);
@@ -32,7 +34,7 @@ export default function QrScanner() {
   };
 
   const submit = (value = content) => {
-    if (value.trim()) void scan.run(() => api.scanQr(value.trim(), consent));
+    if (value.trim()) void scan.run(() => api.scanQr(value.trim(), agreed.current));
   };
 
   const found = (value: string) => {

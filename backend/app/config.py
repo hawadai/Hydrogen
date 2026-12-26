@@ -38,7 +38,15 @@ class Settings:
         self.seed_demo = os.getenv("SEED_DEMO_DATA", "1") == "1"
         self.gemini_api_key = os.getenv("GEMINI_API_KEY", "").strip()
         self.gemini_model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
+        self.gemini_fast_model = "gemini-3.5-flash-lite"  # answers when the bigger ones are overloaded
         self.safe_browsing_key = os.getenv("SAFE_BROWSING_API_KEY", "").strip()
+        # Plans. Without a merchant code the checkout is a labelled demo and no money is taken.
+        self.free_daily_checks = int(os.getenv("FREE_DAILY_CHECKS", "10"))
+        self.standard_daily_checks = int(os.getenv("STANDARD_DAILY_CHECKS", "50"))
+        self.esewa_code = os.getenv("ESEWA_PRODUCT_CODE", "").strip()
+        self.esewa_secret = os.getenv("ESEWA_SECRET_KEY", "").strip()
+        if self.esewa_code not in ("", "EPAYTEST") and not self.esewa_secret:
+            raise RuntimeError("ESEWA_SECRET_KEY must be set together with ESEWA_PRODUCT_CODE")
         self.hash_key = self._hash_key()
 
     def _hash_key(self) -> bytes:

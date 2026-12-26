@@ -36,7 +36,7 @@ export default function PrivacyCleanup() {
     setProblem(null);
     try {
       setProviders(await cleanupApi.providers());
-      setWorkspace(getKey() ? await cleanupApi.workspace() : null);
+      setWorkspace(await cleanupApi.saved());
       setHasKey(Boolean(getKey()));
     } catch (e) {
       setProblem(errorMessage(e));
@@ -64,7 +64,7 @@ export default function PrivacyCleanup() {
   const categories = workspace?.session?.categories ?? [];
   const session = workspace?.session ?? null;
   const progress = workspace?.progress;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kathmandu' }).format(new Date());
   const due = workspace?.preferences.reminders_enabled ? workspace.requests.filter((r) => r.follow_up_on && r.follow_up_on <= today && !['confirmed', 'cancelled'].includes(r.status)) : [];
   const suggested = workspace?.suggested_providers ?? [];
   const available = providers.filter((p) => p.regions.includes('global') || p.regions.includes(region));

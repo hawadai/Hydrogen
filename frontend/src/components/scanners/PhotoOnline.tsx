@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, errorMessage, type PhotoSearch } from '../../services/api';
 import { mapLink } from '../../services/photo/metadata';
-import { Button } from '../ui/primitives';
+import { ChecksLeft } from '../plans/PlanParts';
+import { Button, ButtonLink } from '../ui/primitives';
 
 const LONGEST = 1600;
 type Ask<T> = { state: 'idle' } | { state: 'busy' } | { state: 'failed'; message: string } | { state: 'done'; result: T };
@@ -31,7 +32,7 @@ function MapCredit() {
   );
 }
 
-function useAsk<T>() {
+export function useAsk<T>() {
   const [ask, setAsk] = useState<Ask<T>>({ state: 'idle' });
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
@@ -50,13 +51,36 @@ function useAsk<T>() {
 }
 
 /** Redrawing the picture leaves every hidden detail behind. */
-function plainCopy(image: HTMLImageElement): Promise<Blob> {
+export function plainCopy(image: HTMLImageElement): Promise<Blob> {
   const scale = Math.min(1, LONGEST / Math.max(image.naturalWidth, image.naturalHeight));
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
   canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
   canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height);
   return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('copy'))), 'image/jpeg', 0.85));
+}
+
+/** True when the website has a key for Google's AI. The buttons stay hidden without one. */
+export function useSearchReady() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let here = true;
+    api.photoStatus().then((on) => here && setReady(on), () => undefined);
+    return () => {
+      here = false;
+    };
+  }, []);
+  return ready;
+}
+
+export function AskError({ message }: { message: string }) {
+  const { t } = useTranslation();
+  return (
+    <div role="alert" className="space-y-2">
+      <p className="text-sm text-high">{message}</p>
+      {message === t('plans.limitReached') && <ButtonLink to="/plans">{t('plans.see')}</ButtonLink>}
+    </div>
+  );
 }
 
 export function AddressLookup({ lat, lon }: { lat: number; lon: number }) {
@@ -85,15 +109,8 @@ export function AddressLookup({ lat, lon }: { lat: number; lon: number }) {
 
 export function OnlineSearch({ image }: { image: HTMLImageElement }) {
   const { t } = useTranslation();
-  const [ready, setReady] = useState(false); // stays hidden when the website has no key
+  const ready = useSearchReady();
   const [ask, start] = useAsk<PhotoSearch>();
-  useEffect(() => {
-    let here = true;
-    api.photoStatus().then((on) => here && setReady(on), () => undefined);
-    return () => {
-      here = false;
-    };
-  }, []);
   if (!ready) return null;
   const found = ask.state === 'done' ? ask.result : null;
   const name = found && [found.place, found.city, found.country].filter(Boolean).join(', ');
@@ -111,7 +128,8 @@ export function OnlineSearch({ image }: { image: HTMLImageElement }) {
         <Globe className="size-4" aria-hidden />
         {t(ask.state === 'busy' ? 'photo.online.busy' : ask.state === 'failed' ? 'common.retry' : found ? 'photo.online.again' : 'photo.online.button')}
       </Button>
-      {ask.state === 'failed' && <p role="alert" className="text-sm text-high">{ask.message}</p>}
+      <ChecksLeft />
+      {ask.state === 'failed' && <AskError message={ask.message} />}
       {found && (
         <div aria-live="polite" className="space-y-3">
           {name ? (

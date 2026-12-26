@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useTranslation } from 'react-i18next';
 import { Toast } from '../components/ui/feedback';
 import { api } from '../services/api';
+import { plansApi, USED, type PlanInfo } from '../services/plans';
 import type { Health, Lang } from '../types/api';
 import { load, save } from '../utils/storage';
 
@@ -16,6 +17,11 @@ interface AppState {
   setHistoryEnabled: (on: boolean) => void;
   health: Health | null;
   toast: (message: string) => void;
+  /** Null until the server has answered. */
+  plan: PlanInfo | null;
+  planFailed: boolean;
+  setPlan: (plan: PlanInfo) => void;
+  refreshPlan: () => void;
 }
 
 const Context = createContext<AppState | null>(null);
@@ -25,6 +31,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'));
   const [historyEnabled, setHistory] = useState(() => load('cs.historyOn', false));
   const [health, setHealth] = useState<Health | null>(null);
+  const [plan, setPlan] = useState<PlanInfo | null>(null);
+  const [planFailed, setPlanFailed] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const timer = useRef<number>(undefined);
   const lang: Lang = i18n.language === 'ne' ? 'ne' : 'en';
@@ -42,6 +50,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     api.health().then(setHealth).catch(() => setHealth(null));
   }, []);
+
+  const refreshPlan = useCallback(() => {
+    setPlanFailed(false);
+    plansApi.me().then(setPlan, () => setPlanFailed(true));
+  }, []);
+  useEffect(() => {
+    refreshPlan();
+    window.addEventListener(USED, refreshPlan);
+    return () => window.removeEventListener(USED, refreshPlan);
+  }, [refreshPlan]);
 
   const toast = useCallback((text: string) => {
     setMessage(text);
@@ -71,8 +89,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       },
       health,
       toast,
+      plan,
+      planFailed,
+      setPlan,
+      refreshPlan,
     }),
-    [theme, lang, i18n, historyEnabled, health, toast],
+    [theme, lang, i18n, historyEnabled, health, toast, plan, planFailed, refreshPlan],
   );
 
   return (

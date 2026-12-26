@@ -76,6 +76,17 @@ On macOS or Linux use `.venv/bin/python` in place of `.\.venv\Scripts\python`, a
 > Windows: if `python -m venv` or `npm install` fails inside a deeply nested folder, move the
 > project somewhere with a short path such as `C:\dev\CyberSaathi`.
 
+## Plans
+
+Free (10 checks a day), Standard (Rs 499 for 30 days, 50 checks a day) and Premium (Rs 1,099 for 30 days, no daily limit). On Free, a
+breach check says that data leaked and what kinds, and the server leaves out the site names of the four sources it asks; Privacy Cleanup
+is locked, but saved data can always be exported or deleted. XposedOrNot is asked by the browser, so its names are hidden there only.
+A plan belongs to a random key in the browser; only its hash is stored. Prices and rules: `backend/app/services/plans.py`.
+
+Without `ESEWA_PRODUCT_CODE` the checkout is a labelled demo that takes no money. `EPAYTEST` uses eSewa's test site. For real payments set
+`ESEWA_PRODUCT_CODE` and `ESEWA_SECRET_KEY` from an eSewa merchant account. Before charging anyone, check that every outside service below
+allows paid use: XposedOrNot's free access does not.
+
 ## Privacy Cleanup
 
 After a breach check: exposure severity, a security checklist, guided removal requests, a letter

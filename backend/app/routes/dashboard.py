@@ -19,7 +19,7 @@ from ..middleware.security import client_ip
 from ..models import ScamReport, utcnow
 from ..models.dashboard import (Brand, Correction, ExternalItem, MessagePattern, ReportDetail, ScamCategory, Source,
                                 Subscription, Warning_)
-from ..schemas import PROVINCES, Province
+from ..schemas import PROVINCES, Province, RowId
 from ..schemas.dashboard import CorrectionIn, Platform, ReportIn, Risk, SubscribeIn, UnsubscribeIn
 from ..services import challenge, dashboard_news, dashboard_notify as notify, dashboard_privacy as privacy, dashboard_reports, dashboard_stats as stats
 from ..services.dashboard_core import bump, revision
@@ -35,7 +35,8 @@ def iso(moment: datetime | None) -> str | None:
 
 def filters(
     range: Literal["today", "7d", "30d", "90d", "12m", "all", "custom"] = "30d",
-    start: date | None = None, end: date | None = None,
+    start: date | None = Query(None, ge=date(2000, 1, 1), le=date(2100, 1, 1)),
+    end: date | None = Query(None, ge=date(2000, 1, 1), le=date(2100, 1, 1)),
     category: str | None = Query(None, max_length=32), province: Province | None = None,
     platform: Platform | None = None, brand: str | None = Query(None, max_length=32), risk: Risk | None = None,
     status: Literal["unverified", "under_review", "verified", "archived"] | None = None,
@@ -109,7 +110,7 @@ def warnings(language: Literal["en", "ne"] = "en", q: str = Query("", max_length
 
 
 @router.get("/warnings/{warning_id}")
-def warning(warning_id: int, language: Literal["en", "ne"] = "en", db: Session = Depends(get_db)):
+def warning(warning_id: RowId, language: Literal["en", "ne"] = "en", db: Session = Depends(get_db)):
     row = db.get(Warning_, warning_id)
     if not row:
         raise HTTPException(404, "Warning not found.")

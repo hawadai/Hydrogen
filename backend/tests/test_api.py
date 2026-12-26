@@ -13,6 +13,7 @@ os.environ["GEMINI_API_KEY"] = ""
 os.environ["SAFE_BROWSING_API_KEY"] = ""
 os.environ["PHISHING_LIST_PATH"] = "no-phishing-list-in-tests"
 os.environ["LIST_AUTO_UPDATE"] = "0"
+os.environ["FREE_DAILY_CHECKS"] = "100000"  # the limits have their own tests
 os.environ["SCANNER_DATA_DIR"] = tempfile.mkdtemp()
 
 from fastapi.testclient import TestClient  # noqa: E402

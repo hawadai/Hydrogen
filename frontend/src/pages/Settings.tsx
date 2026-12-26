@@ -11,7 +11,7 @@ export default function Settings() {
   const [confirm, setConfirm] = useState(false);
 
   const erase = () => {
-    ['cs.history', 'cs.historyOn', 'cs.academy', 'cs.lang', 'cs.look', 'cs.theme'].forEach((key) => localStorage.removeItem(key));
+    ['cs.history', 'cs.historyOn', 'cs.academy', 'cs.lang', 'cs.look', 'cs.theme', 'cs.visitor'].forEach((key) => localStorage.removeItem(key));
     setHistoryEnabled(false);
     setConfirm(false);
     toast(t('settings.erased'));

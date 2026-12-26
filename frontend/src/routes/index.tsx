@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from '../components/layout/AppLayout';
 import { SkeletonLoader } from '../components/ui/feedback';
+import { PaidCleanup } from '../components/plans/PlanParts';
 import Landing from '../pages/Landing';
 
 // Heavy libraries (charts, QR decoding) load only with the pages that use them.
@@ -13,6 +14,7 @@ const QrScanner = lazy(() => import('../pages/QrScanner'));
 const BreachCheck = lazy(() => import('../pages/BreachCheck'));
 const PrivacyCleanup = lazy(() => import('../pages/PrivacyCleanup'));
 const CleanupWizard = lazy(() => import('../pages/CleanupWizard'));
+const Plans = lazy(() => import('../pages/Plans'));
 const Reports = lazy(() => import('../pages/Reports'));
 const ReportScam = lazy(() => import('../pages/ReportScam'));
 const Emergency = lazy(() => import('../pages/Emergency'));
@@ -42,8 +44,9 @@ export function AppRoutes() {
           <Route path="/link-scanner" element={<LinkScanner />} />
           <Route path="/qr-scanner" element={<QrScanner />} />
           <Route path="/breach-check" element={<BreachCheck />} />
-          <Route path="/privacy-cleanup" element={<PrivacyCleanup />} />
-          <Route path="/privacy-cleanup/start" element={<CleanupWizard />} />
+          <Route path="/privacy-cleanup" element={<PaidCleanup><PrivacyCleanup /></PaidCleanup>} />
+          <Route path="/privacy-cleanup/start" element={<PaidCleanup><CleanupWizard /></PaidCleanup>} />
+          <Route path="/plans/:step?" element={<Plans />} />
           <Route path="/scam-dashboard" element={<ScamDashboard />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/reports" element={<Reports />} />

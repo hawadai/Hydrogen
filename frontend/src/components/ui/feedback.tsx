@@ -3,7 +3,7 @@ import { CircleAlert, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EASE_OUT } from '../../animations';
-import { Button, cx } from './primitives';
+import { Button, ButtonLink, cx } from './primitives';
 
 /** Built on <dialog> for native focus trapping and Escape handling. */
 export function Modal({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: ReactNode }) {
@@ -68,11 +68,13 @@ export function EmptyState({ icon: Icon, title, text, children }: { icon: Lucide
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   const { t } = useTranslation();
+  const planNeeded = [t('plans.limitReached'), t('plans.needed')].includes(message); // trying again would not help
   return (
     <div role="alert" className="flex flex-col items-center px-4 py-8 text-center">
       <CircleAlert className="mb-3 size-9 text-high" aria-hidden />
       <p className="max-w-sm">{message}</p>
-      {onRetry && (
+      {planNeeded && <ButtonLink to="/plans" className="mt-4">{t('plans.see')}</ButtonLink>}
+      {onRetry && !planNeeded && (
         <Button variant="secondary" className="mt-4" onClick={onRetry}>
           {t('common.retry')}
         </Button>

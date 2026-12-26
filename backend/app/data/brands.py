@@ -15,7 +15,7 @@ BRANDS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "Instagram": (("instagram",), ("instagram.com",)),
     "Google": (("google", "gmail"), ("google.com", "google.com.np", "gmail.com", "google.dev")),
     "WhatsApp": (("whatsapp",), ("whatsapp.com", "whatsapp.net")),
-    "Daraz": (("daraz",), ("daraz.com.np",)),
+    "Daraz": (("daraz",), ("daraz.com.np", "daraz.com", "daraz.pk", "daraz.lk")),
     "Nabil Bank": (("nabilbank", "nabil"), ("nabilbank.com",)),
     "NIC Asia Bank": (("nicasia",), ("nicasiabank.com",)),
     "Global IME Bank": (("globalime",), ("globalimebank.com", "gibl.com.np")),
@@ -36,5 +36,14 @@ KEYWORDS = (
     "login", "signin", "verify", "verification", "secure", "update", "confirm", "reward", "bonus", "cashback",
     "free", "gift", "prize", "winner", "lottery", "claim", "kyc", "otp", "unlock", "suspend", "wallet", "bank",
 )
+# Words that make a brand name in a link's path suspicious.
+ASKING = ("login", "signin", "verify", "otp", "kyc", "claim", "reward", "cashback", "unlock", "confirm", "gift", "prize")
+# Large sites whose pages are often about these brands. This only excuses a brand name in the path.
+WELL_KNOWN = {
+    "apple.com", "wikipedia.org", "youtube.com", "linkedin.com", "github.com", "x.com", "twitter.com", "tiktok.com", "reddit.com",
+    "ekantipur.com", "onlinekhabar.com", "setopati.com", "ratopati.com", "kathmandupost.com", "myrepublica.com",
+    "nagariknews.com", "techpana.com", "gadgetbytenepal.com", "thehimalayantimes.com", "nepalitimes.com",
+}
+NAMES = {"nabin"}  # ordinary names one letter away from a brand
 TWO_LEVEL_SUFFIXES = {"com.np", "org.np", "net.np", "edu.np", "gov.np", "co.in", "co.uk", "com.au", "co.jp", "com.cn"}
 FREE_MAIL = {"gmail.com", "yahoo.com", "outlook.com", "hotmail.com", "live.com", "proton.me", "protonmail.com", "icloud.com", "aol.com"}

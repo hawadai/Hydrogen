@@ -12,13 +12,15 @@ import { clean } from './Warnings';
 /** React escapes the text, and links arrive already disarmed, so nothing here can be clicked. */
 function Highlighted({ pattern }: { pattern: Pattern }) {
   const parts: ReactNode[] = [];
+  const letters = Array.from(pattern.text); // the server counts an emoji as one letter, JavaScript strings as two
+  const slice = (from: number, to?: number) => letters.slice(from, to).join('');
   let at = 0;
   pattern.highlights.forEach(([start, end]) => {
-    parts.push(pattern.text.slice(at, start));
-    parts.push(<mark key={start} className="rounded bg-high/20 px-0.5 font-semibold text-high">{pattern.text.slice(start, end)}</mark>);
+    parts.push(slice(at, start));
+    parts.push(<mark key={start} className="rounded bg-high/20 px-0.5 font-semibold text-high">{slice(start, end)}</mark>);
     at = end;
   });
-  parts.push(pattern.text.slice(at));
+  parts.push(slice(at));
   return <p lang={pattern.language === 'ne' ? 'ne' : undefined} className="whitespace-pre-line break-words rounded-xl bg-raised p-3 text-sm">{parts}</p>;
 }
 

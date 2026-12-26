@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { planHeaders } from './plans';
 import { load, save } from '../utils/storage';
 import { currentLang } from './api';
 
@@ -118,6 +119,7 @@ const client = axios.create({ baseURL: `${import.meta.env.VITE_API_URL ?? ''}/ap
 client.interceptors.request.use((config) => {
   const key = getKey();
   if (key) config.headers.Authorization = `Bearer ${key}`;
+  for (const [name, value] of Object.entries(planHeaders())) config.headers.set(name, value);
   return config;
 });
 
@@ -128,9 +130,19 @@ export const cleanupApi = {
   providers: () => data<{ providers: Provider[] }>(client.get('/providers', { params: { language: currentLang() } })).then((r) => r.providers),
   /** Creates a private workspace the first time something is saved. */
   async ensureKey() {
-    if (!getKey()) setKey((await data<{ key: string }>(client.post('/workspace', {}))).key); // a body, or Vercel sends no Content-Length
+    if (!(await this.saved())) setKey((await data<{ key: string }>(client.post('/workspace', {}))).key); // a body, or Vercel sends no Content-Length
   },
   workspace: () => data<Workspace>(client.get('/workspace')),
+  /** The visitor's records, or null when there are none or the server no longer knows this key. */
+  async saved(): Promise<Workspace | null> {
+    if (!getKey()) return null;
+    try {
+      return await this.workspace();
+    } catch (e) {
+      if (axios.isAxiosError(e) && e.response?.status === 401) return null;
+      throw e;
+    }
+  },
   saveSession: (findings: Findings, masked_email: string) => data<Workspace>(client.post('/sessions', { ...findings, masked_email, consent: true })),
   preferences: (change: Partial<Workspace['preferences']>) => data<Workspace>(client.patch('/preferences', change)),
   action: (id: string, status: Action['status']) => data<Workspace>(client.patch(`/actions/${id}`, { status })),

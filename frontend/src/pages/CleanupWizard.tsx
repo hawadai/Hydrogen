@@ -7,7 +7,7 @@ import { ErrorState, Modal, SkeletonLoader } from '../components/ui/feedback';
 import { Button, ButtonLink, Card, Select } from '../components/ui/primitives';
 import { useApp } from '../context/AppContext';
 import { errorMessage } from '../services/api';
-import { cleanupApi, getKey, REGIONS, requestFor, sitesOf, type AddResult, type Findings, type NewRequest, type Provider, type Region, type Workspace } from '../services/cleanup';
+import { cleanupApi, REGIONS, requestFor, sitesOf, type AddResult, type Findings, type NewRequest, type Provider, type Region, type Workspace } from '../services/cleanup';
 
 const STEPS = 7;
 
@@ -34,11 +34,9 @@ export default function CleanupWizard() {
     setProblem(null);
     try {
       setProviders(await cleanupApi.providers());
-      if (getKey()) {
-        const saved = await cleanupApi.workspace();
-        setWorkspace(saved);
-        if (saved.session) setRegion(saved.preferences.region);
-      }
+      const saved = await cleanupApi.saved();
+      setWorkspace(saved);
+      if (saved?.session) setRegion(saved.preferences.region);
     } catch (e) {
       setProblem(errorMessage(e));
     } finally {
@@ -73,8 +71,9 @@ export default function CleanupWizard() {
   const save = () =>
     run(async () => {
       await cleanupApi.ensureKey();
-      await cleanupApi.preferences({ region });
-      const next = await cleanupApi.saveSession(fresh ?? { breaches: session?.breaches ?? [], extra_types: [], unnamed: 0 }, passed?.maskedEmail ?? session?.masked_email ?? '');
+      const saved = await cleanupApi.preferences({ region });
+      // A check that is already saved is used as it is.
+      const next = fresh ? await cleanupApi.saveSession(fresh, passed?.maskedEmail ?? '') : saved;
       setWorkspace(next);
       setPicked(next.suggested_providers.filter((id) => ['hibp_optout', 'google_results_about_you'].includes(id)));
       setStep(2);

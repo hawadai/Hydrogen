@@ -84,7 +84,7 @@ def advice_for(indicators: list[Indicator], lang: str) -> list[str]:
     codes = {i.code for i in indicators}
     result = [ne if lang == "ne" else en for triggers, en, ne in ADVICE if codes & triggers]
     if level_of(score_of(indicators)) == "high":
-        result.append("संदिग्ध सन्देश रिपोर्ट गर्नुहोस्।" if lang == "ne" else "Report this so others are warned.")
+        result.append("शंकास्पद सन्देश रिपोर्ट गर्नुहोस्।" if lang == "ne" else "Report this so others are warned.")
     return result or FALLBACK[lang]
 
 

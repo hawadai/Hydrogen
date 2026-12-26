@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy.exc import DBAPIError
+from sqlalchemy.exc import DataError, DBAPIError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .config import settings
@@ -15,7 +15,7 @@ from .detectors.media import InvalidImage
 from .detectors.phone import InvalidPhone
 from .detectors.url import InvalidUrl
 from .middleware.security import error, security_middleware
-from .routes import admin, breach, cleanup, community, dashboard, jobs, photo, scan
+from .routes import admin, breach, cleanup, community, dashboard, jobs, photo, plans, scan
 from .services import dashboard_core, list_updater, removal_registry
 
 log = logging.getLogger("cybersaathi")
@@ -42,7 +42,7 @@ app.middleware("http")(security_middleware)
 # Added last so CORS headers are present on every response, including errors.
 app.add_middleware(
     CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=False,
-    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"], allow_headers=["Content-Type", "Authorization"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"], allow_headers=["Content-Type", "Authorization", "X-Plan-Key", "X-Visitor"],
 )
 
 
@@ -61,10 +61,17 @@ async def on_invalid(_: Request, exc: Exception):
     return error(422, "INVALID_INPUT", str(exc))
 
 
+@app.exception_handler(DataError)
+async def on_unstorable(request: Request, _: Exception):
+    """The database refused a value, such as text with a NUL character."""
+    log.warning("Unstorable value on %s", request.url.path)
+    return error(422, "INVALID_INPUT", "Something you entered cannot be used. Please check it and try again.")
+
+
 @app.exception_handler(StarletteHTTPException)
 async def on_http(_: Request, exc: HTTPException):
     codes = {401: "UNAUTHORIZED", 404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED", 409: "DUPLICATE"}
-    return error(exc.status_code, codes.get(exc.status_code, "REQUEST_ERROR"), str(exc.detail))
+    return error(exc.status_code, getattr(exc, "code", None) or codes.get(exc.status_code, "REQUEST_ERROR"), str(exc.detail))
 
 
 @app.exception_handler(Exception)
@@ -89,3 +96,4 @@ app.include_router(cleanup.router)
 app.include_router(dashboard.router)
 app.include_router(admin.router)
 app.include_router(jobs.router)
+app.include_router(plans.router)
