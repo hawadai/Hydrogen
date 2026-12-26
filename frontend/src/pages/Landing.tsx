@@ -6,7 +6,7 @@ import { Alerts } from '../components/home/Alerts';
 import { Quiz } from '../components/home/Quiz';
 import { ScamTypes } from '../components/home/ScamTypes';
 import { Stats } from '../components/home/Stats';
-import { GlassLight } from '../components/landing/GlassLight';
+import { HeroLight } from '../components/landing/GlassLight';
 import { SkipLink } from '../components/layout/AppLayout';
 import { Footer } from '../components/layout/Footer';
 import { TabBar } from '../components/layout/TabBar';
@@ -44,7 +44,7 @@ export default function Landing() {
 
   return (
     <>
-      <GlassLight hero={hero} />
+      <HeroLight hero={hero} />
       <SkipLink />
       <TopNav />
       <main id="main">

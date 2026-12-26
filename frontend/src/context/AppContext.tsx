@@ -9,14 +9,19 @@ import { load, save } from '../utils/storage';
 type Theme = 'dark' | 'light';
 export const COLOURS = ['green', 'blue'] as const;
 export type Colour = (typeof COLOURS)[number];
+/** What moves behind the pages: a soft glow, or light behind glass strips. */
+export const BACKS = ['glow', 'ribs'] as const;
+export type Back = (typeof BACKS)[number];
 /** The browser's own bar around the page. The same four are in public/theme.js. */
-const BAR = { green: { light: '#f4fbf8', dark: '#00130c' }, blue: { light: '#f5f9f9', dark: '#03090c' } };
+const BAR = { green: { light: '#f7f9f9', dark: '#070909' }, blue: { light: '#f5f9f9', dark: '#03090c' } };
 
 interface AppState {
   theme: Theme;
   toggleTheme: () => void;
   colour: Colour;
   setColour: (colour: Colour) => void;
+  back: Back;
+  setBack: (back: Back) => void;
   lang: Lang;
   setLang: (lang: Lang) => void;
   historyEnabled: boolean;
@@ -36,6 +41,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const { i18n } = useTranslation();
   const [theme, setTheme] = useState<Theme>(() => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'));
   const [colour, setColour] = useState<Colour>(() => (document.documentElement.dataset.colour === 'blue' ? 'blue' : 'green'));
+  const [back, setBack] = useState<Back>(() => (document.documentElement.dataset.back === 'ribs' ? 'ribs' : 'glow'));
   const [historyEnabled, setHistory] = useState(() => load('cs.historyOn', false));
   const [health, setHealth] = useState<Health | null>(null);
   const [plan, setPlan] = useState<PlanInfo | null>(null);
@@ -47,9 +53,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.colour = colour;
+    document.documentElement.dataset.back = back;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR[colour][theme]);
     document.querySelector('link[rel="icon"]')?.setAttribute('href', colour === 'blue' ? '/favicon.svg' : '/favicon-green.svg');
-  }, [theme, colour]);
+  }, [theme, colour, back]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -98,6 +105,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
           /* ignore */
         }
       },
+      back,
+      setBack: (next) => {
+        setBack(next);
+        try {
+          localStorage.setItem('cs.back', next);
+        } catch {
+          /* ignore */
+        }
+      },
       lang,
       setLang: (next) => void i18n.changeLanguage(next),
       historyEnabled,
@@ -112,7 +128,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setPlan,
       refreshPlan,
     }),
-    [theme, colour, lang, i18n, historyEnabled, health, toast, plan, planFailed, refreshPlan],
+    [theme, colour, back, lang, i18n, historyEnabled, health, toast, plan, planFailed, refreshPlan],
   );
 
   return (

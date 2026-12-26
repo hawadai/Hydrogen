@@ -313,7 +313,8 @@ export const en = {
   ],
   settings: {
     title: 'Settings', desc: 'Preferences are stored on this device.', theme: 'Theme', dark: 'Dark', light: 'Light',
-    colour: 'Colour theme', colourText: 'Works in both light and dark mode.', colours: { green: 'Emerald green', blue: 'Ocean blue' },
+    colour: 'Colour theme', colourText: 'Works in both light and dark mode.', colours: { green: 'Emerald glow', blue: 'Ocean blue' },
+    back: 'Moving background', backText: 'It holds still if your device is set to reduce motion.', backs: { glow: 'Soft glow', ribs: 'Glass strips' },
     history: 'Save scan history', historyText: 'Keeps outcomes only, never the content you scanned.',
     data: 'Local data', dataText: 'Removes history, quiz progress and preferences from this browser.', erase: 'Erase local data',
     eraseConfirm: 'Erase history, progress and preferences from this browser?', erased: 'Local data erased',

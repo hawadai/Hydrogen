@@ -1,12 +1,13 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, Moon, Sun } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { COLOURS, useApp, type Colour } from '../../context/AppContext';
+import { BACKS, COLOURS, useApp, type Colour } from '../../context/AppContext';
 import { EASE_OUT } from '../../animations';
 import { Button, cx } from './primitives';
 
 /** Cross-fades the page into its new colours, where the browser can. */
-function fadeInto(set: 'theme' | 'colour', value: string, still: boolean | null, update: () => void) {
+function fadeInto(set: 'theme' | 'colour' | 'back', value: string, still: boolean | null, update: () => void) {
   const doc = document as Document & { startViewTransition?: (update: () => void) => void };
   if (still || !doc.startViewTransition) return update();
   doc.startViewTransition(() => {
@@ -15,34 +16,56 @@ function fadeInto(set: 'theme' | 'colour', value: string, still: boolean | null,
   });
 }
 
-const SWATCHES: Record<Colour, string[]> = {
-  green: ['#d1f2eb', '#50c878', '#0b6e4f', '#013220'],
-  blue: ['#e8f4f6', '#6fd6de', '#0d8ea3', '#07222b'],
-};
-
-export function ColourChoice() {
-  const { colour, setColour } = useApp();
+/** A row of pictures to pick one look from. */
+function LookChoice<T extends string>({ set, options, value, label, onPick, preview }: { set: 'colour' | 'back'; options: readonly T[]; value: T; label: (option: T) => string; onPick: (option: T) => void; preview: (option: T) => ReactNode }) {
   const { t } = useTranslation();
   const still = useReducedMotion();
   return (
     <fieldset>
-      <legend className="font-semibold">{t('settings.colour')}</legend>
-      <p className="text-sm text-muted">{t('settings.colourText')}</p>
+      <legend className="font-semibold">{t(`settings.${set}`)}</legend>
+      <p className="text-sm text-muted">{t(`settings.${set}Text`)}</p>
       <div className="mt-3 grid grid-cols-2 gap-3">
-        {COLOURS.map((name) => (
-          <label key={name} className={cx('cursor-pointer rounded-2xl border p-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-electric', colour === name ? 'border-electric bg-raised' : 'border-line hover:border-electric')}>
-            <input type="radio" name="colour" value={name} checked={colour === name} onChange={() => fadeInto('colour', name, still, () => setColour(name))} className="sr-only" />
-            <span aria-hidden className="flex h-12 overflow-hidden rounded-xl border border-line">
-              {SWATCHES[name].map((tone) => <span key={tone} className="flex-1" style={{ background: tone }} />)}
-            </span>
+        {options.map((name) => (
+          <label key={name} className={cx('cursor-pointer rounded-2xl border p-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-electric', value === name ? 'border-electric bg-raised' : 'border-line hover:border-electric')}>
+            <input type="radio" name={set} value={name} checked={value === name} onChange={() => fadeInto(set, name, still, () => onPick(name))} className="sr-only" />
+            {preview(name)}
             <span className="mt-2 flex min-h-6 items-center justify-between gap-2 text-sm font-medium">
-              {t(`settings.colours.${name}`)}
-              {colour === name && <Check className="size-4 shrink-0 text-link" aria-hidden />}
+              {label(name)}
+              {value === name && <Check className="size-4 shrink-0 text-link" aria-hidden />}
             </span>
           </label>
         ))}
       </div>
     </fieldset>
+  );
+}
+
+const SWATCHES: Record<Colour, string[]> = {
+  green: ['#0b0d0d', '#15976a', '#2a37a6', '#6eeade'],
+  blue: ['#07222b', '#0d8ea3', '#6fd6de', '#e8f4f6'],
+};
+
+export function ColourChoice() {
+  const { t } = useTranslation();
+  const { colour, setColour } = useApp();
+  return (
+    <LookChoice set="colour" options={COLOURS} value={colour} label={(name) => t(`settings.colours.${name}`)} onPick={setColour} preview={(name) => (
+      <span aria-hidden className="flex h-12 overflow-hidden rounded-xl border border-line">
+        {SWATCHES[name].map((tone) => <span key={tone} className="flex-1" style={{ background: tone }} />)}
+      </span>
+    )} />
+  );
+}
+
+export function BackChoice() {
+  const { t } = useTranslation();
+  const { back, setBack } = useApp();
+  return (
+    <LookChoice set="back" options={BACKS} value={back} label={(name) => t(`settings.backs.${name}`)} onPick={setBack} preview={(name) => (
+      <span aria-hidden className={cx('relative block h-20 overflow-hidden rounded-xl border border-line', name === 'glow' ? 'glow-still' : 'mesh')}>
+        <span className={name === 'glow' ? 'grain' : 'ribs'} />
+      </span>
+    )} />
   );
 }
 

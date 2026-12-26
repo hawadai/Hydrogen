@@ -48,6 +48,7 @@
   --mesh-4: #aeeae6;
   --mesh-deep: #f8fbfb;
   --mesh-scrim: rgb(255 255 255 / 0.2);
+  --grain: 0.15;
   --rib: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.5) 0, rgb(255 255 255 / 0) 14px, rgb(7 80 100 / 0.055) 27px, rgb(255 255 255 / 0.5) 28px);
 }
 /* the dark theme is the deep water version of the same gradient */
@@ -96,81 +97,79 @@
   --mesh-4: #86d8da;
   --mesh-deep: #010406;
   --mesh-scrim: rgb(1 6 9 / 0.12);
+  --grain: 0.32;
   --rib: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.26) 0, rgb(0 0 0 / 0) 11px, rgb(255 255 255 / 0.065) 27px, rgb(0 0 0 / 0.26) 28px);
 }
 
-/* The green theme (the one people start with): Mint Whisper #D1F2EB, Emerald #50C878, Royal #0B6E4F, Dark Evergreen
-   #013220. The blue one above stays available in Settings. Warning colours are shared, except where noted. */
+/* The emerald theme, the one people start with: plain black or white, with emerald, deep blue and aqua only as light and
+   small accents. The blue one above stays available in Settings. Warning colours are shared. */
 [data-colour='green'][data-theme='light'] {
-  --bg: #f4fbf8;
-  --raised: #e2f5ef;
-  --line: rgb(1 50 32 / 0.13);
-  --fg: #013220;
-  --muted: #3a5a4c;
+  --bg: #f7f9f9;
+  --raised: #edf2f2;
+  --line: rgb(12 20 24 / 0.11);
+  --fg: #0c1416;
+  --muted: #475458;
   --link: #0b6e4f;
   --cyan: #0b6e4f;
-  --unknown: #56695f;
-  --chart: #0b6e4f;
-  --accent: #0b6e4f;
-  --primary: #013220;
-  --primary-hover: #0b6e4f;
-  --glass-raised: rgb(11 110 79 / 0.1);
-  --veil: linear-gradient(rgb(244 251 248 / 0.5), rgb(244 251 248 / 0.5));
-  --back-3: #7fd9a0;
-  --back-4: #bfeedd;
-  --shadow: 0 16px 40px -28px rgb(1 50 32 / 0.4);
+  --chart: #12805c;
+  --accent: #12805c;
+  --primary: #0f1719;
+  --primary-hover: #24464a;
+  --glass: rgb(255 255 255 / 0.66);
+  --glass-raised: rgb(12 40 44 / 0.07);
+  --veil: linear-gradient(rgb(247 249 249 / 0.52), rgb(247 249 249 / 0.52));
+  --back-3: #a4ebe2;
+  --back-4: #cdf5f0;
+  --shadow: 0 16px 40px -28px rgb(12 30 34 / 0.35);
   --cat1: #0e7a57;
   --cat2: #e8743a;
-  --map0: #eaf6f1;
-  --map1: #c6ecd6;
-  --map2: #8fdcab;
-  --map3: #50c878;
-  --map4: #0b6e4f;
-  --mesh-base: #d1f2eb;
-  --mesh-1: #a3e2c9;
-  --mesh-2: #c4efe0;
-  --mesh-3: #50c878;
-  --mesh-4: #a9e8c4;
-  --mesh-deep: #f6fcfa;
-  --rib: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.5) 0, rgb(255 255 255 / 0) 14px, rgb(1 50 32 / 0.055) 27px, rgb(255 255 255 / 0.5) 28px);
+  --map0: #edf2f2;
+  --map1: #cdeee0;
+  --map2: #97dcbf;
+  --map3: #4fbf95;
+  --map4: #12805c;
+  --mesh-base: #f1f5f5;
+  --mesh-1: #8fe0be;
+  --mesh-2: #b3bdf4;
+  --mesh-3: #8ceee3;
+  --mesh-4: #d3f8f4;
+  --mesh-deep: #fbfcfc;
+  --rib: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.5) 0, rgb(255 255 255 / 0) 14px, rgb(12 40 48 / 0.05) 27px, rgb(255 255 255 / 0.5) 28px);
 }
 [data-colour='green'][data-theme='dark'] {
-  --bg: #00130c;
-  --surface: #011c12;
-  --card: #012619;
-  --raised: #053525;
-  --line: rgb(209 242 235 / 0.15);
-  --fg: #f1fbf8;
-  --muted: #b3d3c7;
-  --link: #7fe0a0;
-  --cyan: #8fe6ad;
-  --unknown: #93aaa0;
-  --chart: #50c878;
-  --accent: #50c878;
-  --primary: #d1f2eb;
-  --on-primary: #013220;
-  --primary-hover: #aee6d9;
-  --glass: rgb(1 38 25 / 0.62);
-  --glass-surface: rgb(0 18 11 / 0.5);
-  --glass-raised: rgb(209 242 235 / 0.1);
-  --veil: linear-gradient(rgb(0 16 10 / 0.46), rgb(0 16 10 / 0.46));
-  --back-3: #17915f;
-  --back-4: #3aa86c;
-  --glass-solid: #012c1d;
-  --shadow: 0 1px 0 rgb(209 242 235 / 0.06) inset, 0 18px 50px -24px rgb(0 10 6 / 0.85);
+  --bg: #070909;
+  --surface: #0c0f10;
+  --card: #101415;
+  --raised: #1b2122;
+  --fg: #f5f8f8;
+  --muted: #b7c2c4;
+  --link: #6fe3bd;
+  --cyan: #7ff0e2;
+  --chart: #2fcf96;
+  --accent: #2fcf96;
+  --primary: #f2f7f7;
+  --on-primary: #0c1416;
+  --primary-hover: #cdeee8;
+  --glass: rgb(13 17 18 / 0.64);
+  --glass-surface: rgb(3 5 6 / 0.5);
+  --veil: linear-gradient(rgb(5 7 7 / 0.5), rgb(5 7 7 / 0.5));
+  --back-3: #2f9f9a;
+  --back-4: #4fb3ae;
+  --glass-solid: #14191a;
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 18px 50px -24px rgb(0 0 0 / 0.85);
   --cat1: #27a36b;
-  --map0: #06291c;
-  --map1: #0a4a34;
-  --map2: #0b6e4f;
-  --map3: #2c9c63;
-  --map4: #50c878;
-  --mesh-base: #000f09;
-  --mesh-1: #0b6e4f;
-  --mesh-2: #075a40;
-  --mesh-3: #50c878;
-  --mesh-4: #d1f2eb;
-  --mesh-deep: #000b06;
-  --mesh-scrim: rgb(0 14 8 / 0.12);
+  --map0: #171d1e;
+  --map1: #12382d;
+  --map2: #135c47;
+  --map3: #1f9169;
+  --map4: #3fd09c;
+  --mesh-base: #0b0d0d;
+  --mesh-1: #17a673;
+  --mesh-2: #2a37a6;
+  --mesh-3: #6eeade;
+  --mesh-4: #b6f3ee;
+  --mesh-deep: #080a0a;
+  --mesh-scrim: rgb(5 7 7 / 0.12);
 }
 
 /* the strip beside the scrollbar belongs to the page, not to .desk */
@@ -417,14 +416,14 @@ html:has(.desk) {
       radial-gradient(34% 40% at 58% 42%, var(--mesh-2), transparent 72%),
       radial-gradient(38% 42% at 72% 66%, var(--mesh-3), transparent 74%),
       radial-gradient(30% 34% at 88% 82%, var(--mesh-4), transparent 72%);
-    animation: float-a 28s ease-in-out infinite alternate;
+    animation: float-a 17s ease-in-out infinite alternate;
   }
   .mesh::after {
     background:
       radial-gradient(36% 56% at 14% 52%, var(--mesh-deep), transparent 72%),
       radial-gradient(30% 32% at 92% 12%, var(--mesh-deep), transparent 72%),
       radial-gradient(46% 40% at 50% 50%, var(--mesh-scrim), transparent 75%);
-    animation: float-b 36s ease-in-out infinite alternate;
+    animation: float-b 22s ease-in-out infinite alternate;
   }
   .ribs {
     position: absolute;
@@ -467,6 +466,40 @@ html:has(.desk) {
   .glass-light.opacity-0::before,
   .glass-light.opacity-0::after {
     animation-play-state: paused;
+  }
+  /* The soft glow behind every page: see SoftGlow. The still version is for devices that cannot draw it, and for Settings. */
+  .glow {
+    position: fixed;
+    inset: 0;
+    height: 100lvh;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .glow-still {
+    background:
+      radial-gradient(60% 70% at 100% 76%, var(--mesh-3), transparent 72%),
+      radial-gradient(52% 70% at 56% 92%, var(--mesh-2), transparent 72%),
+      radial-gradient(70% 80% at 86% 8%, var(--mesh-1), transparent 72%),
+      var(--mesh-base);
+  }
+  .glow.glow-still::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--veil);
+  }
+  .grain {
+    position: absolute;
+    inset: 0;
+    background: url('/grain.png') 0 0 / 160px;
+    opacity: var(--grain);
+  }
+  /* The glow is already soft, so cards on it need no blur of their own. That blur is the slow part, and leaving it out
+     is what lets the background move on every page. The bars that cover moving text keep theirs. */
+  [data-back='glow'] :is(.glass, .backdrop-blur-xl):not(header *, nav.fixed) {
+    backdrop-filter: none;
   }
   .backdrop .ribs {
     background: var(--rib), var(--veil);

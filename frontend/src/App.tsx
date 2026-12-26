@@ -2,7 +2,8 @@ import { MotionConfig } from 'framer-motion';
 import { Component, type ReactNode } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { ErrorState } from './components/ui/feedback';
-import { AppProvider } from './context/AppContext';
+import { SoftGlow } from './components/landing/GlassLight';
+import { AppProvider, useApp } from './context/AppContext';
 import i18n from './locales';
 import { AppRoutes } from './routes';
 
@@ -16,14 +17,21 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
   }
 }
 
+function Background() {
+  if (useApp().back === 'glow') return <SoftGlow />;
+  return (
+    <div aria-hidden className="mesh backdrop">
+      <div className="ribs" />
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
       <MotionConfig reducedMotion="user">
         <AppProvider>
-          <div aria-hidden className="mesh backdrop">
-            <div className="ribs" />
-          </div>
+          <Background />
           <BrowserRouter>
             <AppRoutes />
           </BrowserRouter>

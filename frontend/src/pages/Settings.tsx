@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmationDialog } from '../components/ui/feedback';
 import { Button, Card, cx } from '../components/ui/primitives';
-import { ColourChoice, LanguageSwitcher, ThemeToggle } from '../components/ui/toggles';
+import { BackChoice, ColourChoice, LanguageSwitcher, ThemeToggle } from '../components/ui/toggles';
 import { useApp } from '../context/AppContext';
 import { askOnline, ONLINE_KEY, save } from '../utils/storage';
 
@@ -13,7 +13,7 @@ export default function Settings() {
   const [online, setOnline] = useState(askOnline);
 
   const erase = () => {
-    ['cs.history', 'cs.historyOn', 'cs.academy', 'cs.lang', 'cs.look', 'cs.colour', 'cs.theme', 'cs.visitor', ONLINE_KEY].forEach((key) => localStorage.removeItem(key));
+    ['cs.history', 'cs.historyOn', 'cs.academy', 'cs.lang', 'cs.look', 'cs.colour', 'cs.back', 'cs.theme', 'cs.visitor', ONLINE_KEY].forEach((key) => localStorage.removeItem(key));
     setHistoryEnabled(false);
     setOnline(true);
     setConfirm(false);
@@ -49,6 +49,9 @@ export default function Settings() {
       </Card>
       <Card>
         <ColourChoice />
+      </Card>
+      <Card>
+        <BackChoice />
       </Card>
       <Card>
         <label className="flex cursor-pointer items-center justify-between gap-3">
