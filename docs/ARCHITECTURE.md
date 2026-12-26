@@ -8,6 +8,13 @@ Browser (React + Vite)                         FastAPI
                                                         \-> Gemini / Safe Browsing (optional, consented)
 ```
 
+## Detector service
+
+`detector/` is a separate FastAPI process for image and video signals, kept apart because it
+needs large model files. In development Vite forwards `/api/media/*` to port 8001. The page
+shows its three signals next to the metadata result and never combines them into a verdict.
+Files are written to a temporary folder and deleted after each request.
+
 ## Ownership (three workstreams)
 
 | Owner | Paths |

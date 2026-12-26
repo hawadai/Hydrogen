@@ -101,3 +101,30 @@ export interface Health {
   ai_available: boolean;
   reputation_available: boolean; temporary_storage: boolean; max_upload_mb: number;
 }
+
+/** The separate detector service (detector/). A null score means "not scored", never zero. */
+export type ModelStatus = 'scored' | 'unavailable' | 'error';
+
+export interface DetectorHealth {
+  models: { pixel: boolean; face: boolean };
+}
+
+export interface DeepFrame {
+  frame: number;
+  seconds: number | null;
+  watermark: { status: 'exact_match' | 'no_exact_match' | 'too_small' };
+  pixel: { status: ModelStatus; score?: number };
+  deepfake: { status: ModelStatus | 'no_face' | 'partial'; faces: { status: ModelStatus; score?: number }[] };
+}
+
+export interface DeepReport {
+  kind: 'image' | 'video';
+  frames_checked: number;
+  model_ready: { pixel: boolean; face: boolean };
+  summary: {
+    watermark_frames: number[];
+    pixel: { scored: number; median: number | null };
+    deepfake: { scored: number; peak: number | null };
+  };
+  frames: DeepFrame[];
+}

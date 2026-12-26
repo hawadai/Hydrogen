@@ -66,4 +66,13 @@ All scan bodies accept `language` (`en` | `ne`). Text scans also accept `allow_e
 Media verdicts: `potentially_ai`, `potentially_manipulated`, `insufficient_evidence`,
 `no_significant_indicators`.
 
+## Detector service (`detector/`, proxied at `/api/media`)
+
+| Method and path | Body | Returns |
+|---|---|---|
+| `GET /health` | | `{models: {pixel, face}, watermarks}` |
+| `POST /analyze?samples=2..24` | multipart `file` (image, or MP4/MOV/M4V/WebM, max 100 MiB) | `{kind, frames_checked, model_ready, summary, frames[], notice}` |
+
+Scores run from 0 to 1 and are `null` when not scored. Errors are `{detail}`.
+
 Rate limits per client per minute: 30 scans, 120 reads; 5 reports per 10 minutes.

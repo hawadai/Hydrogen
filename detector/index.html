@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Framecheck · Media inspection</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4f1;color:#132f30;font:16px/1.5 system-ui}
+main{width:min(850px,92%);margin:5vh auto}header{display:flex;justify-content:space-between;align-items:center;gap:12px}strong{font-size:21px;letter-spacing:-1px}
+small,summary{color:#43605c}h1{font-size:clamp(32px,6vw,54px);letter-spacing:-.055em;line-height:1.1;margin:8vh 0 12px}
+button{border:1.6px dashed #79968e;background:white;color:inherit;width:100%;padding:46px 12px;border-radius:20px;font:inherit;cursor:pointer;margin:20px 0}
+button:hover,.over{background:#ddf5e8;border-color:#158469}button b{display:block;font-size:19px}svg{display:block;margin:0 auto 14px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}article,details{background:white;padding:20px;border-radius:16px}
+output{display:block;font-weight:650;font-size:21px;margin-top:10px;overflow-wrap:anywhere}pre{overflow:auto;max-height:420px}summary{cursor:pointer}
+#message{overflow-wrap:anywhere}p{color:#43605c}details{margin-top:18px}
+</style>
+<main>
+<header><strong>◩ Framecheck</strong><small id="health">Checking models…</small></header>
+<h1>Inspect an image or video</h1>
+<p>Check for known watermarks, synthetic image patterns and signs of facial manipulation.</p>
+<input id="pick" type="file" hidden accept=".jpg,.jpeg,.png,.webp,.bmp,.mp4,.mov,.webm,.m4v">
+<button id="drop"><svg width="42" height="42" viewBox="0 0 42 42" fill="none" stroke="#147659" stroke-width="2"><path d="M21 29V6M11 16L21 6l10 10M5 25v10h32V25"/></svg>
+<b>Drop a file here or click to browse</b><small>JPG, PNG, WebP, BMP, MP4, MOV, M4V or WebM · 100 MiB max</small></button>
+<p id="message" role="status">Files are sent to the connected analysis server.</p>
+<section>
+<article>Invisible watermark<output id="mark">—</output><small>SDXL and SD v1</small></article>
+<article>Synthetic image<output id="pixel">—</output><small>Median frame score</small></article>
+<article>Face manipulation<output id="face">—</output><small>Peak face score</small></article>
+</section>
+<p>Scores range from 0 to 1. Higher values mean a stronger model signal. They are not probabilities of authenticity. Missing marks or faces are inconclusive.</p>
+<details hidden id="detail"><summary>Inspect frame results and timestamps</summary><pre id="raw"></pre></details>
+</main>
+<script type="module">
+import {analyzeMedia} from "./client.js";
+const el=id=>document.getElementById(id), drop=el("drop"), pick=el("pick");
+fetch("/health").then(r=>r.json()).then(r=>el("health").textContent=Object.values(r.models).every(Boolean)?"Both models ready":"Models missing · run models.py and restart").catch(()=>el("health").textContent="Server unavailable");
+async function run(file){
+ if(!file||drop.disabled)return;
+ drop.disabled=true;el("detail").hidden=true;
+ for(const id of ["face","pixel","mark"])el(id).textContent="—";
+ el("message").textContent="Scanning "+file.name+"…";
+ try{
+  if(file.size>104857600)throw Error("File exceeds 100 MiB.");
+  const r=await analyzeMedia(file),s=r.summary;
+  el("message").textContent=file.name+" · "+r.frames_checked+" frame(s) checked";
+  el("mark").textContent=s.watermark_frames.length?"Exact match":r.frames.every(f=>f.watermark.status==="too_small")?"Too small":"No exact match";
+  el("pixel").textContent=s.pixel.median?.toFixed(3)??"Unavailable";
+  el("face").textContent=s.deepfake.peak?.toFixed(3)??(r.model_ready.face&&r.frames.every(f=>f.deepfake.status==="no_face")?"No face found":"Unavailable");
+  el("raw").textContent=JSON.stringify(r,null,2);el("detail").hidden=false;
+ }catch(error){el("message").textContent=error.message}
+ finally{drop.disabled=false;pick.value=""}
+}
+drop.onclick=()=>pick.click();pick.onchange=()=>run(pick.files[0]);
+window.ondragover=e=>e.preventDefault();window.ondrop=e=>e.preventDefault();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};
+drop.ondragleave=()=>drop.classList.remove("over");
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");run(e.dataTransfer.files[0])};
+</script></html>

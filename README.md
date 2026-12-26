@@ -28,6 +28,21 @@ npm install
 npm run dev
 ```
 
+**Image and video detector** (optional, http://127.0.0.1:8001, needs Python 3.11 or 3.12)
+
+```powershell
+cd detector
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python models.py
+.\.venv\Scripts\python -m uvicorn app:app --host 127.0.0.1 --port 8001
+```
+
+`models.py` downloads about 286 MB of model files from Hugging Face and checks their hashes.
+With the detector running, the AI Media Detector page also accepts video and shows watermark,
+synthetic-image and face-manipulation signals. Without it the page checks image file details
+only. Use port 8001, because the main API uses 8000. Details: [detector/README.md](detector/README.md).
+
 On macOS or Linux use `.venv/bin/python` in place of `.\.venv\Scripts\python`, and `cp`.
 
 > Windows: if `python -m venv` or `npm install` fails inside a deeply nested folder, move the
@@ -100,8 +115,12 @@ address. This route has not been tried on a live host.
 - The official-domain list in `backend/app/data/brands.py` is maintained by hand and was not
   verified against each organisation. A missing domain causes a false warning.
 - Submitted links are never fetched, so page content and redirect targets are unknown.
-- Media analysis reads metadata only. It does not detect AI images from pixels and does not
-  verify Content Credentials signatures.
+- The main media check reads metadata only and does not verify Content Credentials signatures.
+- The detector's scores are uncalibrated and its two models have not been tested for accuracy
+  here. Do not treat a score as proof. Only two public watermark patterns are checked, and no
+  audio or lip-sync analysis is done. Review the model licences before public use.
+- The detector has no sign-in or rate limit and does not run on the Vercel deployment. See
+  [detector/README.md](detector/README.md) before hosting it.
 - OCR runs in the browser but downloads Tesseract and language files from a CDN on first use.
   Accuracy on Nepali screenshots has not been measured (only English was tried).
 - Live camera QR scanning was not tested on a real device; image upload was.

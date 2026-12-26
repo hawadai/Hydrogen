@@ -51,3 +51,7 @@ backend/data/
 
 # Example settings are safe to share
 !.env.example
+
+# Downloaded detector model weights
+detector/models/
+*.part

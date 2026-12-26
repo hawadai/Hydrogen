@@ -8,3 +8,6 @@ backend/data
 .env
 .env.*
 !.env.example
+
+# The detector is a separate Python service; Vercel cannot host it
+detector
