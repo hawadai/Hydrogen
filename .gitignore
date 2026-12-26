@@ -55,3 +55,5 @@ backend/data/
 # Downloaded detector model weights
 detector/models/
 *.part
+# Downloaded by backend/fetch_phishing_list.py
+backend/app/data/phishing_list.txt.gz*

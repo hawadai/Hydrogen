@@ -12,7 +12,7 @@ import { EXAMPLES } from '../utils/examples';
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const VIDEO_NAME = /\.(mp4|mov|webm|m4v)$/i;
-const MAX_VIDEO_MB = 100;
+const MAX_VIDEO_MB = 100; // the local detector's limit; a hosted one reports its own
 
 interface Details {
   format: string;
@@ -37,6 +37,7 @@ export default function MediaDetector() {
   const [detector, setDetector] = useState<DetectorHealth | null | undefined>(undefined);
   const [deep, setDeep] = useState<{ loading: boolean; report?: DeepReport; error?: string }>({ loading: false });
   const run = useRef(0);
+  const maxVideoMb = detector?.max_upload_mb ?? MAX_VIDEO_MB;
   const isVideo = Boolean(file && VIDEO_NAME.test(file.name));
 
   useEffect(() => {
@@ -75,7 +76,7 @@ export default function MediaDetector() {
     setProgress(0);
     setProblem(null);
     const video = Boolean(next && detector && VIDEO_NAME.test(next.name));
-    const limit = video ? MAX_VIDEO_MB : maxMb;
+    const limit = video ? maxVideoMb : maxMb;
     let issue: string | null = null;
     if (next && !video && !IMAGE_TYPES.includes(next.type)) issue = t(detector ? 'media.badTypeVideo' : 'media.badType');
     else if (next && next.size > limit * 1024 * 1024) issue = t(video ? 'media.videoTooBig' : 'media.tooBig', { mb: limit });
@@ -124,9 +125,10 @@ export default function MediaDetector() {
           <FileUploader
             accept={detector ? `${IMAGE_TYPES.join()},.mp4,.mov,.webm,.m4v` : IMAGE_TYPES.join()}
             label={t(detector ? 'media.dropVideo' : 'media.drop')}
-            hint={detector ? t('media.typesVideo', { mb: maxMb, video: MAX_VIDEO_MB }) : t('media.types', { mb: maxMb })}
+            hint={detector ? t('media.typesVideo', { mb: maxMb, video: maxVideoMb }) : t('media.types', { mb: maxMb })}
             onFile={choose}
           />
+          {detector === undefined && <p role="status" className="text-sm text-muted">{t('media.deepStarting')}</p>}
           {detector === null && <p className="rounded-xl border border-line p-3 text-sm text-muted">{t('media.deepOff')}</p>}
           {problem && (
             <p role="alert" className="text-sm text-high">

@@ -2,7 +2,9 @@ fastapi>=0.116,<1
 uvicorn>=0.35,<1
 python-multipart>=0.0.20,<1
 numpy==1.26.4
-opencv-python-headless==4.11.0.86
+opencv-python==4.11.0.86
+rapidocr-onnxruntime==1.4.4
+av==16.0.1
 pillow>=11.3,<14
 onnxruntime>=1.22,<2
 httpx>=0.28,<1

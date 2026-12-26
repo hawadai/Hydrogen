@@ -107,6 +107,8 @@ export type ModelStatus = 'scored' | 'unavailable' | 'error';
 
 export interface DetectorHealth {
   models: { pixel: boolean; face: boolean };
+  /** Sent by the hosted detector, which accepts smaller uploads. */
+  max_upload_mb?: number;
 }
 
 export interface DeepFrame {
@@ -115,13 +117,24 @@ export interface DeepFrame {
   watermark: { status: 'exact_match' | 'no_exact_match' | 'too_small' };
   pixel: { status: ModelStatus; score?: number };
   deepfake: { status: ModelStatus | 'no_face' | 'partial'; faces: { status: ModelStatus; score?: number }[] };
+  visible: { status: 'matched' | 'no_match' | 'error' | 'unavailable'; matches: { labels: string[] }[] };
 }
 
 export interface DeepReport {
   kind: 'image' | 'video';
   frames_checked: number;
   model_ready: { pixel: boolean; face: boolean };
+  /** Unverified clues read from the file itself. */
+  metadata: {
+    status: 'scanned' | 'partial';
+    keywords: string[];
+    source_markers: string[];
+    c2pa_hint: boolean;
+    matched_locations: string[];
+    raw_scan_truncated: boolean;
+  };
   summary: {
+    visible: { labels: string[]; frames_read: number; matched_frames: number[] };
     watermark_frames: number[];
     pixel: { scored: number; median: number | null };
     deepfake: { scored: number; peak: number | null };

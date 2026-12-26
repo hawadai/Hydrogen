@@ -12,10 +12,22 @@
     },
     "api": {
       "root": "backend",
-      "entrypoint": "app.main:app"
+      "entrypoint": "app.main:app",
+      "buildCommand": "python fetch_phishing_list.py"
+    },
+    "detector": {
+      "root": "detector",
+      "entrypoint": "hosted:app",
+      "buildCommand": "python models.py"
     }
   },
   "rewrites": [
+    {
+      "source": "/api/media/(.*)",
+      "destination": {
+        "service": "detector"
+      }
+    },
     {
       "source": "/api/(.*)",
       "destination": {

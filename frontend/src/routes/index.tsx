@@ -12,6 +12,7 @@ const PhoneChecker = lazy(() => import('../pages/PhoneChecker'));
 const EmailScanner = lazy(() => import('../pages/EmailScanner'));
 const MessageScanner = lazy(() => import('../pages/MessageScanner'));
 const QrScanner = lazy(() => import('../pages/QrScanner'));
+const BreachCheck = lazy(() => import('../pages/BreachCheck'));
 const Reports = lazy(() => import('../pages/Reports'));
 const ReportScam = lazy(() => import('../pages/ReportScam'));
 const Emergency = lazy(() => import('../pages/Emergency'));
@@ -33,6 +34,7 @@ export function AppRoutes() {
           <Route path="/email-scanner" element={<EmailScanner />} />
           <Route path="/message-scanner" element={<MessageScanner />} />
           <Route path="/qr-scanner" element={<QrScanner />} />
+          <Route path="/breach-check" element={<BreachCheck />} />
           <Route path="/reports" element={<Reports />} />
           <Route path="/report-scam" element={<ReportScam />} />
           <Route path="/emergency" element={<Emergency />} />

@@ -12,8 +12,18 @@ Browser (React + Vite)                         FastAPI
 
 `detector/` is a separate FastAPI process for image and video signals, kept apart because it
 needs large model files. In development Vite forwards `/api/media/*` to port 8001. The page
-shows its three signals next to the metadata result and never combines them into a verdict.
+shows its five signals next to the metadata result and never combines them into a verdict.
 Files are written to a temporary folder and deleted after each request.
+
+On Vercel, `detector/hosted.py` wraps it with a 4 MB limit and a per-visitor rate limit, and loads
+the models once at startup.
+
+## Outside sources
+
+- Link checks compare the address with a saved copy of Phishing.Database
+  (`backend/app/services/phishing_list.py`); the address is not sent anywhere.
+- The breach page (`frontend/src/services/breaches.ts`) calls XposedOrNot and Have I Been Pwned
+  from the browser. The email address goes to XposedOrNot only, after the page says so.
 
 ## Ownership (three workstreams)
 

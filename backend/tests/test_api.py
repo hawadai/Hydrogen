@@ -9,6 +9,7 @@ os.environ["DATABASE_URL"] = f"sqlite:///{tempfile.mkdtemp().replace(os.sep, '/'
 os.environ["IDENTIFIER_HASH_KEY"] = "test-key"
 os.environ["GEMINI_API_KEY"] = ""
 os.environ["SAFE_BROWSING_API_KEY"] = ""
+os.environ["PHISHING_LIST_PATH"] = "no-phishing-list-in-tests"
 
 from fastapi.testclient import TestClient  # noqa: E402
 from PIL import Image, PngImagePlugin  # noqa: E402

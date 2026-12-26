@@ -9,8 +9,9 @@ from fastapi.responses import FileResponse
 from PIL import Image
 from detector import analyze, session
 from models import SPECS
+from signals import reader
 
-app = FastAPI(title="Framecheck", version="1.0")
+app = FastAPI(title="Framecheck", version="2.0")
 base = Path(__file__).parent
 limit = 100*1024*1024
 busy = threading.Lock()
@@ -28,7 +29,8 @@ def client():
 
 @app.get("/health")
 def health():
-    return {"models":{k:session(k) is not None for k in SPECS},"watermarks":["SDXL","StableDiffusionV1"]}
+    return {"models":{k:session(k) is not None for k in SPECS},"ocr_ready":reader() is not None,
+            "watermarks":["SDXL","StableDiffusionV1"]}
 
 @app.post("/analyze")
 def scan(file: UploadFile, samples: int = Query(8,ge=2,le=24)):

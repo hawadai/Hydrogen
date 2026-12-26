@@ -63,7 +63,7 @@ ADVICE: list[tuple[set[str], str, str]] = [
     ({"unexpected_reward", "account_threat", "impersonation", "payment_claim"},
      "Verify inside the official app or website, typed by you.",
      "आफैँ खोलेको आधिकारिक एप वा वेबसाइटमा पुष्टि गर्नुहोस्।"),
-    ({"brand_impersonation", "lookalike_domain", "userinfo_trick", "punycode", "ip_host", "reputation_hit",
+    ({"brand_impersonation", "lookalike_domain", "userinfo_trick", "punycode", "ip_host", "reputation_hit", "listed_phishing",
       "dangerous_scheme", "shortener", "suspicious_keywords", "subdomain_trick"},
      "Do not open the link. Type the official address yourself.",
      "लिंक नखोल्नुहोस्। आधिकारिक ठेगाना आफैँ टाइप गर्नुहोस्।"),

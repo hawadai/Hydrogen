@@ -47,6 +47,8 @@ export default function LinkScanner() {
   };
 
   const domain = scan.result?.details.domain as string | undefined;
+  const listed = scan.result?.details.phishing_list as 'listed' | 'not_listed' | 'unavailable' | undefined;
+  const listDate = scan.result?.details.phishing_list_date as string | undefined;
 
   return (
     <ScannerShell
@@ -89,6 +91,7 @@ export default function LinkScanner() {
                 {t('link.domain')}: <span className="break-all font-mono font-semibold">{domain}</span>
               </p>
             )}
+            {listed && <p className="text-sm text-muted">{t(`link.list.${listed}`, { date: listDate })}</p>}
           </RiskAssessment>
         )
       }

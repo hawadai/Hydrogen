@@ -14,7 +14,7 @@ output{display:block;font-weight:650;font-size:21px;margin-top:10px;overflow-wra
 <main>
 <header><strong>◩ Framecheck</strong><small id="health">Checking models…</small></header>
 <h1>Inspect an image or video</h1>
-<p>Check for known watermarks, synthetic image patterns and signs of facial manipulation.</p>
+<p>Check watermarks, metadata, synthetic image patterns and signs of facial manipulation.</p>
 <input id="pick" type="file" hidden accept=".jpg,.jpeg,.png,.webp,.bmp,.mp4,.mov,.webm,.m4v">
 <button id="drop"><svg width="42" height="42" viewBox="0 0 42 42" fill="none" stroke="#147659" stroke-width="2"><path d="M21 29V6M11 16L21 6l10 10M5 25v10h32V25"/></svg>
 <b>Drop a file here or click to browse</b><small>JPG, PNG, WebP, BMP, MP4, MOV, M4V or WebM · 100 MiB max</small></button>
@@ -24,17 +24,21 @@ output{display:block;font-weight:650;font-size:21px;margin-top:10px;overflow-wra
 <article>Synthetic image<output id="pixel">—</output><small>Median frame score</small></article>
 <article>Face manipulation<output id="face">—</output><small>Peak face score</small></article>
 </section>
-<p>Scores range from 0 to 1. Higher values mean a stronger model signal. They are not probabilities of authenticity. Missing marks or faces are inconclusive.</p>
+<section style="margin-top:12px">
+<article>Visible text<output id="visible">—</output><small id="coverage">Possible watermark or caption</small></article>
+<article>Metadata and file text<output id="tags">—</output><small id="sources">Unverified clues</small></article>
+</section>
+<p>Scores range from 0 to 1. Higher values mean a stronger model signal. They are not probabilities of authenticity. Text can be a caption. Tags can be edited. Missing clues are inconclusive.</p>
 <details hidden id="detail"><summary>Inspect frame results and timestamps</summary><pre id="raw"></pre></details>
 </main>
 <script type="module">
 import {analyzeMedia} from "./client.js";
 const el=id=>document.getElementById(id), drop=el("drop"), pick=el("pick");
-fetch("/health").then(r=>r.json()).then(r=>el("health").textContent=Object.values(r.models).every(Boolean)?"Both models ready":"Models missing · run models.py and restart").catch(()=>el("health").textContent="Server unavailable");
+fetch("/health").then(r=>r.json()).then(r=>el("health").textContent=Object.values(r.models).every(Boolean)&&r.ocr_ready?"Models and OCR ready":"Some detectors unavailable").catch(()=>el("health").textContent="Server unavailable");
 async function run(file){
  if(!file||drop.disabled)return;
  drop.disabled=true;el("detail").hidden=true;
- for(const id of ["face","pixel","mark"])el(id).textContent="—";
+ for(const id of ["face","pixel","mark","visible","tags","coverage","sources"])el(id).textContent="—";
  el("message").textContent="Scanning "+file.name+"…";
  try{
   if(file.size>104857600)throw Error("File exceeds 100 MiB.");
@@ -43,6 +47,12 @@ async function run(file){
   el("mark").textContent=s.watermark_frames.length?"Exact match":r.frames.every(f=>f.watermark.status==="too_small")?"Too small":"No exact match";
   el("pixel").textContent=s.pixel.median?.toFixed(3)??"Unavailable";
   el("face").textContent=s.deepfake.peak?.toFixed(3)??(r.model_ready.face&&r.frames.every(f=>f.deepfake.status==="no_face")?"No face found":"Unavailable");
+  const v=s.visible,m=r.metadata;
+  el("visible").textContent=v.labels.join(", ")||(v.frames_read?"No match":"Unavailable");
+  const times=r.frames.filter(f=>f.visible.matches.length&&f.seconds!==null).map(f=>f.seconds+"s");
+  el("coverage").textContent=v.frames_read+"/"+r.frames_checked+" frames read"+(times.length?" · Matches at "+times.join(", "):"");
+  el("tags").textContent=[...m.source_markers,...m.keywords].join(", ")||(m.c2pa_hint?"Credential hint only":m.status==="partial"?"Partial scan":"No match");
+  el("sources").textContent=[m.matched_locations.join(", "),m.c2pa_hint?"C2PA signature unchecked":"",m.status==="partial"?"Partial metadata scan":"",m.raw_scan_truncated?"File edges scanned":""].filter(Boolean).join(" · ")||"Unverified clues";
   el("raw").textContent=JSON.stringify(r,null,2);el("detail").hidden=false;
  }catch(error){el("message").textContent=error.message}
  finally{drop.disabled=false;pick.value=""}
@@ -53,3 +63,4 @@ drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};
 drop.ondragleave=()=>drop.classList.remove("over");
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");run(e.dataTransfer.files[0])};
 </script></html>
+

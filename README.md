@@ -3,7 +3,7 @@
 **Think before you click. Verify before you trust.**
 
 A digital-safety web app for people in Nepal: check links, messages, emails, phone numbers,
-QR codes and image metadata, report scams, and recover from them. English, नेपाली and
+QR codes, images, videos and data breaches, report scams, and recover from them. English, नेपाली and
 Romanized Nepali. No account and no paid API required.
 
 ## Run it locally
@@ -17,8 +17,14 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
 Copy-Item .env.example .env
+.\.venv\Scripts\python fetch_phishing_list.py
 .\.venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
 ```
+
+`fetch_phishing_list.py` saves a copy of the public
+[Phishing.Database](https://github.com/Phishing-Database/Phishing.Database) list (MIT) for the link
+check. It is about 15 MB and can take several minutes. Without it the app still runs and says the
+list was not checked. Run it again for a newer copy, then restart the backend.
 
 **Frontend** (http://localhost:5173)
 
@@ -40,13 +46,24 @@ python -m venv .venv
 
 `models.py` downloads about 286 MB of model files from Hugging Face and checks their hashes.
 With the detector running, the AI Media Detector page also accepts video and shows watermark,
-synthetic-image and face-manipulation signals. Without it the page checks image file details
+synthetic-image and face-manipulation signals, AI labels written on the picture, and file tags.
+Without it the page checks image file details
 only. Use port 8001, because the main API uses 8000. Details: [detector/README.md](detector/README.md).
 
 On macOS or Linux use `.venv/bin/python` in place of `.\.venv\Scripts\python`, and `cp`.
 
 > Windows: if `python -m venv` or `npm install` fails inside a deeply nested folder, move the
 > project somewhere with a short path such as `C:\dev\CyberSaathi`.
+
+## Data breach check
+
+The Data Breach Check page calls two free services straight from the visitor's browser, so this
+app never receives what is typed:
+
+- [XposedOrNot](https://xposedornot.com/) looks up an email address. Its terms require credit and
+  no revenue, and its free limits are 25 lookups an hour and 100 a day per visitor address.
+- [Have I Been Pwned](https://haveibeenpwned.com/) supplies the list of breached websites
+  (CC BY 4.0, credited on the page).
 
 ## Test and build
 
@@ -100,7 +117,11 @@ npx vercel --prod
 Use a long random string for `IDENTIFIER_HASH_KEY`. On Vercel, **community reports and report
 lookups are temporary**: the database lives in temporary storage that is erased when the server
 restarts, and two visitors may be served by different copies. Demo data is recreated each time.
-Image uploads are limited to 4 MB there.
+Uploads are limited to 4 MB there.
+
+The build also saves the phishing list and, for the `detector` service, downloads the model files.
+The detector needs `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` set on the project, and on Vercel allows 6
+scans a minute per visitor. **The detector service has not been built or run on Vercel yet.**
 
 ### Render (keeps reports, paid disk)
 
@@ -119,8 +140,11 @@ address. This route has not been tried on a live host.
 - The detector's scores are uncalibrated and its two models have not been tested for accuracy
   here. Do not treat a score as proof. Only two public watermark patterns are checked, and no
   audio or lip-sync analysis is done. Review the model licences before public use.
-- The detector has no sign-in or rate limit and does not run on the Vercel deployment. See
-  [detector/README.md](detector/README.md) before hosting it.
+- The detector has no sign-in. See [detector/README.md](detector/README.md) before hosting it.
+- The phishing list is only as new as the last build or download, and new scam sites are often
+  missing from it. A missing address is not proof of safety.
+- Breach results depend on what the two outside services know, and they can be unavailable or
+  rate limited.
 - OCR runs in the browser but downloads Tesseract and language files from a CDN on first use.
   Accuracy on Nepali screenshots has not been measured (only English was tried).
 - Live camera QR scanning was not tested on a real device; image upload was.

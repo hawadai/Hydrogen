@@ -5,6 +5,7 @@ from urllib.parse import unquote, urlsplit
 
 from ..data.brands import BRANDS, KEYWORDS, RISKY_TLDS, SHORTENERS, TWO_LEVEL_SUFFIXES
 from ..schemas import Indicator
+from ..services import phishing_list
 from .risk import indicator
 
 # Characters commonly swapped to imitate a brand.
@@ -145,4 +146,10 @@ def analyse_url(url: str, lang: str = "en") -> tuple[list[Indicator], dict]:
     if re.search(r"\.(apk|exe|scr|msi|bat|cmd|jar|vbs)($|\?)", parts.path, re.IGNORECASE):
         found.append(indicator("download_link", parts.path.rsplit("/", 1)[-1], lang))
 
-    return found, {"host": host, "domain": domain, "official_domain": official}
+    # Official brand domains are skipped: a mistake in a community list must not flag a real bank or wallet.
+    listed = "not_listed" if official else phishing_list.status(host, parts.path, parts.query)
+    if listed == "listed":
+        found.insert(0, indicator("listed_phishing", f"{host} (list saved {phishing_list.snapshot()[0]})", lang))
+
+    return found, {"host": host, "domain": domain, "official_domain": official, "phishing_list": listed,
+                   "phishing_list_date": phishing_list.snapshot()[0]}

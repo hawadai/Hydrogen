@@ -6,6 +6,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageOps
 from models import ROOT, SPECS, valid
+from signals import metadata, visible
 
 MAX_PIXELS = 16000000
 MARKS = {
@@ -123,14 +124,19 @@ def analyze(path, video, count):
     rows = []
     for index,t,frame in frames(path,video,count):
         rows.append(dict(frame=index,seconds=t,width=frame.shape[1],height=frame.shape[0],
-                         watermark=watermark(frame),pixel=score(frame,"pixel"),deepfake=faces(frame)))
+                         watermark=watermark(frame),pixel=score(frame,"pixel"),deepfake=faces(frame),
+                         visible=visible(frame)))
+    labels=sorted({label for r in rows for match in r["visible"]["matches"] for label in match["labels"]})
+    completed=sum(r["visible"]["status"] in ("matched","no_match") for r in rows)
     def stats(items):
         scores = [r["score"] for r in items if r["status"]=="scored"]
         return {"scored":len(scores),"median":round(float(np.median(scores)),5) if scores else None,
                 "peak":max(scores,default=None)}
     return {"kind":"video" if video else "image","frames_checked":len(rows),
-            "model_ready":{k:session(k) is not None for k in SPECS},
+            "model_ready":{k:session(k) is not None for k in SPECS},"metadata":metadata(path,video),
             "summary":{"watermark_frames":[r["frame"] for r in rows if r["watermark"]["status"]=="exact_match"],
+                       "visible":{"labels":labels,"frames_read":completed,
+                                  "matched_frames":[r["frame"] for r in rows if r["visible"]["matches"]]},
                        "pixel":stats([r["pixel"] for r in rows]),
                        "deepfake":stats([f for r in rows for f in r["deepfake"]["faces"]])},
-            "frames":rows,"notice":"Scores are uncalibrated. No match or no face is inconclusive. Review original media."}
+            "frames":rows,"notice":"Scores are uncalibrated. Text may be captions and tags may be edited. C2PA hints are unverified. Missing signals are inconclusive."}

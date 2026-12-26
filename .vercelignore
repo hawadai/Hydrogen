@@ -9,5 +9,5 @@ backend/data
 .env.*
 !.env.example
 
-# The detector is a separate Python service; Vercel cannot host it
-detector
+# Model weights are too big to upload; the Vercel build downloads them (detector/models.py)
+detector/models

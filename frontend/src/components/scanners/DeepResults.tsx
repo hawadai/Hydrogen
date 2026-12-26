@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import type { DeepFrame, DeepReport } from '../../types/api';
 
 /**
- * Shows the detector's three signals side by side. Deliberately no combined percentage and no
+ * Shows the detector's five signals side by side. Deliberately no combined percentage and no
  * real/fake verdict: the scores are uncalibrated, and a missing score is never shown as zero.
  */
 export function DeepResults({ report }: { report: DeepReport }) {
@@ -18,10 +18,32 @@ export function DeepResults({ report }: { report: DeepReport }) {
     summary.deepfake.peak?.toFixed(3) ??
     (ready.face && frames.every((f) => f.deepfake.status === 'no_face') ? t('media.noFace') : missing(ready.face));
 
+  const { visible } = summary;
+  const times = frames.filter((f) => f.visible.matches.length && f.seconds !== null).map((f) => `${f.seconds!.toFixed(1)} s`);
+  const text = visible.labels.join(', ') || t(visible.frames_read ? 'media.noExact' : 'media.notScored');
+  const textNote = [t('media.textNote', { read: visible.frames_read, count: report.frames_checked }), times.length ? t('media.textAt', { times: times.join(', ') }) : '']
+    .filter(Boolean)
+    .join(' · ');
+
+  const meta = report.metadata;
+  const tags =
+    [...meta.source_markers, ...meta.keywords].join(', ') ||
+    t(meta.c2pa_hint ? 'media.credentialHint' : meta.status === 'partial' ? 'media.partial' : 'media.noExact');
+  const tagNote = [
+    meta.matched_locations.join(', '),
+    meta.c2pa_hint ? t('media.c2paUnchecked') : '',
+    meta.status === 'partial' ? t('media.partial') : '',
+    meta.raw_scan_truncated ? t('media.truncated') : '',
+  ]
+    .filter(Boolean)
+    .join(' · ') || t('media.tagNote');
+
   const signals = [
     { label: t('media.mark'), value: mark, note: t('media.markNote') },
     { label: t('media.synthetic'), value: pixel, note: t('media.syntheticNote', { count: summary.pixel.scored }) },
     { label: t('media.face'), value: face, note: t('media.faceNote', { count: summary.deepfake.scored }) },
+    { label: t('media.visibleText'), value: text, note: textNote },
+    { label: t('media.tags'), value: tags, note: tagNote },
   ];
 
   const faceCell = (f: DeepFrame) => {

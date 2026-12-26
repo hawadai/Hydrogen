@@ -12,7 +12,7 @@ export function Navbar({ onMenu }: { onMenu: () => void }) {
   const { pathname } = useLocation();
   const key = {
     '/dashboard': 'dashboard', '/link-scanner': 'link', '/media-detector': 'media', '/phone-checker': 'phone',
-    '/email-scanner': 'email', '/message-scanner': 'message', '/qr-scanner': 'qr', '/reports': 'reports',
+    '/email-scanner': 'email', '/message-scanner': 'message', '/qr-scanner': 'qr', '/breach-check': 'breach', '/reports': 'reports',
     '/report-scam': 'report', '/emergency': 'emergency', '/academy': 'academy', '/history': 'history',
     '/settings': 'settings', '/about': 'about',
   }[pathname];
