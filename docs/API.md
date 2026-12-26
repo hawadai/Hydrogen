@@ -48,7 +48,7 @@ All scan bodies accept `language` (`en` | `ne`). Text scans also accept `allow_e
 
 | Method and path | Body / query | `details` |
 |---|---|---|
-| `GET /health` | | `{status, ai_available, reputation_available}` |
+| `GET /health` | | `{status, ai_available, reputation_available, temporary_storage, max_upload_mb}` |
 | `POST /scan/url` | `url` | `host, domain, official_domain` |
 | `POST /scan/message` | `text`, `platform` | `links[]` |
 | `POST /scan/email` | `sender, subject, body, attachments[]` (names only) | `links[], sender_domain` |

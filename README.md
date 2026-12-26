@@ -61,17 +61,37 @@ so test with your own key before showing them.
 
 ## Deploy
 
-1. Push this folder to GitHub.
-2. **API on Render**: New > Blueprint, using [render.yaml](render.yaml). Set `CORS_ORIGINS`
-   to the frontend origin. Railway works too: root `backend`, start command
-   `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, plus a volume for SQLite.
-3. **Frontend on Vercel**: root directory `frontend`, preset Vite, set `VITE_API_URL` to the
-   API origin. [vercel.json](frontend/vercel.json) handles routing and headers. Netlify uses
-   `public/_redirects` and `public/_headers`.
-4. After deploying, check which address the API sees for visitors (`TRUST_PROXY`), or all
-   visitors may share one rate limit.
+### Vercel (one link, free plan)
 
-These deployment files have not been tried on a live host.
+The root [vercel.json](vercel.json) publishes the frontend and the API together using
+Vercel Services (in beta). From this folder:
+
+```powershell
+npx vercel login
+```
+
+```powershell
+npx vercel link
+```
+
+```powershell
+npx vercel env add IDENTIFIER_HASH_KEY production
+```
+
+```powershell
+npx vercel --prod
+```
+
+Use a long random string for `IDENTIFIER_HASH_KEY`. On Vercel, **community reports and report
+lookups are temporary**: the database lives in temporary storage that is erased when the server
+restarts, and two visitors may be served by different copies. Demo data is recreated each time.
+Image uploads are limited to 4 MB there.
+
+### Render (keeps reports, paid disk)
+
+Use [render.yaml](render.yaml) (New > Blueprint) for the API and set `CORS_ORIGINS` to the
+frontend address. Deploy `frontend` to Vercel or Netlify with `VITE_API_URL` set to the API
+address. This route has not been tried on a live host.
 
 ## Known limitations
 

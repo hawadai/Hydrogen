@@ -1,6 +1,7 @@
 """Settings, read once from the environment."""
 import os
 import secrets
+import tempfile
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -11,16 +12,22 @@ load_dotenv(BASE_DIR / ".env")
 
 class Settings:
     def __init__(self) -> None:
-        self.environment = os.getenv("ENVIRONMENT", "development")
-        (BASE_DIR / "data").mkdir(exist_ok=True)
-        default_db = f"sqlite:///{(BASE_DIR / 'data' / 'cybersaathi.db').as_posix()}"
+        # Vercel sets VERCEL. Its filesystem is read-only apart from the temp folder.
+        hosted = bool(os.getenv("VERCEL"))
+        self.environment = os.getenv("ENVIRONMENT", "production" if hosted else "development")
+        self.data_dir = Path(tempfile.gettempdir()) / "cybersaathi" if hosted else BASE_DIR / "data"
+        self.data_dir.mkdir(exist_ok=True)
+        default_db = f"sqlite:///{(self.data_dir / 'cybersaathi.db').as_posix()}"
+        # On such a host the default database is lost whenever the instance is replaced.
+        self.temporary_storage = hosted and not os.getenv("DATABASE_URL")
+        self.max_upload_mb = 4 if hosted else 8  # Vercel rejects request bodies over 4.5 MB
         self.database_url = os.getenv("DATABASE_URL") or default_db
         self.cors_origins = [
             o.strip()
             for o in os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
             if o.strip() and o.strip() != "*"
         ]
-        raw_hops = os.getenv("TRUST_PROXY", "0").strip()
+        raw_hops = os.getenv("TRUST_PROXY", "1" if hosted else "0").strip()
         self.trust_proxy = int(raw_hops) if raw_hops.isdigit() else 0  # number of proxy hops
         self.seed_demo = os.getenv("SEED_DEMO_DATA", "1") == "1"
         self.gemini_api_key = os.getenv("GEMINI_API_KEY", "").strip()
@@ -35,7 +42,7 @@ class Settings:
         if self.environment == "production":
             raise RuntimeError("IDENTIFIER_HASH_KEY must be set in production")
         # Development only: keep a generated key so lookups survive restarts.
-        path = BASE_DIR / "data" / ".hash_key"
+        path = self.data_dir / ".hash_key"
         if not path.exists():
             path.write_text(secrets.token_hex(32))
         return path.read_text().strip().encode()

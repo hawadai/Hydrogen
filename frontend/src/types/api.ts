@@ -99,5 +99,5 @@ export interface EmergencyPlan {
 export interface Health {
   status: string;
   ai_available: boolean;
-  reputation_available: boolean;
+  reputation_available: boolean; temporary_storage: boolean; max_upload_mb: number;
 }

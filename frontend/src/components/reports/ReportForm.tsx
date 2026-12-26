@@ -1,6 +1,7 @@
 import { CircleCheckBig, Send } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useApp } from '../../context/AppContext';
 import { api, errorMessage } from '../../services/api';
 import { CATEGORIES, PROVINCES, REPORT_TYPES, type Category, type Province, type ReportType } from '../../types/api';
 import { Button, ButtonLink, Input, Select, Textarea } from '../ui/primitives';
@@ -13,6 +14,7 @@ export interface ReportPrefill {
 
 export function ReportForm({ prefill, onSubmitted }: { prefill?: ReportPrefill; onSubmitted?: () => void }) {
   const { t } = useTranslation();
+  const { health } = useApp();
   const [type, setType] = useState<ReportType>(prefill?.type ?? 'phone');
   const [category, setCategory] = useState<Category>(prefill?.category ?? 'other');
   const [identifier, setIdentifier] = useState(prefill?.identifier ?? '');
@@ -67,6 +69,7 @@ export function ReportForm({ prefill, onSubmitted }: { prefill?: ReportPrefill; 
 
   return (
     <form noValidate onSubmit={submit} className="space-y-4">
+      {health?.temporary_storage && <p className="rounded-xl border border-line p-3 text-sm text-muted">{t('report.temporary')}</p>}
       <div className="grid gap-4 sm:grid-cols-2">
         <Select label={t('report.type')} value={type} onChange={(e) => setType(e.target.value as ReportType)} options={REPORT_TYPES.map((v) => ({ value: v, label: t(`report.types.${v}`) }))} />
         <Select label={t('report.category')} value={category} onChange={(e) => setCategory(e.target.value as Category)} options={CATEGORIES.map((v) => ({ value: v, label: t(`categories.${v}`) }))} />

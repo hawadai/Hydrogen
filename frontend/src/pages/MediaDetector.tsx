@@ -21,7 +21,8 @@ interface Details {
 
 export default function MediaDetector() {
   const { t } = useTranslation();
-  const { toast } = useApp();
+  const { toast, health } = useApp();
+  const maxMb = health?.max_upload_mb ?? 8;
   const scan = useScan();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -40,7 +41,7 @@ export default function MediaDetector() {
     setProgress(0);
     setProblem(null);
     if (next && !['image/jpeg', 'image/png', 'image/webp'].includes(next.type)) return setProblem(t('media.badType'));
-    if (next && next.size > 8 * 1024 * 1024) return setProblem(t('media.tooBig'));
+    if (next && next.size > maxMb * 1024 * 1024) return setProblem(t('media.tooBig', { mb: maxMb }));
     setFile(next);
   };
 
@@ -82,7 +83,7 @@ export default function MediaDetector() {
       onExample={example}
       form={
         <>
-          <FileUploader accept="image/jpeg,image/png,image/webp" label={t('media.drop')} hint={t('media.types')} onFile={choose} />
+          <FileUploader accept="image/jpeg,image/png,image/webp" label={t('media.drop')} hint={t('media.types', { mb: maxMb })} onFile={choose} />
           {problem && (
             <p role="alert" className="text-sm text-high">
               {problem}

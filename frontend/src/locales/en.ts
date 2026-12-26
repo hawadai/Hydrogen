@@ -95,8 +95,8 @@ export const en = {
   },
   media: {
     title: 'AI Media Detector', desc: 'Upload an image to read its metadata and provenance markers.',
-    drop: 'Drag an image here or choose a file', types: 'JPG, PNG or WEBP, up to 8 MB', analyse: 'Analyse image',
-    tooBig: 'The image must be 8 MB or smaller.', badType: 'Only JPG, PNG or WEBP images are accepted.',
+    drop: 'Drag an image here or choose a file', types: 'JPG, PNG or WEBP, up to {{mb}} MB', analyse: 'Analyse image',
+    tooBig: 'The image must be {{mb}} MB or smaller.', badType: 'Only JPG, PNG or WEBP images are accepted.',
     uploading: 'Uploading', preview: 'Selected image preview', details: 'File details', format: 'Format', size: 'Dimensions',
     camera: 'Camera', software: 'Software', captured: 'Date in file', gps: 'Location data', credentials: 'Content Credentials',
     yes: 'Present', no: 'Not found', unverified: 'Present, not verified', privacy: 'The image is analysed in memory and deleted right after.',
@@ -113,6 +113,7 @@ export const en = {
   report: {
     title: 'Report a Scam', desc: 'Anonymous. Numbers and emails are masked before anyone sees them.',
     type: 'What are you reporting?', category: 'Scam category', identifier: 'Number, link, email or profile (optional)',
+    temporary: 'This is a demo server: reports you send here are temporary and will be erased.',
     description: 'What happened?', descHint: 'At least 20 characters. Do not include OTPs, passwords or your own details.',
     province: 'Province (optional)', select: 'Not specified', submit: 'Submit report', done: 'Report received',
     doneText: 'Thank you. It is listed as unverified so others can stay alert.', another: 'Submit another', viewReports: 'View reports',

@@ -68,7 +68,8 @@ async def on_crash(request: Request, exc: Exception):
 @app.get("/api/health", tags=["health"])
 def health():
     return {"success": True, "status": "ok", "ai_available": bool(settings.gemini_api_key),
-            "reputation_available": bool(settings.safe_browsing_key)}
+            "reputation_available": bool(settings.safe_browsing_key),
+            "temporary_storage": settings.temporary_storage, "max_upload_mb": settings.max_upload_mb}
 
 
 app.include_router(scan.router)
