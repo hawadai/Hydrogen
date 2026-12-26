@@ -121,7 +121,11 @@ Uploads are limited to 4 MB there.
 
 The build also saves the phishing list and, for the `detector` service, downloads the model files.
 The detector needs `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` set on the project, and on Vercel allows 6
-scans a minute per visitor. **The detector service has not been built or run on Vercel yet.**
+scans a minute per visitor. It installs from `detector/pyproject.toml`, which swaps in the headless
+OpenCV package because the server has no desktop graphics library.
+
+The live copy is at https://cybersaathi-coral.vercel.app. It is not connected to GitHub, so a push
+does not update it; run the deploy command again.
 
 ### Render (keeps reports, paid disk)
 

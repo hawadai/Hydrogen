@@ -1,0 +1,21 @@
+# Used by the hosted (Vercel) build. For local use, install requirements.txt as usual.
+[project]
+name = "cybersaathi-detector"
+version = "1.0.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.116,<1",
+    "uvicorn>=0.35,<1",
+    "python-multipart>=0.0.20,<1",
+    "numpy==1.26.4",
+    "opencv-python-headless==4.11.0.86",
+    "rapidocr-onnxruntime==1.4.4",
+    "av==16.0.1",
+    "pillow>=11.3,<14",
+    "onnxruntime>=1.22,<2",
+]
+
+[tool.uv]
+# rapidocr asks for opencv-python, which needs a desktop graphics library (libGL) that the server
+# does not have. The headless package above provides the same cv2 module, so leave the other out.
+override-dependencies = ["opencv-python ; sys_platform == 'never'"]
