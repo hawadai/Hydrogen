@@ -107,15 +107,17 @@ runs **in the browser**: the photo, its name, tags, coordinates and results are 
   coordinate even without a direction; that value is dropped. Compressed or unusual tags can be missed.
 - **AI location estimate** (`ai.worker.ts`, `rank.ts`): CLIP ViT-B/32 compares the whole photo and its middle with 334 landmarks,
   1,248 places and 217 countries, using PhotoTrace's cut-offs for refusing to answer. Scores are cosine similarity, not
-  probabilities, and accuracy has not been measured. The worker receives two 224 x 224 squares of pixels and nothing else.
-- **Downloads**: nothing until asked. The estimate needs about 104 MB, object recognition about 3 MB.
+  probabilities, and accuracy has not been measured. The worker receives pixels and nothing else.
+- **Words in the photo** (`words.ts`): two PaddleOCR models (Apache 2.0, from RapidOCR) read signs, and names in the place list or in
+  `data/nepal-places.json` are shown. Only full names count. Nepali (Devanagari) writing is not read.
+- **Downloads**: nothing until asked. The estimate needs about 120 MB, object recognition about 3 MB.
 - **The model file** (89 MB) is not in Git. `npm run build` runs `scripts/photo-model.mjs`, which downloads a fixed version, checks its
   SHA-256 and splits it into 8 MB parts in `public/photo-ai/`. For `npm run dev`, run `node scripts/photo-model.mjs` once.
 - **Tests**: `npm test` in `frontend` (Node 24 or newer).
 
 Credits: [CLIP](https://github.com/openai/CLIP), [Xenova's ONNX export](https://huggingface.co/Xenova/clip-vit-base-patch32),
 [Natural Earth](https://github.com/nvkelso/natural-earth-vector), [ONNX Runtime](https://github.com/microsoft/onnxruntime),
-[exifr](https://github.com/MikeKovarik/exifr) and [TensorFlow.js with MobileNet](https://github.com/tensorflow/tfjs-models). Licences are in
+[exifr](https://github.com/MikeKovarik/exifr), [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR), [RapidOCR](https://github.com/RapidAI/RapidOCR) and [TensorFlow.js with MobileNet](https://github.com/tensorflow/tfjs-models). Licences are in
 `frontend/public/photo-ai/licenses`.
 
 ## Online link checks

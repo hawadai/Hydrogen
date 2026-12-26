@@ -30,9 +30,9 @@ export const photoEn = {
   },
   ai: {
     title: 'AI location estimate', button: 'Estimate location from photo', again: 'Estimate again',
-    about: 'Compares what is visible with 334 landmarks, 1,248 cities and towns and 217 countries. It does not use the GPS, file name or an online search.',
-    download: 'The first use downloads about 105 MB of model files from this website, so Wi-Fi is best. The photo is not uploaded.',
-    steps: { download: 'Downloading the model… {{percent}}%', start: 'Starting the model…', full: 'Comparing the whole photo…', centre: 'Checking the middle of the photo…' },
+    about: 'Reads signs in the photo, then compares the view with 334 landmarks, 1,248 cities and towns and 217 countries. It does not use the GPS, file name or an online search.',
+    download: 'The first use downloads about 120 MB of model files from this website, so Wi-Fi is best. The photo is not uploaded.',
+    steps: { download: 'Downloading the model… {{percent}}%', start: 'Starting the model…', full: 'Comparing the whole photo…', centre: 'Checking the middle of the photo…', words: 'Reading signs in the photo…' },
     failDownload: 'The model could not be downloaded. Check your connection and try again. The other results still work.',
     failRun: 'The model could not run in this browser. Try a current version of Chrome or Edge. The other results still work.',
     none: 'No clear visual match', noneNote: 'Try a wider view of a distinctive building or skyline.',
@@ -43,6 +43,10 @@ export const photoEn = {
     map: 'Search this name in Google Maps', mapNote: 'Opening it sends the place name to Google.',
     closest: 'Closest matches', score: 'model comparison score {{score}}',
     scoreNote: 'A higher score means the photo looks more like the description. It is not a probability.',
+  },
+  words: {
+    title: 'Words in the photo', place: 'Place name written in the photo', read: 'Words read: {{words}}', none: 'No clear words found. Nepali writing cannot be read yet.',
+    caution: 'A name on a sign can also be a shop or brand from somewhere else.',
   },
   details: { title: 'Photo details', none: 'No capture details found.', taken: 'Taken', offset: 'UTC offset', noOffset: 'not recorded', saved: 'Date in file', settings: 'Settings', altitude: 'Altitude', owner: 'Owner', serial: 'Serial number', camera: 'Camera', lens: 'Lens', software: 'Software', size: 'Size', raw: 'All hidden tags' },
   objects: {

@@ -9,6 +9,7 @@ import { Button, Card, cx } from '../components/ui/primitives';
 import { aiBusy, askAi, stopAi, type Label, type Step } from '../services/photo/ai';
 import { MAX_BYTES, MAX_PIXELS, identify, mapLink, readTags, type Tags } from '../services/photo/metadata';
 import type { PlaceGuess } from '../services/photo/rank';
+import type { Words } from '../services/photo/words';
 
 // HEIC must be listed: otherwise iPhones turn the photo into a JPEG first and can drop its hidden details
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif';
@@ -16,6 +17,7 @@ const WEAK = 0.2; // below this PhotoTrace gives no example for an object
 const CREDITS = [
   ['CLIP', 'https://github.com/openai/CLIP'],
   ['Natural Earth', 'https://github.com/nvkelso/natural-earth-vector'],
+  ['PaddleOCR', 'https://github.com/PaddlePaddle/PaddleOCR'],
   ['ONNX Runtime', 'https://github.com/microsoft/onnxruntime'],
   ['exifr', 'https://github.com/MikeKovarik/exifr'],
   ['TensorFlow.js', 'https://github.com/tensorflow/tfjs'],
@@ -63,6 +65,7 @@ export default function PhotoPrivacy() {
   const { t } = useTranslation();
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [problem, setProblem] = useState<'type' | 'size' | 'empty' | null>(null);
+  const [words, setWords] = useState<Run<Words>>(IDLE);
   const [place, setPlace] = useState<Run<PlaceGuess>>(IDLE);
   const [objects, setObjects] = useState<Run<Label[]>>(IDLE);
   const [status, setStatus] = useState('');
@@ -91,6 +94,7 @@ export default function PhotoPrivacy() {
     forget();
     setPhoto(null);
     setProblem(null);
+    setWords(IDLE);
     setPlace(IDLE);
     setObjects(IDLE);
   };
@@ -144,17 +148,17 @@ export default function PhotoPrivacy() {
     }
   };
 
-  const run = async <J extends 'place' | 'objects'>(job: J) => {
+  const run = async (job: 'words' | 'place' | 'objects') => {
     const img = image.current;
     if (!img) return;
     const id = current.current;
-    const set = (job === 'place' ? setPlace : setObjects) as (next: Run<unknown>) => void;
+    const set = { words: setWords, place: setPlace, objects: setObjects }[job] as (next: Run<unknown>) => void;
     const show = (step: Step) => {
       if (id !== current.current) return;
       set({ state: 'busy', step });
-      if (step.name !== 'download') setStatus(job === 'place' ? t(`photo.ai.steps.${step.name}`) : t('photo.objects.busy'));
+      if (step.name !== 'download') setStatus(job === 'objects' ? t('photo.objects.busy') : t(`photo.ai.steps.${step.name}`));
     };
-    show(job === 'place' ? { name: 'download', percent: 0 } : { name: 'start' });
+    show(job === 'objects' ? { name: 'start' } : { name: 'download', percent: 0 });
     try {
       const result = await askAi(job, img, show);
       if (id !== current.current) return;
@@ -166,6 +170,15 @@ export default function PhotoPrivacy() {
       setStatus('');
     }
   };
+
+  /** Signs first: that download is much smaller, and a written name is a stronger clue than a look-alike view. */
+  const locate = async () => {
+    const id = current.current;
+    setPlace(IDLE);
+    await run('words');
+    if (id === current.current) await run('place');
+  };
+  const locating = words.state === 'busy' || place.state === 'busy';
 
   const onDrop = (e: DragEvent) => {
     if (e.defaultPrevented) return; // the chooser inside already took it
@@ -202,6 +215,12 @@ export default function PhotoPrivacy() {
         labels && (labels[0].score < WEAK ? t('photo.reveal.weak') : t('photo.reveal.object', { name: labels[0].name })),
       ].filter((line): line is string => Boolean(line))
     : [];
+  const progress = (step: Step, label: string) => (
+    <>
+      <p className="text-sm">{t(`photo.ai.steps.${step.name}`, { percent: step.name === 'download' ? step.percent : 0 })}</p>
+      <progress className="h-2 w-full accent-[var(--accent)]" aria-label={label} max={100} value={step.name === 'download' ? step.percent : undefined} />
+    </>
+  );
   const failure = (why: 'download' | 'run') => (
     <p role="alert" className="text-sm text-high">
       {t(why === 'download' ? 'photo.ai.failDownload' : 'photo.ai.failRun')}
@@ -298,24 +317,44 @@ export default function PhotoPrivacy() {
                 )}
               </section>
 
-              <Button className="w-full" disabled={!canRun || place.state === 'busy'} aria-describedby="photo-ai-about" onClick={() => void run('place')}>
+              <Button className="w-full" disabled={!canRun || locating} aria-describedby="photo-ai-about" onClick={() => void locate()}>
                 <ScanSearch className="size-4" aria-hidden />
-                {t(place.state === 'failed' ? 'common.retry' : place.state === 'done' ? 'photo.ai.again' : 'photo.ai.button')}
+                {t(place.state === 'failed' || (words.state === 'failed' && !locating) ? 'common.retry' : place.state === 'done' ? 'photo.ai.again' : 'photo.ai.button')}
               </Button>
               <div id="photo-ai-about" className="space-y-1 text-xs text-muted">
                 <p>{t('photo.ai.about')}</p>
                 {place.state !== 'done' && <p>{t('photo.ai.download')}</p>}
               </div>
 
+              {words.state !== 'idle' && (
+                <section className="space-y-3 rounded-xl border border-line bg-surface p-4">
+                  <h2 className="font-semibold">{t('photo.words.title')}</h2>
+                  {words.state === 'busy' && progress(words.step, t('photo.words.title'))}
+                  {words.state === 'failed' && failure(words.why)}
+                  {words.state === 'done' && (
+                    <div aria-live="polite" className="space-y-3">
+                      {words.result.places.map((name) => (
+                        <div key={name}>
+                          <p className="text-sm text-muted">{t('photo.words.place')}</p>
+                          <p className="break-words text-xl font-semibold">{name}</p>
+                          <MapLink query={name} label={t('photo.ai.map')} note={t('photo.ai.mapNote')} />
+                        </div>
+                      ))}
+                      {words.result.places.length > 0 && <p className="text-sm text-muted">{t('photo.words.caution')}</p>}
+                      {words.result.lines.length > 0 ? (
+                        <p className="break-words text-sm">{t('photo.words.read', { words: words.result.lines.join(' · ') })}</p>
+                      ) : (
+                        <p className="text-sm text-muted">{t('photo.words.none')}</p>
+                      )}
+                    </div>
+                  )}
+                </section>
+              )}
+
               {place.state !== 'idle' && (
                 <section className="space-y-3 rounded-xl border border-line bg-surface p-4">
                   <h2 className="font-semibold">{t('photo.ai.title')}</h2>
-                  {place.state === 'busy' && (
-                    <>
-                      <p className="text-sm">{t(`photo.ai.steps.${place.step.name}`, { percent: place.step.name === 'download' ? place.step.percent : 0 })}</p>
-                      <progress className="h-2 w-full accent-[var(--accent)]" aria-label={t('photo.ai.title')} max={100} value={place.step.name === 'download' ? place.step.percent : undefined} />
-                    </>
-                  )}
+                  {place.state === 'busy' && progress(place.step, t('photo.ai.title'))}
                   {place.state === 'failed' && failure(place.why)}
                   {guess && (
                     <div aria-live="polite" className="space-y-3">

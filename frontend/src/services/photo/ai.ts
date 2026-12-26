@@ -1,24 +1,26 @@
 /** The page's side of the picture models: takes pixels from the shown photo, asks the worker, and can stop it. */
 import type { PlaceGuess } from './rank';
+import type { Pixels, Words } from './words';
 
 const SIDE = 224;
 export interface Label {
   name: string;
   score: number;
 }
-export type Step = { name: 'download'; percent: number } | { name: 'start' } | { name: 'full' } | { name: 'centre' };
+export type Step = { name: 'download'; percent: number } | { name: 'start' } | { name: 'full' } | { name: 'centre' } | { name: 'words' };
 interface Results {
+  words: Words;
   place: PlaceGuess;
   objects: Label[];
 }
 export interface Ask {
   id: number;
   job: keyof Results;
-  views: Uint8ClampedArray[];
+  views: Pixels[];
 }
 export type Answer = { id: number; step?: Step; result?: Results[keyof Results]; failed?: 'download' | 'run' };
 
-/** The whole photo squeezed into a square, or the square in its middle. Only these pixels go to the models. */
+/** The whole photo squeezed into a square, or the square in its middle. Only these pixels go to the picture models. */
 function pixels(img: HTMLImageElement, centre: boolean) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = SIDE;
@@ -30,7 +32,21 @@ function pixels(img: HTMLImageElement, centre: boolean) {
   const n = Math.min(w, h);
   if (centre) ctx.drawImage(img, (w - n) / 2, (h - n) / 2, n, n, 0, 0, SIDE, SIDE);
   else ctx.drawImage(img, 0, 0, SIDE, SIDE);
-  return ctx.getImageData(0, 0, SIDE, SIDE).data;
+  return ctx.getImageData(0, 0, SIDE, SIDE);
+}
+
+/** The whole photo in its own shape, no longer than `longest`, with sides that divide by `unit`. Used to read signs. */
+function shaped(img: HTMLImageElement, longest: number, unit: number) {
+  const scale = Math.min(1, longest / Math.max(img.naturalWidth, img.naturalHeight)) / unit;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(img.naturalWidth * scale)) * unit;
+  canvas.height = Math.max(1, Math.round(img.naturalHeight * scale)) * unit;
+  const ctx = canvas.getContext('2d')!;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.fillStyle = 'white';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return ctx.getImageData(0, 0, canvas.width, canvas.height);
 }
 
 let worker: Worker | null = null;
@@ -66,10 +82,10 @@ function open() {
 
 export function askAi<J extends keyof Results>(job: J, img: HTMLImageElement, onStep: (step: Step) => void): Promise<Results[J]> {
   return new Promise((resolve, reject) => {
-    const views = job === 'place' ? [pixels(img, false), pixels(img, true)] : [pixels(img, false)];
+    const views = (job === 'words' ? [shaped(img, 1280, 32), shaped(img, 2048, 2)] : job === 'place' ? [pixels(img, false), pixels(img, true)] : [pixels(img, false)]).map(({ data, width, height }) => ({ data, width, height }));
     worker ??= open();
     const id = ++last;
     waiting.set(id, { onStep, resolve: resolve as (result: never) => void, reject });
-    worker.postMessage({ id, job, views } satisfies Ask, views.map((view) => view.buffer));
+    worker.postMessage({ id, job, views } satisfies Ask, views.map((view) => view.data.buffer));
   });
 }

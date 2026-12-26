@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { identify, mapLink, readTags } from '../src/services/photo/metadata.ts';
 import { guessPlace } from '../src/services/photo/rank.ts';
+import { boxes, placesIn } from '../src/services/photo/words.ts';
 
 type Triple = [number, number, number];
 /** A tiny JPEG (header only) whose EXIF block holds just the GPS tags given. */
@@ -107,6 +108,22 @@ test('knows a file by its bytes', () => {
   assert.equal(identify(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>')), null);
   assert.equal(identify(Buffer.from('\0\0\0\x18ftypavif\0\0\0\0mif1avif\0\0\0\0\0\0\0\0', 'latin1')), null);
   assert.equal(identify(new Uint8Array([0xff, 0xd8])), null);
+});
+
+test('finds only place names that are written out', () => {
+  const known: [string, string][] = [['city', 'Kathmandu, Nepal'], ['city', 'Nice, France'], ['city', 'Lima, Peru'], ['country', 'Nepal'], ['scene', 'a beach']];
+  assert.deepEqual(placesIn(['SALO', 'DE', 'KATHmANDU'], known, []), ['Kathmandu, Nepal']);
+  assert.deepEqual(placesIn(['HOTELKATHMANDU', 'NEPAL'], known, []), ['Kathmandu, Nepal']);
+  assert.deepEqual(placesIn(['HOTELPOKHARAVIEW'], known, ['Pokhara']), ['Pokhara, Nepal']);
+  assert.deepEqual(placesIn(['NICE SALE', 'Climate', 'a beach'], known, ['Pokhara']), []);
+});
+
+test('boxes one line of text', () => {
+  const map = new Float32Array(100 * 40);
+  for (let y = 15; y < 25; y++) map.fill(0.9, y * 100 + 20, y * 100 + 80);
+  const [box, ...rest] = boxes(map, 100, 40);
+  assert.equal(rest.length, 0);
+  assert.ok(Math.abs(box.cx - 50) < 1 && Math.abs(box.cy - 20) < 1 && box.w > 60 && box.h > 10 && Math.abs(box.angle) < 0.01);
 });
 
 test('encodes map searches', () => {

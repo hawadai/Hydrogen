@@ -1,6 +1,5 @@
 /**
- * The picture models, away from the page so it stays responsive. This worker is only ever given small squares of
- * pixels: no file, name, tags or coordinates. It fetches model files from this site and sends nothing out.
+ * The picture models, away from the page so it stays responsive. This worker is only ever given pixels: no file, name, tags or coordinates. It fetches model files from this site and sends nothing out.
  */
 import type { InferenceSession } from 'onnxruntime-web';
 import wasmUrl from '../../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url';
@@ -9,7 +8,10 @@ import type { Answer, Ask, Label, Step } from './ai';
 import clip from './clip-model.json';
 import mobilenetUrl from './data/mobilenet.bin?url';
 import placesUrl from './data/places.bin?url';
+import findUrl from './data/text-find.bin?url';
+import readUrl from './data/text-read.bin?url';
 import { guessPlace, type PlaceGuess } from './rank';
+import { placesIn, readLines, type Pixels, type Words } from './words';
 
 const SIDE = 224;
 const post = (message: Answer) => (postMessage as (m: Answer) => void)(message);
@@ -61,11 +63,56 @@ async function download(onStep: (step: Step) => void) {
   return { model, vectors, names: names as [string, string][] };
 }
 
-async function openClip(onStep: (step: Step) => void) {
-  const [{ model, vectors, names }, ort] = await Promise.all([download(onStep), import('onnxruntime-web/wasm')]);
-  onStep({ name: 'start' });
+async function engine() {
+  const ort = await import('onnxruntime-web/wasm');
   ort.env.wasm.numThreads = 1;
   ort.env.wasm.wasmPaths = { mjs: new URL(wasmLoaderUrl, location.origin).href, wasm: new URL(wasmUrl, location.origin).href };
+  return ort;
+}
+
+async function openReader(onStep: (step: Step) => void) {
+  const files = [findUrl, readUrl].map((url, i) => ({ url, into: new Uint8Array([4745517, 10857958][i]) }));
+  const total = files.reduce((sum, { into }) => sum + into.length, 0);
+  let done = 0;
+  const stop = new AbortController();
+  const onBytes = (count: number) => {
+    const before = Math.floor((done / total) * 100);
+    const percent = Math.floor(((done += count) / total) * 100);
+    if (percent !== before) onStep({ name: 'download', percent });
+  };
+  try {
+    await Promise.all(files.map(({ url, into }) => fetchInto(url, into, stop.signal, onBytes)));
+  } catch (error) {
+    stop.abort();
+    throw new DownloadError(String(error));
+  }
+  onStep({ name: 'start' });
+  const [ort, { default: letters }, { default: places }, { default: nepal }] = await Promise.all([engine(), import('./data/text-letters.json'), import('./data/places.json'), import('./data/nepal-places.json')]);
+  const finder = await ort.InferenceSession.create(files[0].into, { executionProviders: ['wasm'] });
+  const reader = await ort.InferenceSession.create(files[1].into, { executionProviders: ['wasm'] });
+  return async ([small, large]: Pixels[]): Promise<Words> => {
+    const lines = await readLines(small, large, finder, reader, letters, ort.Tensor);
+    return { lines, places: placesIn(lines, places as [string, string][], nepal) };
+  };
+}
+
+let reader: ReturnType<typeof openReader> | null = null;
+async function findWords(views: Pixels[], onStep: (step: Step) => void): Promise<Words> {
+  reader ??= openReader(onStep);
+  let read;
+  try {
+    read = await reader;
+  } catch (error) {
+    reader = null;
+    throw error;
+  }
+  onStep({ name: 'words' });
+  return read(views);
+}
+
+async function openClip(onStep: (step: Step) => void) {
+  const [{ model, vectors, names }, ort] = await Promise.all([download(onStep), engine()]);
+  onStep({ name: 'start' });
   const session: InferenceSession = await ort.InferenceSession.create(model, { executionProviders: ['wasm'] });
 
   /** How alike the picture is to every description in the list. */
@@ -89,7 +136,7 @@ async function openClip(onStep: (step: Step) => void) {
 }
 
 let clipModel: ReturnType<typeof openClip> | null = null;
-async function findPlace([full, centre]: Uint8ClampedArray[], onStep: (step: Step) => void): Promise<PlaceGuess> {
+async function findPlace([full, centre]: Pixels[], onStep: (step: Step) => void): Promise<PlaceGuess> {
   clipModel ??= openClip(onStep);
   let ready;
   try {
@@ -99,9 +146,9 @@ async function findPlace([full, centre]: Uint8ClampedArray[], onStep: (step: Ste
     throw error;
   }
   onStep({ name: 'full' });
-  const a = await ready.compare(full);
+  const a = await ready.compare(full.data);
   onStep({ name: 'centre' });
-  return guessPlace(ready.names, a, await ready.compare(centre));
+  return guessPlace(ready.names, a, await ready.compare(centre.data));
 }
 
 async function openMobileNet() {
@@ -122,7 +169,7 @@ async function openMobileNet() {
 }
 
 let mobileNet: ReturnType<typeof openMobileNet> | null = null;
-async function findObjects([rgba]: Uint8ClampedArray[], onStep: (step: Step) => void): Promise<Label[]> {
+async function findObjects([{ data: rgba }]: Pixels[], onStep: (step: Step) => void): Promise<Label[]> {
   onStep({ name: 'start' });
   mobileNet ??= openMobileNet();
   let ready;
@@ -142,7 +189,7 @@ async function findObjects([rgba]: Uint8ClampedArray[], onStep: (step: Step) => 
 onmessage = async ({ data }: MessageEvent<Ask>) => {
   const onStep = (step: Step) => post({ id: data.id, step });
   try {
-    post({ id: data.id, result: await (data.job === 'place' ? findPlace(data.views, onStep) : findObjects(data.views, onStep)) });
+    post({ id: data.id, result: await { words: findWords, place: findPlace, objects: findObjects }[data.job](data.views, onStep) });
   } catch (error) {
     post({ id: data.id, failed: error instanceof DownloadError ? 'download' : 'run' });
   }
