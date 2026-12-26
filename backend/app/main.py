@@ -15,7 +15,7 @@ from .detectors.media import InvalidImage
 from .detectors.phone import InvalidPhone
 from .detectors.url import InvalidUrl
 from .middleware.security import error, security_middleware
-from .routes import admin, breach, cleanup, community, dashboard, desk, jobs, photo, plans, scan
+from .routes import admin, assistant, breach, cleanup, community, dashboard, desk, jobs, photo, plans, scan
 from .services import dashboard_core, list_updater, removal_registry
 
 log = logging.getLogger("cybersaathi")
@@ -42,7 +42,7 @@ app.middleware("http")(security_middleware)
 # Added last so CORS headers are present on every response, including errors.
 app.add_middleware(
     CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=False,
-    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"], allow_headers=["Content-Type", "Authorization", "X-Plan-Key", "X-Visitor"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"], allow_headers=["Content-Type", "Authorization", "X-Plan-Key", "X-Visitor", "X-Device"],
 )
 
 
@@ -98,3 +98,4 @@ app.include_router(admin.router)
 app.include_router(desk.router)
 app.include_router(jobs.router)
 app.include_router(plans.router)
+app.include_router(assistant.router)

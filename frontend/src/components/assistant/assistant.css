@@ -1,0 +1,537 @@
+/* Cyber Sathi AI. Colours, glass, lines and buttons are the website's own, so it follows the theme people chose.
+   Only the pane blurs what is behind it; boxes on it are plain see-through, so phones stay fast. */
+.sathi {
+  --s-orange: #b0430a;
+  --s-edge: rgb(255 255 255 / 0.85);
+  --s-veil: rgb(12 30 34 / 0.2);
+  /* gloss: light from the top left, and the chosen theme's colours glowing through the glass */
+  --s-gloss:
+    linear-gradient(155deg, rgb(255 255 255 / 0.55), transparent 34%),
+    radial-gradient(110% 80% at 0 0, color-mix(in srgb, var(--accent) 13%, transparent), transparent 65%),
+    radial-gradient(90% 70% at 100% 100%, color-mix(in srgb, var(--mesh-2) 34%, transparent), transparent 70%);
+  --s-pane: rgb(255 255 255 / 0.36);
+  --s-tile: rgb(255 255 255 / 0.42);
+  --s-red: rgb(255 226 226 / 0.62);
+  --s-red-on: rgb(255 210 210 / 0.8);
+  --high: #ab1717;
+  --s-blur: blur(12px) saturate(1.15) brightness(1.03);
+  --s-shadow: 0 28px 64px -28px rgb(12 30 34 / 0.45), 0 2px 10px -4px rgb(12 30 34 / 0.12);
+}
+[data-theme='dark'] .sathi {
+  --s-orange: #fb923c;
+  --s-edge: rgb(255 255 255 / 0.24);
+  --s-veil: rgb(0 0 0 / 0.36);
+  --s-gloss:
+    linear-gradient(155deg, rgb(255 255 255 / 0.1), transparent 30%),
+    radial-gradient(110% 80% at 0 0, color-mix(in srgb, var(--accent) 17%, transparent), transparent 65%),
+    radial-gradient(90% 70% at 100% 100%, color-mix(in srgb, var(--mesh-2) 30%, transparent), transparent 70%);
+  --s-pane: rgb(8 14 16 / 0.24);
+  --s-tile: rgb(255 255 255 / 0.075);
+  --s-red: rgb(110 14 26 / 0.42);
+  --s-red-on: rgb(130 18 32 / 0.6);
+  /* clear glass, only darker: what is behind stays visible, and a bright picture cannot drown white text */
+  --s-blur: blur(12px) saturate(1.35) brightness(0.55);
+  --s-shadow: 0 28px 64px -24px rgb(0 0 0 / 0.8);
+}
+
+/* ---------- the round button ---------- */
+.sathi-dock {
+  --gap: 1rem;
+  --size: 3.5rem;
+  --base: calc(1rem + env(safe-area-inset-bottom, 0px));
+  position: fixed;
+  right: calc(var(--gap) + env(safe-area-inset-right, 0px));
+  bottom: var(--base);
+  z-index: 40;
+}
+html:has(.tab-bar) .sathi-dock {
+  --base: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+}
+/* The place to press stays still; only what is drawn on it floats. */
+.sathi-button {
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.sathi-body {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  color: var(--fg);
+  border: 1px solid var(--line);
+  background: var(--glass);
+  backdrop-filter: blur(8px) saturate(1.4);
+  box-shadow: var(--s-shadow), inset 0 1px 0 var(--s-edge);
+  transition: scale 0.2s var(--ease-out);
+  animation: sathi-float 5s ease-in-out infinite;
+}
+/* a light in the theme's colour that slowly goes round the edge */
+.sathi-body::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: 50%;
+  background: conic-gradient(transparent 10%, var(--accent) 45%, transparent 55%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: sathi-turn 7s linear infinite;
+}
+.sathi-button:active {
+  opacity: 1;
+}
+.sathi-button:active > .sathi-body {
+  scale: 0.94;
+}
+.sathi-button[aria-expanded='true'] > .sathi-body,
+.sathi-button[aria-expanded='true'] > .sathi-body::before {
+  animation-play-state: paused;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sathi-button:hover > .sathi-body {
+    scale: 1.04;
+  }
+  .sathi-button:hover > .sathi-body::before {
+    animation-duration: 3s;
+  }
+}
+.sathi-dot {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  background: var(--accent);
+}
+.sathi-dot::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: sathi-ping 2.4s ease-out infinite;
+}
+.sathi-hello {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--size) + 0.9rem);
+  width: max-content;
+  max-width: min(17rem, calc(100vw - 2rem));
+  border: 1px solid var(--line);
+  background: var(--glass);
+  backdrop-filter: var(--s-blur);
+  box-shadow: var(--s-shadow), inset 0 1px 0 var(--s-edge);
+  animation: sathi-in 0.35s 0.1s var(--ease-out) both;
+}
+
+/* ---------- the panel ---------- */
+.sathi-panel {
+  position: fixed;
+  z-index: 45;
+  right: 1.5rem;
+  bottom: 6.5rem;
+  display: flex;
+  flex-direction: column;
+  width: 26.25rem;
+  height: min(40.625rem, calc(100dvh - 8rem));
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  color: var(--fg);
+  background: var(--s-gloss), var(--s-pane);
+  backdrop-filter: var(--s-blur);
+  box-shadow: var(--s-shadow), inset 0 1px 0 var(--s-edge);
+  transform-origin: calc(100% - 2rem) 100%;
+  /* closed. Transitions, so pressing the button halfway turns it round from where it is. */
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.94;
+  translate: 0 1rem;
+  transition: opacity 0.16s var(--ease-out), scale 0.16s var(--ease-out), translate 0.16s var(--ease-out), visibility 0s 0.16s;
+}
+.sathi-panel[data-open='true'] {
+  visibility: visible;
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+  transition: opacity 0.22s var(--ease-out), scale 0.36s var(--ease-out), translate 0.36s var(--ease-out), visibility 0s;
+  @starting-style {
+    opacity: 0;
+    scale: 0.86;
+    translate: 0 1.5rem;
+  }
+}
+/* the boxes on the pane let it through, as inside the site's other glass cards */
+.sathi.sathi-panel {
+  --card: var(--s-tile);
+  --surface: var(--s-tile);
+  --raised: var(--glass-raised);
+}
+.sathi-tile {
+  background: var(--s-tile);
+  transition: background-color 0.15s;
+}
+@media (hover: hover) {
+  .sathi-tile:hover,
+  .sathi-menu > button:hover {
+    background: var(--glass-raised);
+  }
+}
+/* opens from the plus */
+.sathi-menu {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  bottom: calc(100% + 0.5rem);
+  min-width: 15rem;
+  padding: 0.375rem;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--glass-solid);
+  box-shadow: var(--s-shadow);
+  transform-origin: 1rem 100%;
+  transition: opacity 0.14s var(--ease-out), scale 0.14s var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+.sathi-menu > button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+/* red words on see-through glass need to be a little lighter */
+[data-theme='dark'] .sathi.sathi-panel {
+  --high: #fecaca;
+}
+.sathi-panel > .sathi-list {
+  mask-image: linear-gradient(transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
+}
+.sathi-panel :is(option, optgroup) {
+  color: var(--fg);
+  background: var(--bg);
+}
+/* the bar that stays in place while the voice words scroll under it */
+.sathi-bar {
+  background: color-mix(in srgb, var(--glass-solid) 70%, transparent);
+  backdrop-filter: blur(14px);
+}
+.sathi dialog {
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--line));
+  width: min(23rem, calc(100vw - 2rem));
+  background: var(--s-gloss), var(--s-pane);
+  backdrop-filter: blur(12px) saturate(1.3);
+  box-shadow: var(--s-shadow), inset 0 1px 0 var(--s-edge);
+}
+/* the page stays visible behind a pop-up, or there would be nothing to see through the glass */
+.sathi dialog::backdrop {
+  background: var(--s-veil);
+  backdrop-filter: blur(2px);
+}
+.sathi dialog button.border {
+  background-color: var(--glass-surface);
+  box-shadow: inset 0 1px 0 var(--s-edge);
+}
+@media (width < 64rem) {
+  html:has(.tab-bar) .sathi-panel {
+    bottom: 9rem;
+    height: min(40.625rem, calc(100dvh - 10.5rem));
+  }
+}
+@media (width >= 64rem) {
+  .sathi-dock {
+    --gap: 1.5rem;
+    --size: 4rem;
+  }
+  .sathi-dock,
+  html:has(.tab-bar) .sathi-dock {
+    --base: 1.5rem;
+  }
+}
+/* phones, and phones held sideways: the whole screen, minus the keyboard */
+@media (width < 40rem) or (height < 32rem) {
+  .sathi-panel,
+  html:has(.tab-bar) .sathi-panel {
+    top: calc(var(--seen-top, 0px) + 0.375rem);
+    left: 0.375rem;
+    right: 0.375rem;
+    bottom: auto;
+    width: auto;
+    height: calc(var(--seen, 100dvh) - 0.75rem);
+  }
+  /* out of sight behind the glass, but still able to take the focus back */
+  html:has(.sathi-panel[data-open='true']) .sathi-dock {
+    opacity: 0;
+  }
+  html:has(.sathi-panel[data-open='true']) {
+    overflow: hidden;
+  }
+  .sathi-foot {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  }
+  .sathi-head {
+    padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
+  }
+}
+@media (prefers-reduced-transparency: reduce) or (prefers-contrast: more) {
+  .sathi.sathi-panel {
+    --card: var(--glass-solid);
+    --surface: var(--glass-solid);
+    --raised: color-mix(in srgb, var(--fg) 10%, var(--glass-solid));
+  }
+  .sathi-panel,
+  .sathi-body,
+  .sathi-hello,
+  .sathi-bar,
+  .sathi-menu,
+  .sathi dialog {
+    background: var(--glass-solid);
+    backdrop-filter: none;
+  }
+}
+/* Chrome and Edge on computers can also bend what is behind the button, like a real lens (see Lens in Launcher). */
+.sathi-dock[data-lens] .sathi-body {
+  backdrop-filter: url('#sathi-lens') blur(2px) saturate(1.4);
+}
+.sathi-head {
+  position: relative;
+}
+.sathi-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.sathi-icon:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+@media (pointer: coarse) {
+  .sathi-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+@media (hover: hover) {
+  .sathi-icon:not(:disabled, .sathi-red):hover {
+    background: var(--raised);
+  }
+}
+/* the smallest phones: everything in the header still fits */
+@media (width < 23rem) {
+  .sathi-head .sathi-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+.sathi-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sathi-scroll::-webkit-scrollbar {
+  width: 0.625rem;
+}
+.sathi-scroll::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--fg) 26%, transparent) content-box;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .sathi-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--fg) 26%, transparent) transparent;
+  }
+}
+.sathi-turn {
+  animation: sathi-in 0.28s var(--ease-out) both;
+}
+/* the same quiet red the site uses for warnings */
+.sathi-red {
+  color: var(--high);
+  background: var(--s-red);
+  transition: background-color 0.15s;
+}
+@media (hover: hover) {
+  .sathi-red:hover {
+    background: var(--s-red-on);
+  }
+}
+.sathi-wave > i {
+  display: block;
+  width: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleY(0.18);
+}
+.sathi-typing > i {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: sathi-typing 1.2s ease-in-out infinite;
+}
+.sathi-typing > i:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.sathi-typing > i:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+/* ---------- the voice orb ---------- */
+.sathi-orb {
+  --level: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(11rem, 24dvh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.sathi-orb > span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.sathi-orb > .ring {
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  transform: scale(calc(1 + var(--level) * var(--reach)));
+  opacity: calc(0.25 + var(--level) * 0.75);
+}
+.sathi-orb > .core {
+  inset: 12%;
+  background:
+    radial-gradient(circle at 32% 26%, var(--mesh-4), transparent 46%),
+    radial-gradient(circle at 74% 76%, var(--mesh-2), transparent 62%),
+    var(--accent);
+  box-shadow: 0 0 calc(1.5rem + var(--level) * 3rem) color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.4);
+  transform: scale(calc(1 + var(--level) * 0.1));
+  animation: sathi-breathe 4s ease-in-out infinite;
+}
+.sathi-orb[data-state='thinking'] > .core {
+  animation: sathi-turn 2.2s linear infinite;
+}
+.sathi-eyes {
+  transform-origin: 32px 30.600px;
+  animation: sathi-blink 5.5s infinite;
+}
+.sathi-antenna {
+  animation: sathi-pulse 2.4s ease-in-out infinite;
+}
+@keyframes sathi-float {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes sathi-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes sathi-ping {
+  from {
+    opacity: 0.6;
+    scale: 1;
+  }
+  70%,
+  to {
+    opacity: 0;
+    scale: 2.1;
+  }
+}
+@keyframes sathi-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes sathi-typing {
+  0%,
+  60%,
+  to {
+    transform: none;
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+@keyframes sathi-breathe {
+  50% {
+    scale: 1.035;
+  }
+}
+@keyframes sathi-blink {
+  0%,
+  94%,
+  to {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.12);
+  }
+}
+@keyframes sathi-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sathi-body,
+  .sathi-body::before,
+  .sathi-dot::after,
+  .sathi-eyes,
+  .sathi-antenna,
+  .sathi-orb > .core,
+  .sathi-orb[data-state='thinking'] > .core {
+    animation: none;
+  }
+  .sathi-dot::after {
+    display: none;
+  }
+  .sathi-panel {
+    scale: 1;
+    translate: 0 0;
+    @starting-style {
+      scale: 1;
+      translate: 0 0;
+    }
+  }
+  .sathi-turn,
+  .sathi-hello {
+    animation-name: fade;
+  }
+  .sathi-typing > i {
+    animation-name: sathi-pulse;
+  }
+  .sathi-orb > .ring,
+  .sathi-orb > .core {
+    transform: none;
+  }
+}
+@media print {
+  .sathi-dock,
+  .sathi-panel {
+    display: none;
+  }
+}

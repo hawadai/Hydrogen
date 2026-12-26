@@ -239,17 +239,17 @@ def shrink(data: bytes) -> bytes:
     return out.getvalue()
 
 
-async def _ask(model: str, body: dict, shape: type[BaseModel]) -> BaseModel:
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+async def ask_model(model: str, body: dict, shape: type[BaseModel], timeout: float = 18.0) -> BaseModel:
+    url = f"{settings.gemini_url}/models/{model}:generateContent"
     try:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(18.0, connect=5.0)) as client:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=5.0)) as client:
             # Key goes in a header so it never appears in URLs or logs.
             response = await client.post(url, json=body, headers={"x-goog-api-key": settings.gemini_api_key})
     except httpx.HTTPError as exc:
-        log.warning("Photo AI %s unavailable: %s", model, type(exc).__name__)
+        log.warning("Google AI %s unavailable: %s", model, type(exc).__name__)
         raise ServiceProblem("full" if isinstance(exc, httpx.ReadTimeout) else "down") from None
     if response.status_code != 200:
-        log.warning("Photo AI %s refused: %s", model, response.status_code)
+        log.warning("Google AI %s refused: %s", model, response.status_code)
         if response.status_code in (401, 403) or (response.status_code == 400 and "API_KEY_INVALID" in response.text):
             raise ServiceProblem("key")
         raise ServiceProblem({429: "busy", 503: "full"}.get(response.status_code, "down"))
@@ -257,7 +257,7 @@ async def _ask(model: str, body: dict, shape: type[BaseModel]) -> BaseModel:
         parts = response.json()["candidates"][0]["content"]["parts"]
         return shape.model_validate_json("".join(part.get("text", "") for part in parts if not part.get("thought")))
     except (KeyError, IndexError, TypeError, ValueError, ValidationError) as exc:
-        log.warning("Photo AI %s gave no usable answer: %s", model, type(exc).__name__)
+        log.warning("Google AI %s gave no usable answer: %s", model, type(exc).__name__)
         raise ServiceProblem("down") from None
 
 
@@ -275,7 +275,7 @@ async def _look(picture: bytes | None, lang: str, system: str, question: str, sc
     problem = ServiceProblem("down")
     for model in dict.fromkeys((FAST_MODEL, settings.gemini_model, LAST_MODEL)):
         try:
-            return await _ask(model, body, shape)
+            return await ask_model(model, body, shape)
         except ServiceProblem as exc:
             if exc.why == "key":  # the others would refuse it too
                 raise

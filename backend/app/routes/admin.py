@@ -14,6 +14,7 @@ from ..database import get_db
 from ..models import ScamReport, utcnow
 from ..models.dashboard import (AdminSession, AdminUser, Brand, Correction, DeskCase, Evidence, ExternalItem, ImportLog, MessagePattern,
                                 ModerationLog, ReportDetail, ScamCategory, Source, SourceState, Warning_)
+from ..models.assistant import AssistantFeedback
 from ..models.plans import PlanKey
 from ..schemas import PROVINCES, RowId
 from ..schemas.dashboard import (ArticleIn, BrandIn, CategoryIn, Credentials, ImportIn, PasswordIn, PatternPatch, ReportPatch, SetupIn,
@@ -112,6 +113,9 @@ def overview(user: AdminUser = staff, db: Session = Depends(get_db)):
     if user.role == "admin":
         result["plans"] = dict(db.execute(select(PlanKey.plan, func.count()).where(PlanKey.plan != "free", PlanKey.expires_at > now)
                                           .group_by(PlanKey.plan)).all())
+    marks = db.execute(select(func.sum(AssistantFeedback.helpful), func.sum(AssistantFeedback.unhelpful))
+                       .where(AssistantFeedback.day >= stats.today() - timedelta(days=30))).one()
+    result["assistant"] = {"helpful": marks[0] or 0, "unhelpful": marks[1] or 0}
     return result
 
 

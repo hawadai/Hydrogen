@@ -5,6 +5,7 @@ import { ErrorState } from './components/ui/feedback';
 import { SoftGlow } from './components/landing/GlassLight';
 import { AppProvider, useApp } from './context/AppContext';
 import i18n from './locales';
+import { Launcher } from './components/assistant/Launcher';
 import { AppRoutes } from './routes';
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -34,6 +35,7 @@ export default function App() {
           <Background />
           <BrowserRouter>
             <AppRoutes />
+            <Launcher />
           </BrowserRouter>
         </AppProvider>
       </MotionConfig>

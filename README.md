@@ -94,6 +94,23 @@ Without `ESEWA_PRODUCT_CODE` the checkout is a labelled demo that takes no money
 `ESEWA_PRODUCT_CODE` and `ESEWA_SECRET_KEY` from an eSewa merchant account. Before charging anyone, check that every outside service below
 allows paid use: XposedOrNot's free access does not.
 
+## Cyber Sathi AI
+
+The round button on every page opens an assistant in Nepali and English (Romanized Nepali is understood). It needs `GEMINI_API_KEY`;
+without it, or offline, the emergency steps, official contacts and guides still work and the chat says it is off.
+
+- **Free:** 6 finished answers a day, counted in the database and reset at midnight in Nepal. A failed answer is not counted, and a
+  resent message keeps its id so it is not counted twice. **Standard:** no daily limit, voice in and out, screenshots, complaint drafts,
+  request tracker, safety score, saved chats by consent. **Premium:** hands-free voice conversation, two more voices, PDF report, 7-day
+  plan, score history. Every paid route checks the plan on the server (`FEATURES` in `backend/app/services/assistant.py`).
+- There are no accounts, so free messages are tied to the browser name, the kind of device and the network. Two identical phones on one
+  Wi-Fi can share the same six, and one person's phone and laptop are counted apart.
+- Passwords, codes, numbers, emails and full links are taken out of text before it goes to Google. Phone numbers and links the AI writes
+  are removed unless they are on the checked list. The AI alone can never say "critical", and never lowers the site's own warning.
+- Nepali speech uses Google's text-to-speech, which supports Nepali. If it is unavailable, a Nepali voice on the device is used, never a
+  Hindi one; otherwise the answer stays as text.
+- Google's free tier has daily limits for the whole site and may use what is sent to improve its products.
+
 ## Privacy Cleanup
 
 After a breach check: exposure severity, a security checklist, guided removal requests, a letter
@@ -201,7 +218,8 @@ All settings are in [backend/.env.example](backend/.env.example) and
 
 | Variable | Effect |
 |---|---|
-| `GEMINI_API_KEY` | Adds AI explanations, second opinions on messages and the online checks in the Photo Privacy Scanner, each only when the visitor asks. Free key: [AI Studio](https://aistudio.google.com/apikey) |
+| `GEMINI_API_KEY` | Turns on Cyber Sathi AI. Adds AI explanations, second opinions on messages and the online checks in the Photo Privacy Scanner, each only when the visitor asks. Free key: [AI Studio](https://aistudio.google.com/apikey) |
+| `FREE_DAILY_MESSAGES` | Cyber Sathi AI answers a day on the free plan (6) |
 | `SAFE_BROWSING_API_KEY` | Adds Google Safe Browsing to the online link checks. Enable the Safe Browsing API in Google Cloud first |
 
 Without them the local rule engine does all the analysis. **Neither integration has been

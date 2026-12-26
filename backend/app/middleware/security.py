@@ -12,7 +12,8 @@ MAX_JSON_BODY = 128 * 1024
 MAX_EML_BODY = 3 * 1024 * 1024    # a 2 MB email file plus multipart overhead
 UPLOAD_LIMITS = {"/api/scan/media": MAX_BODY, "/api/scan/qr/image": MAX_BODY, "/api/scan/email/file": MAX_EML_BODY,
                  "/api/scan/screenshot": 5 * 1024 * 1024, "/api/photo/locate": 4 * 1024 * 1024, "/api/photo/profile": 4 * 1024 * 1024,
-                 "/api/dashboard/report": 4 * 1024 * 1024}
+                 "/api/dashboard/report": 4 * 1024 * 1024, "/api/assistant/check": 5 * 1024 * 1024,
+                 "/api/assistant/listen": 3 * 1024 * 1024}
 WINDOW = 60.0
 
 
@@ -82,6 +83,8 @@ async def security_middleware(request: Request, call_next):
             allowed = limiter.allow(f"family:{ip}", 60, 600)  # apart from orders, so adding people never blocks a payment
         elif path.startswith("/api/plans/") and request.method == "POST":
             allowed = limiter.allow(f"plans:{ip}", 20, 600)
+        elif path.startswith("/api/assistant/") and request.method != "GET":
+            allowed = limiter.allow(f"assistant:{ip}", 60)  # a shared address; each plan has its own, lower pause as well
         elif path in ("/api/photo/locate", "/api/photo/profile"):
             allowed = limiter.allow(f"locate:{ip}", 10, 600)  # each one uses the shared free allowance
         elif path == "/api/photo/address":

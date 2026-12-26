@@ -39,9 +39,11 @@ class Settings:
         self.gemini_api_key = os.getenv("GEMINI_API_KEY", "").strip()
         self.gemini_model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
         self.gemini_fast_model = "gemini-3.5-flash-lite"  # answers when the bigger ones are overloaded
+        self.gemini_url = os.getenv("GEMINI_API_URL", "https://generativelanguage.googleapis.com/v1beta").rstrip("/")
         self.safe_browsing_key = os.getenv("SAFE_BROWSING_API_KEY", "").strip()
         # Plans. Without a merchant code the checkout is a labelled demo and no money is taken.
         self.free_daily_checks = int(os.getenv("FREE_DAILY_CHECKS", "10"))
+        self.free_daily_messages = int(os.getenv("FREE_DAILY_MESSAGES", "6"))  # Cyber Sathi AI; paid plans have no daily limit
         self.standard_daily_checks = int(os.getenv("STANDARD_DAILY_CHECKS", "50"))
         self.esewa_code = os.getenv("ESEWA_PRODUCT_CODE", "").strip()
         self.esewa_secret = os.getenv("ESEWA_SECRET_KEY", "").strip()

@@ -15,6 +15,7 @@ export function AdminHome({ overview, open }: { overview: Row; open: (tab: strin
     ['Approved', overview.reports.approved ?? 0],
     ['Verified', overview.verified],
     ['Active warnings', overview.warnings],
+    ...(overview.assistant ? [['Assistant answers marked helpful, 30 days', overview.assistant.helpful], ['Marked not helpful', overview.assistant.unhelpful]] : []),
     ...(plans ? [['Active Standard plans', plans.standard ?? 0], ['Active Premium plans', plans.premium ?? 0]] : []),
   ];
   return (

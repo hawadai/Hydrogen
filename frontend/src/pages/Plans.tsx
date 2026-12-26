@@ -16,9 +16,9 @@ const PLANS: PlanName[] = ['free', 'standard', 'premium'];
 /** What each plan includes, in the order of `plans.features`. A number of checks is filled in from the server.
  * A feature past the end of a list is not mentioned on that plan at all: Free says nothing about family sharing. */
 const HAS: Record<PlanName, boolean[]> = {
-  free: [true, true, true, false, false, false],
-  standard: [true, true, true, true, true, true, false],
-  premium: [true, true, true, true, true, true, true],
+  free: [true, true, true, true, false, false, false, false],
+  standard: [true, true, true, true, true, true, true, true, false, false],
+  premium: [true, true, true, true, true, true, true, true, true, true],
 };
 
 function KeyCard({ plan }: { plan: PlanInfo }) {

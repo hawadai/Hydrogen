@@ -13,7 +13,7 @@ export default function Settings() {
   const [online, setOnline] = useState(askOnline);
 
   const erase = () => {
-    ['cs.history', 'cs.historyOn', 'cs.academy', 'cs.lang', 'cs.look', 'cs.colour', 'cs.back', 'cs.theme', 'cs.visitor', ONLINE_KEY].forEach((key) => localStorage.removeItem(key));
+    ['cs.history', 'cs.historyOn', 'cs.academy', 'cs.lang', 'cs.look', 'cs.colour', 'cs.back', 'cs.theme', 'cs.visitor', 'cs.ai', 'cs.aiHello', 'cs.aiMic', ONLINE_KEY].forEach((key) => localStorage.removeItem(key));
     setHistoryEnabled(false);
     setOnline(true);
     setConfirm(false);
