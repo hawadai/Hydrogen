@@ -72,7 +72,7 @@ async def security_middleware(request: Request, call_next):
             allowed = limiter.allow(f"{path}:{ip}", 5, 600)
         elif path in ("/api/admin/login", "/api/admin/setup", "/api/admin/password"):
             allowed = limiter.allow(f"login:{ip}", 10, 600)
-        elif path.startswith(("/api/dashboard/", "/api/admin/")):
+        elif path.startswith(("/api/dashboard/", "/api/admin/", "/api/desk/")):
             allowed = limiter.allow(f"dashboard:{ip}", 240)
         elif path.startswith("/api/cleanup/"):
             allowed = limiter.allow(f"cleanup:{ip}", 90)

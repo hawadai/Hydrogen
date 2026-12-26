@@ -21,6 +21,7 @@ const Emergency = lazy(() => import('../pages/Emergency'));
 const Academy = lazy(() => import('../pages/Academy'));
 const ScamDashboard = lazy(() => import('../pages/ScamDashboard'));
 const Admin = lazy(() => import('../pages/Admin'));
+const Desk = lazy(() => import('../pages/Desk'));
 const History = lazy(() => import('../pages/History'));
 const Settings = lazy(() => import('../pages/Settings'));
 const About = lazy(() => import('../pages/About'));
@@ -32,6 +33,8 @@ export function AppRoutes() {
     <Suspense fallback={<SkeletonLoader className="p-8" lines={6} />}>
       <Routes>
         <Route path="/" element={<Landing />} />
+        {/* Looks like a site of its own, so it is outside the layout. Linked from the admin area only. */}
+        <Route path="/demo-desk" element={<Desk />} />
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           {/* Switched off for now. The pages are still in ../pages; restore them here and in layout/tools.ts. */}

@@ -80,12 +80,19 @@ def bearer(request: Request) -> str:
     return header[7:] if header.startswith("Bearer ") else ""
 
 
-def moderator(request: Request, db: Session = Depends(get_db)) -> AdminUser:
-    """Any signed-in staff member."""
+def signed_in(request: Request, db: Session = Depends(get_db)) -> AdminUser:
+    """Anyone with an account, including officers of the demonstration desk."""
     session = db.get(AdminSession, keyed_hash(f"admin:{bearer(request)}"))
     user = db.get(AdminUser, session.user_id) if session and session.expires_at > utcnow() else None
     if not user or not user.active:
         raise HTTPException(401, "Please sign in.")
+    return user
+
+
+def moderator(user: AdminUser = Depends(signed_in)) -> AdminUser:
+    """The CyberSaathi team. Desk officers cannot open anything in the admin area."""
+    if user.role not in ("admin", "moderator"):
+        raise HTTPException(403, "This account is only for the demonstration case desk.")
     return user
 
 

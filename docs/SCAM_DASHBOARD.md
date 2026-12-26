@@ -66,6 +66,13 @@ Every new report is private and marked unconfirmed. Open `/admin` (link at the b
 - **My password**: change your own. If the only administrator forgets theirs, run `python admin_user.py <name>` in
   `backend` with the live `DATABASE_URL`.
 
+## Demonstration case desk
+
+`/demo-desk` looks like a site of its own and shows how a police cyber unit could receive reports. It uses a made-up name
+and says on every screen that it is not Nepal Police. Keep it that way: a copy of a real police site would mislead people.
+Every new report appears there and in `/admin` at once; rejecting it removes it from the desk. Officers see the redacted
+text, not the screenshot. Add an account under Staff accounts with the role "demo desk officer"; it cannot open `/admin`.
+
 ## Sources
 
 A source shows as connected only after a successful fetch.

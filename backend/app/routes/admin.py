@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import ScamReport, utcnow
-from ..models.dashboard import (AdminSession, AdminUser, Brand, Correction, Evidence, ExternalItem, ImportLog, MessagePattern,
+from ..models.dashboard import (AdminSession, AdminUser, Brand, Correction, DeskCase, Evidence, ExternalItem, ImportLog, MessagePattern,
                                 ModerationLog, ReportDetail, ScamCategory, Source, SourceState, Warning_)
 from ..models.plans import PlanKey
 from ..schemas import PROVINCES, RowId
@@ -25,7 +25,7 @@ from ..utils.privacy import keyed_hash, redact
 from .dashboard import iso, warning_view
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
-staff, boss = Depends(auth.moderator), Depends(auth.admin)
+staff, boss, anyone = Depends(auth.moderator), Depends(auth.admin), Depends(auth.signed_in)
 
 
 def need(db: Session, model, key):
@@ -71,14 +71,14 @@ def login(body: Credentials, db: Session = Depends(get_db)):
 
 
 @router.post("/logout")
-def logout(request: Request, user: AdminUser = staff, db: Session = Depends(get_db)):
+def logout(request: Request, user: AdminUser = anyone, db: Session = Depends(get_db)):
     db.execute(delete(AdminSession).where(AdminSession.token_hash == keyed_hash(f"admin:{auth.bearer(request)}")))
     db.commit()
     return {"success": True}
 
 
 @router.post("/password")
-def change_password(body: PasswordIn, request: Request, user: AdminUser = staff, db: Session = Depends(get_db)):
+def change_password(body: PasswordIn, request: Request, user: AdminUser = anyone, db: Session = Depends(get_db)):
     """Changes the signed-in person's own password and signs out their other devices."""
     if not auth.login_allowed(db, user, body.current):
         raise HTTPException(403, "The current password is wrong, or the account is locked for a few minutes.")
@@ -128,6 +128,7 @@ def reports(moderation: str = "pending", q: str = Query("", max_length=80), offs
         conditions.append(match)
     total = db.scalar(report_rows(func.count()).where(*conditions)) or 0
     rows = db.execute(report_rows(ScamReport, ReportDetail).where(*conditions).order_by(ScamReport.id.desc()).offset(offset).limit(20)).all()
+    desk = dict(db.execute(select(DeskCase.report_id, DeskCase.status).where(DeskCase.report_id.in_([r.id for r, _ in rows]))).all())
     with_evidence = set(db.scalars(select(Evidence.report_id).where(Evidence.report_id.in_([r.id for r, _ in rows]))))
     return {"success": True, "total": total, "items": [
         {"id": r.id, "category": r.scam_category, "description": r.sanitized_description, "province": r.province,
@@ -137,7 +138,7 @@ def reports(moderation: str = "pending", q: str = Query("", max_length=80), offs
          "brand": d.brand if d else None, "amount_npr": d.amount_npr if d else None, "risk": d.risk_level if d else None,
          "incident_date": d.incident_date if d else None, "public_summary": d.public_summary if d else None,
          "duplicate_of": d.duplicate_of if d else None, "source_type": d.source_type if d else "community",
-         "evidence": r.id in with_evidence}
+         "evidence": r.id in with_evidence, "desk": desk.get(r.id, "new")}
         for r, d in rows]}
 
 
@@ -183,6 +184,7 @@ def remove_report(report_id: RowId, user: AdminUser = boss, db: Session = Depend
     """Permanent removal, for correction and deletion requests."""
     need(db, ScamReport, report_id)
     db.execute(delete(Evidence).where(Evidence.report_id == report_id))
+    db.execute(delete(DeskCase).where(DeskCase.report_id == report_id))
     db.execute(delete(ReportDetail).where(ReportDetail.report_id == report_id))
     db.execute(delete(ScamReport).where(ScamReport.id == report_id))
     return done(db, user, "delete_report", report_id)

@@ -13,9 +13,10 @@ import { getPlanKey, openCheckout, orderIn, plansApi, setPlanKey, type PaidPlan,
 import { downloadText } from '../utils/storage';
 
 const PLANS: PlanName[] = ['free', 'standard', 'premium'];
-/** What each plan includes, in the order of `plans.features`. A number of checks is filled in from the server. */
+/** What each plan includes, in the order of `plans.features`. A number of checks is filled in from the server.
+ * A feature past the end of a list is not mentioned on that plan at all: Free says nothing about family sharing. */
 const HAS: Record<PlanName, boolean[]> = {
-  free: [true, true, true, false, false, false, false],
+  free: [true, true, true, false, false, false],
   standard: [true, true, true, true, true, true, false],
   premium: [true, true, true, true, true, true, true],
 };
@@ -194,7 +195,7 @@ export default function Plans() {
                       <Check className="mt-0.5 size-4 shrink-0 text-low" aria-hidden />
                       {limit === null ? t('plans.unlimited') : t('plans.daily', { limit: number(limit) })}
                     </li>
-                    {features.map((feature, i) => (
+                    {features.slice(0, HAS[name].length).map((feature, i) => (
                       <li key={feature} className={cx('flex gap-2', !HAS[name][i] && 'text-muted')}>
                         {HAS[name][i] ? <Check className="mt-0.5 size-4 shrink-0 text-low" aria-hidden /> : <Minus className="mt-0.5 size-4 shrink-0" aria-hidden />}
                         <span>{!HAS[name][i] && <span className="sr-only">{t('plans.not')} </span>}{feature}</span>

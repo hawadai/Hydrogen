@@ -1,5 +1,6 @@
 /** Moderator and administrator panel (English only). */
 import axios from 'axios';
+import { ExternalLink } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AdminHome } from '../components/admin/AdminHome';
@@ -31,6 +32,7 @@ function SignIn() {
     try {
       if (setup) await call('post', 'setup', form);
       const result = await call<Row>('post', 'login', { username: form.username, password: form.password });
+      if (result.role === 'officer') return setError('This account is for the demonstration case desk. Open /demo-desk to use it.');
       setToken(result.token);
     } catch (err) {
       setError(errorMessage(err));
@@ -328,11 +330,11 @@ function Users({ me }: { me: string }) {
   const [form, setForm] = useState({ username: '', password: '', role: 'moderator' });
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted">A <strong className="text-fg">moderator</strong> can review reports, messages and warnings. An <strong className="text-fg">admin</strong> can also delete reports and manage staff accounts, sources and categories.</p>
+      <p className="text-sm text-muted">A <strong className="text-fg">moderator</strong> can review reports, messages and warnings. An <strong className="text-fg">admin</strong> can also delete reports and manage staff accounts, sources and categories. A <strong className="text-fg">demo desk officer</strong> can open only the demonstration case desk.</p>
       <form onSubmit={async (e) => { e.preventDefault(); if (await act('post', 'users', form, 'Account created')) setForm({ username: '', password: '', role: 'moderator' }); }} className="grid items-end gap-2 sm:grid-cols-4">
         <Input label="User name" autoComplete="off" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />
         <Input label="Password (12 or more)" type="password" autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-        <Select label="Role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} options={toOptions(['moderator', 'admin'])} />
+        <Select label="Role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} options={[...toOptions(['moderator', 'admin']), { value: 'officer', label: 'demo desk officer' }]} />
         <Button type="submit">Add account</Button>
       </form>
       <ul className="space-y-2">
@@ -343,7 +345,7 @@ function Users({ me }: { me: string }) {
               <>
                 <div className="flex flex-wrap gap-2">
                   <Button variant="secondary" onClick={() => act('patch', `users/${u.id}`, { active: !u.active })}>{u.active ? 'Switch off' : 'Switch on'}</Button>
-                  <Button variant="secondary" onClick={() => act('patch', `users/${u.id}`, { role: u.role === 'admin' ? 'moderator' : 'admin' })}>{u.role === 'admin' ? 'Make moderator' : 'Make admin'}</Button>
+                  {u.role !== 'officer' && <Button variant="secondary" onClick={() => act('patch', `users/${u.id}`, { role: u.role === 'admin' ? 'moderator' : 'admin' })}>{u.role === 'admin' ? 'Make moderator' : 'Make admin'}</Button>}
                 </div>
                 <NewPassword onSave={(password) => act('patch', `users/${u.id}`, { password }, 'New password saved')} />
               </>
@@ -445,6 +447,7 @@ export default function Admin() {
           <p className="text-sm text-muted">Signed in as {username} ({role})</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <a href="/demo-desk" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-semibold text-link underline underline-offset-4">Open demo desk<ExternalLink className="size-3.5" aria-hidden /></a>
           <Button variant="secondary" onClick={exportCsv}>Export counts (CSV)</Button>
           <Button variant="ghost" onClick={() => call('post', 'logout').catch(() => undefined).finally(() => setToken(null))}>Sign out</Button>
         </div>

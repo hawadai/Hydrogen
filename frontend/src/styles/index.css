@@ -99,6 +99,35 @@
   --rib: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.26) 0, rgb(0 0 0 / 0) 11px, rgb(255 255 255 / 0.065) 27px, rgb(0 0 0 / 0.26) 28px);
 }
 
+/* the strip beside the scrollbar belongs to the page, not to .desk */
+html:has(.desk) {
+  color-scheme: dark;
+  background: #15161a;
+}
+
+/* The demonstration case desk has its own dark look in both themes, so it is not mistaken for CyberSaathi. */
+.desk {
+  color-scheme: dark;
+  --bg: #15161a;
+  --surface: #1e2025;
+  --card: #1e2025;
+  --raised: #2a2d34;
+  --line: #3b3f48;
+  --fg: #f1f1ec;
+  --muted: #b4b7bd;
+  --link: #f5c945;
+  --high: #ff9b8f;
+  --accent: #f2b705;
+  --primary: #f2b705;
+  --on-primary: #1b1d22;
+  --primary-hover: #ffcb2e;
+  --glass-surface: #1e2025;
+  --glass-raised: #2a2d34;
+}
+.desk :is(.rounded-full:not([aria-hidden]), .field) {
+  border-radius: 0.375rem;
+}
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);

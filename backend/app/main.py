@@ -15,7 +15,7 @@ from .detectors.media import InvalidImage
 from .detectors.phone import InvalidPhone
 from .detectors.url import InvalidUrl
 from .middleware.security import error, security_middleware
-from .routes import admin, breach, cleanup, community, dashboard, jobs, photo, plans, scan
+from .routes import admin, breach, cleanup, community, dashboard, desk, jobs, photo, plans, scan
 from .services import dashboard_core, list_updater, removal_registry
 
 log = logging.getLogger("cybersaathi")
@@ -95,5 +95,6 @@ app.include_router(breach.router)
 app.include_router(cleanup.router)
 app.include_router(dashboard.router)
 app.include_router(admin.router)
+app.include_router(desk.router)
 app.include_router(jobs.router)
 app.include_router(plans.router)

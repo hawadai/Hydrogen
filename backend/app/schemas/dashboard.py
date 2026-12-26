@@ -84,12 +84,12 @@ class SetupIn(Credentials):
 
 class UserIn(Credentials):
     password: str = Field(min_length=12, max_length=200)
-    role: Literal["admin", "moderator"] = "moderator"
+    role: Literal["admin", "moderator", "officer"] = "moderator"
 
 
 class UserPatch(Strict):
     active: bool | None = None
-    role: Literal["admin", "moderator"] | None = None
+    role: Literal["admin", "moderator", "officer"] | None = None
     password: str | None = Field(default=None, min_length=12, max_length=200)
 
 
@@ -106,6 +106,11 @@ class ReportPatch(Strict):
     brand: str | None = Field(default=None, max_length=32)
     public_summary: str | None = Field(default=None, max_length=600)
     duplicate_of: int | None = Field(default=None, ge=1, le=2**31 - 1)
+
+
+class DeskPatch(Strict):
+    state: Literal["new", "reviewing", "investigating", "closed"] | None = None
+    note: str | None = Field(default=None, max_length=1000)
 
 
 class PatternPatch(Strict):

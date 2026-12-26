@@ -183,6 +183,17 @@ class ImportLog(Base):
     error: Mapped[str | None] = mapped_column(String(300))
 
 
+class DeskCase(Base):
+    """Progress of a report on the demonstration case desk. A report without a row is new there."""
+
+    __tablename__ = "desk_cases"
+    report_id: Mapped[int] = mapped_column(Integer, ForeignKey("scam_reports.id", ondelete="CASCADE"), primary_key=True)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="new")  # new|reviewing|investigating|closed
+    note: Mapped[str] = mapped_column(Text, nullable=False, default="")  # redacted
+    updated_by: Mapped[str] = mapped_column(String(40), nullable=False, default="")
+    updated_at: Mapped[datetime] = _now()
+
+
 class ModerationLog(Base):
     __tablename__ = "moderation_logs"
     id: Mapped[int] = _pk()
@@ -198,7 +209,7 @@ class AdminUser(Base):
     id: Mapped[int] = _pk()
     username: Mapped[str] = mapped_column(String(40), nullable=False, unique=True)
     password_hash: Mapped[str] = mapped_column(String(200), nullable=False)
-    role: Mapped[str] = mapped_column(String(12), nullable=False, default="moderator")  # admin|moderator
+    role: Mapped[str] = mapped_column(String(12), nullable=False, default="moderator")  # admin|moderator|officer (demonstration desk only)
     active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     failed_logins: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     locked_until: Mapped[datetime | None] = mapped_column(DateTime)

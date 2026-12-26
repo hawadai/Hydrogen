@@ -53,6 +53,7 @@ function ReportItem({ r, act, isAdmin }: { r: Row; act: Act; isAdmin: boolean })
     ['Money lost', r.amount_npr ? `Rs ${Number(r.amount_npr).toLocaleString()}` : null],
     ['Date it happened', r.incident_date],
     ['Risk', r.risk],
+    ['Demo desk', r.desk && words(r.desk)],
     ['Added by', r.source_type === 'import' ? 'File import' : null],
   ].filter(([, value]) => value);
 

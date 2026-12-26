@@ -527,3 +527,39 @@ def test_passwords_can_be_changed(client, staff):  # noqa: F811
     assert sign_in(second) is None and sign_in(third)
     log = str(client.get("/api/admin/logs", headers=staff).json()["items"])
     assert "change_password" in log and second not in log and third not in log
+
+
+# ---------------------------------------------------------------- demonstration case desk
+def test_a_report_reaches_the_admin_and_the_demo_desk_at_once(client, staff):  # noqa: F811
+    limiter.hits.clear()
+    assert client.get("/api/desk/cases").status_code == 401
+    assert send_report(client, description="Fictional desk report about a walrus lottery", category="phishing").status_code == 201
+    find = lambda url: client.get(url, params={"q": "walrus"}, headers=staff).json()["items"]
+    case = find("/api/desk/cases")[0]
+    assert (case["state"], case["checked"]) == ("new", "waiting") and find("/api/admin/reports")[0]["id"] == case["id"]
+
+    body = {"username": "deskofficer", "password": PASSWORD, "role": "officer"}
+    assert client.post("/api/admin/users", json=body, headers=staff).status_code == 201
+    token = client.post("/api/admin/login", json={"username": "deskofficer", "password": PASSWORD}).json()["token"]
+    officer = {"Authorization": f"Bearer {token}"}
+    # An officer works on cases and can open nothing else.
+    for path in ("overview", "reports", "patterns", "warnings", "corrections", "logs", "users", "export", f"reports/{case['id']}/evidence"):
+        assert client.get(f"/api/admin/{path}", headers=officer).status_code == 403, path
+    assert client.patch(f"/api/admin/reports/{case['id']}", json={"moderation": "approved"}, headers=officer).status_code == 403
+    url = f"/api/desk/cases/{case['id']}"
+    changed = client.patch(url, json={"state": "investigating", "note": "Called 9812345678 about it"}, headers=officer).json()["case"]
+    assert changed["state"] == "investigating" and changed["updated_by"] == "deskofficer" and "9812345678" not in changed["note"]
+    assert client.patch(url, json={"state": "arrested"}, headers=officer).status_code == 422
+    assert find("/api/admin/reports")[0]["desk"] == "investigating"
+    listed = client.get("/api/desk/cases", params={"state": "investigating"}, headers=officer).json()
+    assert [c["id"] for c in listed["items"]] == [case["id"]] and listed["counts"]["investigating"] == 1
+
+    # Nothing about the desk is public, and a rejected report leaves it.
+    assert "investigating" not in client.get("/api/reports").text
+    client.patch(f"/api/admin/reports/{case['id']}", json={"moderation": "rejected"}, headers=staff)
+    assert not find("/api/desk/cases") and client.patch(url, json={"state": "closed"}, headers=officer).status_code == 404
+    assert client.delete(f"/api/admin/reports/{case['id']}", headers=staff).status_code == 200
+    with SessionLocal() as db:
+        assert db.get(models.DeskCase, case["id"]) is None
+    assert client.post("/api/admin/logout", headers=officer).status_code == 200
+    assert client.get("/api/desk/cases", headers=officer).status_code == 401
