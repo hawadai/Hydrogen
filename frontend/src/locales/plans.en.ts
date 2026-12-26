@@ -38,6 +38,10 @@ export const plansEn = {
     other: 'Have a key already?', enter: 'Plan key', use: 'Use this key', used: 'Plan key added.', unknown: 'This key was not found. Check that you copied all of it.',
     replaces: 'It replaces the key in this browser, so save yours first.',
   },
+  free: {
+    back: 'Go back to Free', done: 'This browser is on Free now.',
+    confirm: 'This takes the plan off this browser. To use the plan again, you need its key, so copy or save the key below first. Money already paid is not returned.',
+  },
   return: {
     asking: 'Checking your payment with eSewa…', paid: 'Payment received. {{plan}} is on.', paidText: 'Save your plan key below, so you can use the plan on another device.',
     unknown: 'No payment is waiting in this browser. If you paid in another browser, open this page there.',

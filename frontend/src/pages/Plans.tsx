@@ -3,7 +3,7 @@ import { Check, Copy, Download, Gem, KeyRound, Minus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ErrorState, Modal, SkeletonLoader } from '../components/ui/feedback';
+import { ConfirmationDialog, ErrorState, Modal, SkeletonLoader } from '../components/ui/feedback';
 import { Button, Card, cx, Input } from '../components/ui/primitives';
 import { useApp } from '../context/AppContext';
 import type { PlansMessages } from '../locales/plans.en';
@@ -126,6 +126,7 @@ export default function Plans() {
   const [chosen, setChosen] = useState<PaidPlan | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
+  const [leaving, setLeaving] = useState(false);
   const date = (iso: string) => new Date(iso).toLocaleDateString(i18n.language === 'ne' ? 'ne-NP' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   const number = (n: number) => n.toLocaleString(i18n.language === 'ne' ? 'ne-NP' : 'en-IN');
 
@@ -143,6 +144,19 @@ export default function Plans() {
       setProblem(errorMessage(error));
     }
     setBusy(false);
+  };
+
+  /** Takes the plan off this browser. The plan itself is untouched: its key still works if it was saved. */
+  const backToFree = async () => {
+    setLeaving(false);
+    try {
+      const free = await plansApi.try('');
+      setPlanKey('');
+      setPlan(free);
+      toast(t('plans.free.done'));
+    } catch (error) {
+      toast(errorMessage(error));
+    }
   };
 
   const features = t('plans.features', { returnObjects: true }) as PlansMessages['features'];
@@ -185,6 +199,9 @@ export default function Plans() {
                       </li>
                     ))}
                   </ul>
+                  {name === 'free' && plan.plan !== 'free' && (
+                    <Button className="mt-6 w-full" variant="secondary" onClick={() => setLeaving(true)}>{t('plans.free.back')}</Button>
+                  )}
                   {name !== 'free' && (
                     <Button className="mt-6 w-full" variant={name === 'standard' || mine ? 'primary' : 'secondary'} disabled={name === 'standard' && plan.plan === 'premium'} onClick={() => { setProblem(''); setChosen(name); }}>
                       {name === 'standard' && plan.plan === 'premium' ? t('plans.included') : t(mine ? 'plans.renew' : 'plans.choose', { plan: t(`plans.names.${name}`) })}
@@ -198,6 +215,7 @@ export default function Plans() {
             {(t('plans.notes', { returnObjects: true }) as string[]).map((note) => <li key={note}>{note}</li>)}
           </ul>
           <KeyCard plan={plan} />
+          <ConfirmationDialog open={leaving} title={t('plans.free.back')} message={t('plans.free.confirm')} onConfirm={() => void backToFree()} onCancel={() => setLeaving(false)} />
           <Modal open={chosen !== null} title={chosen ? t(`plans.names.${chosen}`) : ''} onClose={() => !busy && setChosen(null)}>
             {chosen && (
               <div className="space-y-4">
