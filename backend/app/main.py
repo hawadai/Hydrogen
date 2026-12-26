@@ -1,0 +1,75 @@
+"""CyberSaathi API."""
+import logging
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from .config import settings
+from .data.seed_demo import seed_demo_reports
+from .database import Base, SessionLocal, engine
+from .detectors.media import InvalidImage
+from .detectors.phone import InvalidPhone
+from .detectors.url import InvalidUrl
+from .middleware.security import error, security_middleware
+from .routes import community, scan
+
+log = logging.getLogger("cybersaathi")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    Base.metadata.create_all(engine)
+    if settings.seed_demo:
+        with SessionLocal() as db:
+            seed_demo_reports(db)
+    yield
+
+
+app = FastAPI(title="CyberSaathi API", version="1.0.0", lifespan=lifespan)
+app.middleware("http")(security_middleware)
+# Added last so CORS headers are present on every response, including errors.
+app.add_middleware(
+    CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=False,
+    allow_methods=["GET", "POST"], allow_headers=["Content-Type"],
+)
+
+
+@app.exception_handler(RequestValidationError)
+async def on_validation(_: Request, exc: RequestValidationError):
+    # Name the field, never echo the submitted value.
+    first = exc.errors()[0]
+    field = str(first["loc"][-1]) if first.get("loc") else "input"
+    return error(422, "INVALID_INPUT", f"Please check the '{field}' field: {first.get('msg', 'invalid value')}.")
+
+
+@app.exception_handler(InvalidUrl)
+@app.exception_handler(InvalidPhone)
+@app.exception_handler(InvalidImage)
+async def on_invalid(_: Request, exc: Exception):
+    return error(422, "INVALID_INPUT", str(exc))
+
+
+@app.exception_handler(StarletteHTTPException)
+async def on_http(_: Request, exc: HTTPException):
+    codes = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED", 409: "DUPLICATE"}
+    return error(exc.status_code, codes.get(exc.status_code, "REQUEST_ERROR"), str(exc.detail))
+
+
+@app.exception_handler(Exception)
+async def on_crash(request: Request, exc: Exception):
+    # Log the type and route only; bodies may contain private content.
+    log.error("Unhandled %s on %s", type(exc).__name__, request.url.path)
+    return error(500, "SERVER_ERROR", "Something went wrong on our side. Please try again.")
+
+
+@app.get("/api/health", tags=["health"])
+def health():
+    return {"success": True, "status": "ok", "ai_available": bool(settings.gemini_api_key),
+            "reputation_available": bool(settings.safe_browsing_key)}
+
+
+app.include_router(scan.router)
+app.include_router(community.router)

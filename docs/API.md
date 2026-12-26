@@ -1,0 +1,69 @@
+# API contract
+
+Base path `/api`. JSON unless noted. TypeScript mirror: `frontend/src/types/api.ts`.
+Interactive docs: `http://127.0.0.1:8000/docs`.
+
+## Errors
+
+```json
+{ "success": false, "error": { "code": "INVALID_INPUT", "message": "Please check the 'text' field: ..." } }
+```
+
+Codes: `INVALID_INPUT` (422), `DUPLICATE` (409), `NOT_FOUND` (404), `LENGTH_REQUIRED` (411),
+`PAYLOAD_TOO_LARGE` (413), `RATE_LIMITED` (429), `SERVER_ERROR` (500).
+
+## Scan response (all scan endpoints)
+
+```json
+{
+  "success": true,
+  "scan_type": "message",
+  "risk_score": 85,
+  "risk_level": "high",
+  "summary": "Strong warning signs found. ...",
+  "indicators": [
+    { "code": "otp_request", "title": "OTP or PIN request", "severity": "high",
+      "evidence": "Send your OTP", "description": "..." }
+  ],
+  "recommendations": ["Do not share your OTP or PIN with anyone."],
+  "analysis_method": "local_rules",
+  "limitations": ["..."],
+  "is_demo": false,
+  "ai_status": "not_requested",
+  "ai": null,
+  "details": {}
+}
+```
+
+- `risk_level`: `low` 0-29, `moderate` 30-69, `high` 70-100, `unknown`.
+- `risk_score` is `null` for unknown results and for all media results. It counts warning
+  signs and is not a probability.
+- `analysis_method`: `local_rules`, `community_database`, `metadata_analysis`, with `+gemini`
+  appended when AI was used.
+- `ai_status`: `not_requested`, `used`, `unavailable`. AI never changes the score.
+
+## Endpoints
+
+All scan bodies accept `language` (`en` | `ne`). Text scans also accept `allow_external_ai`.
+
+| Method and path | Body / query | `details` |
+|---|---|---|
+| `GET /health` | | `{status, ai_available, reputation_available}` |
+| `POST /scan/url` | `url` | `host, domain, official_domain` |
+| `POST /scan/message` | `text`, `platform` | `links[]` |
+| `POST /scan/email` | `sender, subject, body, attachments[]` (names only) | `links[], sender_domain` |
+| `POST /scan/qr` | `content` (decoded text) | `kind`, payment or URL fields |
+| `POST /scan/phone` | `number`, `country_code` (`+977`), `include_demo` | `e164, total_reports, categories[], latest_report` |
+| `POST /scan/media` | multipart `file`, `language` (max 8 MB, 30 MP) | `verdict, format, width, height, camera, software, ...` |
+| `POST /reports` | `scam_type, scam_category, identifier?, description (20-1500), province?, website` (honeypot, leave empty) | returns `{report}` (201) |
+| `GET /reports` | `q, category, province, sort, demo, limit (<=50), offset` | `{items[], total}` |
+| `GET /reports/stats` | `demo` | `{total, by_category, by_province, trend[30]}` |
+| `GET /reports/categories` | | `{categories, provinces}` |
+| `GET /academy/questions` | `language` | `{questions[]}` without answers |
+| `POST /academy/submit` | `{answers:[{id, choice}], language}` | `{results[], correct_count, xp}` |
+| `GET /emergency/{type}` | `language`; type: `money, otp, password, malware, account, impersonation` | steps, evidence, contacts |
+
+Media verdicts: `potentially_ai`, `potentially_manipulated`, `insufficient_evidence`,
+`no_significant_indicators`.
+
+Rate limits per client per minute: 30 scans, 120 reads; 5 reports per 10 minutes.

@@ -41,3 +41,10 @@ coverage/
 *.swp
 .DS_Store
 Thumbs.db
+
+# CyberSaathi local database and generated hash key
+backend/data/
+*.db
+
+# Example settings are safe to share
+!.env.example

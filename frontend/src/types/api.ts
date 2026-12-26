@@ -1,0 +1,103 @@
+/** Mirrors backend/app/schemas and docs/API.md. */
+export type Lang = 'en' | 'ne';
+export type RiskLevel = 'low' | 'moderate' | 'high' | 'unknown';
+export type Severity = 'info' | 'low' | 'moderate' | 'high';
+export type ScanType = 'url' | 'message' | 'email' | 'phone' | 'media' | 'qr';
+
+export const CATEGORIES = [
+  'otp', 'wallet_reward', 'banking', 'employment', 'shopping', 'impersonation',
+  'lottery', 'investment', 'qr_payment', 'misinformation', 'fake_screenshot', 'other',
+] as const;
+export type Category = (typeof CATEGORIES)[number];
+
+export const PROVINCES = ['koshi', 'madhesh', 'bagmati', 'gandaki', 'lumbini', 'karnali', 'sudurpashchim'] as const;
+export type Province = (typeof PROVINCES)[number];
+
+export const REPORT_TYPES = ['phone', 'url', 'email', 'social', 'payment', 'other'] as const;
+export type ReportType = (typeof REPORT_TYPES)[number];
+
+export type IncidentType = 'money' | 'otp' | 'password' | 'malware' | 'account' | 'impersonation';
+
+export interface Indicator {
+  code: string;
+  title: string;
+  severity: Severity;
+  evidence: string;
+  description: string;
+}
+
+export interface ScanResult {
+  success: true;
+  scan_type: ScanType;
+  risk_score: number | null;
+  risk_level: RiskLevel;
+  summary: string;
+  indicators: Indicator[];
+  recommendations: string[];
+  analysis_method: string;
+  limitations: string[];
+  is_demo: boolean;
+  ai_status: 'not_requested' | 'used' | 'unavailable';
+  ai: { explanation: string; category: string; recommendations: string[] } | null;
+  details: Record<string, unknown>;
+}
+
+export interface Report {
+  id: number;
+  scam_type: ReportType;
+  scam_category: Category;
+  masked_identifier: string | null;
+  description: string;
+  province: Province | null;
+  created_at: string;
+  verification_status: string;
+  is_demo: boolean;
+}
+
+export interface ReportInput {
+  scam_type: ReportType;
+  scam_category: Category;
+  identifier: string | null;
+  description: string;
+  province: Province | null;
+  website: string;
+}
+
+export interface Stats {
+  total: number;
+  by_category: { key: Category; count: number }[];
+  by_province: { key: Province; count: number }[];
+  trend: { date: string; count: number }[];
+  is_demo: boolean;
+}
+
+export interface Question {
+  id: string;
+  module: 'scams' | 'otp' | 'phishing' | 'links' | 'payments';
+  difficulty: 'easy' | 'medium' | 'hard';
+  xp: number;
+  question: string;
+  choices: string[];
+}
+
+export interface QuizResult {
+  id: string;
+  correct: boolean;
+  answer: number;
+  explanation: string;
+}
+
+export interface EmergencyPlan {
+  incident_type: IncidentType;
+  title: string;
+  steps: string[];
+  evidence: string[];
+  contacts: { name: string; phones: string[]; email: string | null; url: string }[];
+  contacts_checked_on: string;
+}
+
+export interface Health {
+  status: string;
+  ai_available: boolean;
+  reputation_available: boolean;
+}

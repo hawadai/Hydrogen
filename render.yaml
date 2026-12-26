@@ -1,0 +1,30 @@
+# Render blueprint for the API. A persistent disk needs a paid instance; on the free
+# plan remove `disk` and DATABASE_URL, and expect reports to reset on every deploy.
+services:
+  - type: web
+    name: cybersaathi-api
+    runtime: python
+    plan: starter
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    disk:
+      name: data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        value: sqlite:////var/data/cybersaathi.db
+      - key: IDENTIFIER_HASH_KEY
+        generateValue: true
+      - key: TRUST_PROXY
+        value: "1"
+      - key: CORS_ORIGINS
+        sync: false # your frontend origin, e.g. https://cybersaathi.vercel.app
+      - key: GEMINI_API_KEY
+        sync: false

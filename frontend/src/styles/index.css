@@ -1,0 +1,143 @@
+@import 'tailwindcss';
+
+/* Design tokens. Both themes meet WCAG AA for text on their own surfaces. */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #070b14;
+  --surface: #0d1424;
+  --card: #111b2e;
+  --raised: #172238;
+  --line: #24324a;
+  --fg: #f8fafc;
+  --muted: #a1afc4;
+  --link: #60a5fa;
+  --cyan: #22d3ee;
+  --low: #22c55e;
+  --moderate: #fbbf24;
+  --high: #f87171;
+  --unknown: #94a3b8;
+  --chart: #3b82f6;
+}
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --raised: #f1f5f9;
+  --line: #e2e8f0;
+  --fg: #0f172a;
+  --muted: #475569;
+  --link: #1d4ed8;
+  --cyan: #0e7490;
+  --low: #15803d;
+  --moderate: #925f06;
+  --high: #c81e1e;
+  --unknown: #475569;
+  --chart: #2563eb;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-link: var(--link);
+  --color-primary: #2563eb;
+  --color-electric: #3b82f6;
+  --color-cyan: var(--cyan);
+  --color-low: var(--low);
+  --color-moderate: var(--moderate);
+  --color-high: var(--high);
+  --color-unknown: var(--unknown);
+  --font-sans: 'Inter Variable', 'Noto Sans Devanagari Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'Noto Sans Devanagari Variable', ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    min-width: 320px;
+  }
+  /* Devanagari needs more line height than Latin text. */
+  :lang(ne) body,
+  [lang='ne'] {
+    line-height: 1.7;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+}
+
+.grid-backdrop {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%);
+}
+
+.text-gradient {
+  background: linear-gradient(90deg, var(--color-electric), var(--cyan));
+  background-clip: text;
+  color: transparent;
+}
+
+@layer components {
+  .field {
+    @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-base text-fg placeholder:text-muted/70 focus:border-electric;
+  }
+}
+
+@keyframes scanline {
+  0%,
+  100% {
+    top: 6%;
+  }
+  50% {
+    top: 92%;
+  }
+}
+.scanline {
+  animation: scanline 4.5s ease-in-out infinite;
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(-14px);
+    opacity: 0.9;
+  }
+}
+.particle {
+  animation: drift 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .scanline,
+  .particle {
+    animation: none;
+  }
+  .animate-pulse,
+  .animate-spin {
+    animation-duration: 3s;
+  }
+}

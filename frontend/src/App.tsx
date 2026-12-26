@@ -1,0 +1,31 @@
+import { MotionConfig } from 'framer-motion';
+import { Component, type ReactNode } from 'react';
+import { BrowserRouter } from 'react-router-dom';
+import { ErrorState } from './components/ui/feedback';
+import { AppProvider } from './context/AppContext';
+import i18n from './locales';
+import { AppRoutes } from './routes';
+
+class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? <ErrorState message={i18n.t('errors.render')} onRetry={() => window.location.reload()} /> : this.props.children;
+  }
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <MotionConfig reducedMotion="user">
+        <AppProvider>
+          <BrowserRouter>
+            <AppRoutes />
+          </BrowserRouter>
+        </AppProvider>
+      </MotionConfig>
+    </ErrorBoundary>
+  );
+}
