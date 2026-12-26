@@ -70,7 +70,7 @@ async def security_middleware(request: Request, call_next):
             allowed = limiter.allow(f"workspace:{ip}", 5, 600)
         elif path in ("/api/dashboard/report", "/api/dashboard/corrections", "/api/dashboard/subscribe") and request.method == "POST":
             allowed = limiter.allow(f"{path}:{ip}", 5, 600)
-        elif path in ("/api/admin/login", "/api/admin/setup"):
+        elif path in ("/api/admin/login", "/api/admin/setup", "/api/admin/password"):
             allowed = limiter.allow(f"login:{ip}", 10, 600)
         elif path.startswith(("/api/dashboard/", "/api/admin/")):
             allowed = limiter.allow(f"dashboard:{ip}", 240)

@@ -466,3 +466,64 @@ def test_provinces_named_in_a_story():
     # a place name inside a longer word does not count
     assert provinces_in("Gorkhapatra warns of fraud") == []
     assert provinces_in("बाराम्बार आउने सन्देश ठगी") == []
+
+
+def test_admin_queue_counts_search_and_public_result(client, staff):  # noqa: F811
+    limiter.hits.clear()
+    assert send_report(client, description="Fictional queue report about a zebra parcel fee", category="phishing").status_code == 201
+    before = client.get("/api/admin/overview", headers=staff).json()
+    found = client.get("/api/admin/reports", params={"q": "ZEBRA parcel"}, headers=staff).json()
+    assert found["total"] == 1 and before["pending"] >= 1 and before["reports"]["pending"] == before["pending"]
+    row = found["items"][0]
+    assert client.get("/api/admin/reports", params={"q": f"#{row['id']}"}, headers=staff).json()["items"][0]["id"] == row["id"]
+    assert client.get("/api/admin/reports", params={"q": "%"}, headers=staff).json()["total"] == 0  # not a wildcard
+
+    def public():
+        limiter.hits.clear()
+        return client.get("/api/reports", params={"q": "zebra"}).json()["items"]
+
+    def change(**body):
+        assert client.patch(f"/api/admin/reports/{row['id']}", headers=staff, json=body).status_code == 200
+
+    counted = lambda: client.get("/api/reports/stats").json()["total"]
+    assert public() == [] and (unseen := counted()) is not None
+    change(moderation="approved", status="verified")
+    assert counted() == unseen + 1  # a waiting report is not in the public charts
+    assert [x["verification_status"] for x in public()] == ["verified"]
+    after = client.get("/api/admin/overview", headers=staff).json()
+    assert after["pending"] == before["pending"] - 1 and after["verified"] == before["verified"] + 1 and after["total"] == before["total"]
+    change(status="archived")
+    assert public() == []
+    change(moderation="approved", status="unverified")
+    assert [x["verification_status"] for x in public()] == ["unverified"]
+    change(moderation="rejected")
+    assert public() == []
+    change(moderation="pending", status="unverified")
+    assert public() == [] and client.get("/api/admin/overview", headers=staff).json()["pending"] == before["pending"]
+
+
+def test_passwords_can_be_changed(client, staff):  # noqa: F811
+    def sign_in(password):
+        limiter.hits.clear()
+        answer = client.post("/api/admin/login", json={"username": "changer", "password": password})
+        return {"Authorization": f"Bearer {answer.json()['token']}"} if answer.status_code == 200 else None
+
+    second, third = PASSWORD + "-two", PASSWORD + "-three"
+    client.post("/api/admin/users", headers=staff, json={"username": "changer", "password": PASSWORD, "role": "moderator"})
+    here, elsewhere = sign_in(PASSWORD), sign_in(PASSWORD)
+    change = lambda headers, current, new: client.post("/api/admin/password", headers=headers, json={"current": current, "new": new}).status_code
+    assert change({}, PASSWORD, second) == 401
+    assert change(here, "wrong-password", second) == 403
+    assert change(here, PASSWORD, "short") == 422
+    assert change(here, PASSWORD, second) == 200
+    assert client.get("/api/admin/overview", headers=here).status_code == 200
+    assert "plans" not in client.get("/api/admin/overview", headers=here).json()
+    assert client.get("/api/admin/overview", headers=elsewhere).status_code == 401
+    assert sign_in(PASSWORD) is None and (here := sign_in(second))
+    uid = next(u["id"] for u in client.get("/api/admin/users", headers=staff).json()["items"] if u["username"] == "changer")
+    assert client.patch(f"/api/admin/users/{uid}", headers=here, json={"password": third}).status_code == 403
+    assert client.patch(f"/api/admin/users/{uid}", headers=staff, json={"password": third}).status_code == 200
+    assert client.get("/api/admin/overview", headers=here).status_code == 401
+    assert sign_in(second) is None and sign_in(third)
+    log = str(client.get("/api/admin/logs", headers=staff).json()["items"])
+    assert "change_password" in log and second not in log and third not in log

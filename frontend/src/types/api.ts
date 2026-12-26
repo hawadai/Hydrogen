@@ -43,6 +43,19 @@ export interface ScanResult {
   details: Record<string, unknown>;
 }
 
+/** One line of the link scanner's live answer. */
+export interface LinkStep {
+  step: 'read' | 'service' | 'result';
+  domain?: string;
+  tests?: unknown[];
+  phishing_lists?: unknown[];
+  services?: string[];
+  source?: string;
+  state?: string;
+  ms?: number | null;
+  result?: ScanResult;
+}
+
 export interface Report {
   id: number;
   scam_type: ReportType;

@@ -50,7 +50,8 @@ All scan bodies accept `language` (`en` | `ne`). Text scans also accept `allow_e
 |---|---|---|
 | `GET /health` | | `{status, ai_available, reputation_available, temporary_storage, max_upload_mb}` |
 | `GET /scan/capabilities` | | `{requires_api_keys, lists{domains, phones, phishing_database}}` |
-| `POST /scan/url` | `url` | `host, domain, official_domain, phishing_list, phishing_lists[]` |
+| `POST /scan/url` | `url` | `host, domain, official_domain, tests[], phishing_list, phishing_lists[], online` |
+| `POST /scan/url/steps` | same as `/scan/url` | The same check as JSON lines while it runs: one `read` (tests and saved lists), one `service` per online service with its answer and time, then `result` with the full response |
 | `POST /scan/message` | `text`, `platform` | `links[]` |
 | `POST /scan/email` | `sender, subject, body, attachments[]` (names only) | `links[], sender_domain` |
 | `POST /scan/email/file` | multipart `file` (.eml, max 2 MB), `language` | adds `subject, attachments, reported_authentication` |

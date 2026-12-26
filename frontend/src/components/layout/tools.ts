@@ -1,4 +1,5 @@
-import { createLucideIcon, DatabaseZap, Flag, Gem, History, Info, LayoutGrid, Link as LinkIcon, QrCode, ScanText, Settings, Siren, Sparkles } from 'lucide-react';
+import { createLucideIcon, DatabaseZap, Flag, Gem, History, Info, LayoutGrid, Link as LinkIcon, QrCode, ScanText, Settings, Siren, Sparkles, UserCog } from 'lucide-react';
+import { useStaff } from '../../services/admin';
 
 /** A picture inside scan corners: Lucide has both parts but not together. */
 export const ScanImage = createLucideIcon('ScanImage', [
@@ -31,3 +32,7 @@ export const MORE = [
   { key: 'settings', to: '/settings', icon: Settings },
   { key: 'about', to: '/about', icon: Info },
 ] as const;
+
+const STAFF = [{ key: 'admin', to: '/admin', icon: UserCog }, ...MORE] as const;
+/** The menu, with the admin area first for signed-in staff. */
+export const useMenu = () => (useStaff() ? STAFF : MORE);

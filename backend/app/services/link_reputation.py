@@ -8,7 +8,7 @@ import ipaddress
 import re
 import struct
 import time
-from concurrent.futures import ThreadPoolExecutor, wait
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
@@ -151,27 +151,42 @@ def _age_days(domain: str) -> int:
     return max((datetime.now(timezone.utc) - registered).days, 0)
 
 
-def check(host: str, domain: str, path: str) -> dict:
-    """Asks every service at once. `host` and `domain` must come from hostname()."""
+AGE, EXISTS = "age", "exists"  # the two questions that are not about a scam list
+SERVICES = (*FILTERS, "PhishDestroy (live)", "Sinking Yachts", "FishFish", "PhishStats", "OpenPhish")
+
+
+def ask(host: str, domain: str, path: str):
+    """Asks every service at once and yields (name, answer, milliseconds) as each one replies.
+    No answer in time is None. `host` and `domain` must come from hostname()."""
     checks = {name: (lambda server=server: _blocked(server, host)) for name, server in FILTERS.items()}
     checks.update({"PhishDestroy (live)": lambda: _destroy(host), "Sinking Yachts": lambda: _sinking_yachts(host),
                    "FishFish": lambda: _fishfish(host), "PhishStats": lambda: _phishstats(host, path),
-                   "OpenPhish": lambda: _openphish(host, path)})
-    pool = ThreadPoolExecutor(max_workers=len(checks) + 2)
+                   "OpenPhish": lambda: _openphish(host, path),
+                   AGE: lambda: _age_days(domain), EXISTS: lambda: dns(PLAIN_DNS, host)[0] == 0})
+    pool, started = ThreadPoolExecutor(max_workers=len(checks)), time.monotonic()
     try:
-        futures = {name: pool.submit(run) for name, run in checks.items()}
-        age = pool.submit(_age_days, domain)
-        exists = pool.submit(dns, PLAIN_DNS, host)
-        done, _ = wait([*futures.values(), age, exists], timeout=DEADLINE)
+        waiting = {pool.submit(run): name for name, run in checks.items()}
+        try:
+            for future in as_completed(list(waiting), timeout=DEADLINE):
+                answer = None if future.exception() else future.result()
+                yield waiting.pop(future), answer, round((time.monotonic() - started) * 1000)
+        except TimeoutError:
+            pass
+        for name in waiting.values():
+            yield name, None, None
     finally:
         pool.shutdown(wait=False, cancel_futures=True)
 
-    def value(future, default=None):
-        return future.result() if future in done and future.exception() is None else default
 
-    sources = []
-    for name, future in futures.items():
-        listed = value(future)
-        sources.append({"source": name, "state": "unavailable" if listed is None else "listed" if listed else "not_listed"})
-    answer = value(exists)
-    return {"sources": sources, "age_days": value(age), "exists": None if answer is None else answer[0] == 0}
+def state_of(listed: bool | None) -> str:
+    return "unavailable" if listed is None else "listed" if listed else "not_listed"
+
+
+def collect(answers: dict) -> dict:
+    """The shape used in scan results, from {name: (answer, milliseconds)}."""
+    return {"sources": [{"source": name, "state": state_of(answers[name][0]), "ms": answers[name][1]} for name in SERVICES],
+            "age_days": answers[AGE][0], "exists": answers[EXISTS][0]}
+
+
+def check(host: str, domain: str, path: str) -> dict:
+    return collect({name: (answer, ms) for name, answer, ms in ask(host, domain, path)})

@@ -9,7 +9,7 @@ import { Button, ButtonLink, cx } from '../ui/primitives';
 import { LanguageSwitcher, ThemeToggle } from '../ui/toggles';
 import { Logo } from './Logo';
 import { SearchDialog } from './SearchDialog';
-import { MORE } from './tools';
+import { useMenu } from './tools';
 
 const MAIN = [
   { key: 'home', to: '/' },
@@ -20,6 +20,7 @@ const MAIN = [
 export function TopNav() {
   const { t } = useTranslation();
   const { pathname, hash } = useLocation();
+  const items = useMenu();
   const [menu, setMenu] = useState(false);
   const [more, setMore] = useState(false);
   const [search, setSearch] = useState(false);
@@ -75,7 +76,7 @@ export function TopNav() {
               <AnimatePresence>
                 {more && (
                   <motion.ul id="more-menu" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.12 } }} transition={{ duration: 0.18, ease: EASE_OUT }} className="absolute left-0 origin-top-left top-full mt-2 w-60 rounded-2xl border border-line bg-card p-2 shadow-2xl">
-                    {MORE.map(({ key, to, icon: Icon }) => (
+                    {items.map(({ key, to, icon: Icon }) => (
                       <li key={to}>
                         <NavLink to={to} className={({ isActive }) => cx('flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm', isActive ? 'bg-raised text-fg' : 'text-muted hover:bg-raised hover:text-fg')}>
                           <Icon className="size-4 shrink-0" aria-hidden />
@@ -116,7 +117,7 @@ export function TopNav() {
                   ))}
                 </ul>
                 <ul className="mt-2 grid grid-cols-2 gap-x-2 border-t border-line pt-2">
-                  {MORE.map(({ key, to, icon: Icon }) => (
+                  {items.map(({ key, to, icon: Icon }) => (
                     <li key={to}>
                       <NavLink to={to} className={({ isActive }) => cx('flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm hover:bg-raised hover:text-fg', isActive ? 'bg-raised text-fg' : 'text-muted')}>
                         <Icon className="size-4 shrink-0" aria-hidden />

@@ -53,14 +53,18 @@ automatically; existing tables are not changed.
 
 ## Daily moderation
 
-Every new report is private and marked unconfirmed. In `/admin`:
+Every new report is private and marked unconfirmed. Open `/admin` (link at the bottom of every page):
 
-- **Reports**: write a short public summary with no private details, then approve or reject.
-  Mark it verified only when there is supporting evidence or an official source.
-- **Messages**: approve a message before it appears in the library.
+- **Community reports**: Approve shows a report on `/reports` as Unverified, Approve as verified adds the Verified label,
+  Reject keeps it private. Use verified only with supporting evidence or an official source. "Edit public text" replaces
+  the person's own words; leave out private details. Only approved reports are shown or counted in public.
+- **Scam messages**: approve a message before it appears in the library.
 - **Warnings**: publish evidence-backed warnings. Only these are sent as alerts.
-- **Sources**: add police, bank or wallet advisories by link, or import CSV/JSON.
+- **News sources**: add police, bank or wallet advisories by link, or import CSV/JSON.
 - **Corrections**: answer requests to correct or remove something.
+- **Staff accounts** (administrators only): add moderators, switch accounts off, set a new password for someone.
+- **My password**: change your own. If the only administrator forgets theirs, run `python admin_user.py <name>` in
+  `backend` with the live `DATABASE_URL`.
 
 ## Sources
 

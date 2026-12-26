@@ -1,8 +1,8 @@
 import { ClipboardPaste, Link as LinkIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { OnlineChecks, type OnlineResult } from '../components/scanners/OnlineChecks';
+import { LinkSteps } from '../components/scanners/LinkSteps';
 import { RiskAssessment } from '../components/scanners/RiskAssessment';
 import { AiConsent, ScannerShell } from '../components/scanners/ScannerShell';
 import { Button, Input } from '../components/ui/primitives';
@@ -10,6 +10,7 @@ import { useApp } from '../context/AppContext';
 import { usePrefill } from '../hooks/usePrefill';
 import { useScan } from '../hooks/useScan';
 import { api } from '../services/api';
+import type { LinkStep } from '../types/api';
 import { EXAMPLES } from '../utils/examples';
 
 export default function LinkScanner() {
@@ -21,12 +22,21 @@ export default function LinkScanner() {
   const [consent, setConsent] = useState(false);
   const [online, setOnline] = useState(true);
   const [invalid, setInvalid] = useState(false);
+  const [steps, setSteps] = useState<LinkStep[]>([]);
+  const [asked, setAsked] = useState(true); // whether the scan on screen used the online services
+  const run = useRef(0);
 
   const submit = (value = url) => {
     const clean = value.trim();
     const ok = clean.length >= 3 && clean.length <= 2048 && !/\s/.test(clean) && /[.:]/.test(clean);
     setInvalid(!ok);
-    if (ok) void scan.run(() => api.scanUrl(clean, consent, online));
+    if (!ok || scan.loading) return;
+    void scan.run(() => {
+      const mine = ++run.current;
+      setSteps([]);
+      setAsked(online);
+      return api.scanUrl(clean, consent, online, (now) => mine === run.current && setSteps(now));
+    });
   };
 
   usePrefill((value) => {
@@ -37,6 +47,7 @@ export default function LinkScanner() {
   const change = (value: string) => {
     setUrl(value);
     setInvalid(false);
+    run.current++;
     scan.reset();
   };
 
@@ -48,10 +59,7 @@ export default function LinkScanner() {
     }
   };
 
-  const domain = scan.result?.details.domain as string | undefined;
-  const lists = (scan.result?.details.phishing_lists ?? []) as { source: string; state: 'listed' | 'not_listed' | 'unavailable'; date: string; stale: boolean }[];
-
-  const asked = scan.result?.details.online as OnlineResult | undefined;
+  const progress = <LinkSteps steps={steps} result={scan.result} asked={asked} />;
 
   return (
     <ScannerShell
@@ -60,6 +68,7 @@ export default function LinkScanner() {
       title={t('link.title')}
       description={t('link.desc')}
       loading={scan.loading}
+      progress={progress}
       error={scan.error}
       onRetry={scan.retry}
       onSubmit={() => submit()}
@@ -96,23 +105,7 @@ export default function LinkScanner() {
             onAgain={() => change('')}
             onReport={() => navigate('/report-scam', { state: { type: 'url', category: 'other', identifier: url.trim() } })}
           >
-            {domain && (
-              <p className="rounded-xl border border-line bg-surface p-3 text-sm">
-                {t('link.domain')}: <span className="break-all font-mono font-semibold">{domain}</span>
-              </p>
-            )}
-            {asked && <OnlineChecks result={asked} />}
-            {lists.length > 0 && (
-              <ul className="space-y-1 text-sm text-muted">
-                {lists.map((entry) => (
-                  <li key={entry.source}>
-                    {t(`link.list.${entry.state}`, { source: entry.source, date: entry.date })}
-                    {entry.stale && ` ${t('link.list.stale')}`}
-                  </li>
-                ))}
-                {lists.some((entry) => entry.state === 'not_listed') && <li>{t('link.list.note')}</li>}
-              </ul>
-            )}
+            {progress}
           </RiskAssessment>
         )
       }

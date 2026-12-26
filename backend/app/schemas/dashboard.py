@@ -90,6 +90,12 @@ class UserIn(Credentials):
 class UserPatch(Strict):
     active: bool | None = None
     role: Literal["admin", "moderator"] | None = None
+    password: str | None = Field(default=None, min_length=12, max_length=200)
+
+
+class PasswordIn(Strict):
+    current: str = Field(min_length=1, max_length=200)
+    new: str = Field(min_length=12, max_length=200)
 
 
 class ReportPatch(Strict):

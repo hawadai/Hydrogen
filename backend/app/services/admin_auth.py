@@ -46,20 +46,28 @@ def create_user(db: Session, username: str, password: str, role: str) -> AdminUs
     return user
 
 
-def login(db: Session, username: str, password: str) -> str | None:
-    """Returns a session token, or None. Unknown names cost the same time as wrong passwords."""
-    user = db.scalar(select(AdminUser).where(AdminUser.username == username.lower()))
+def login_allowed(db: Session, user: AdminUser | None, password: str) -> bool:
+    """Checks a password and counts wrong ones. Unknown names cost the same time as wrong passwords."""
     now = utcnow()
     correct = check_password(password, user.password_hash if user else _DUMMY)
     if not user or not user.active or (user.locked_until and user.locked_until > now):
-        return None
+        return False
     if not correct:
         user.failed_logins += 1
         if user.failed_logins >= MAX_FAILURES:
             user.locked_until, user.failed_logins = now + timedelta(minutes=LOCK_MINUTES), 0
         db.commit()
-        return None
+        return False
     user.failed_logins, user.locked_until = 0, None
+    return True
+
+
+def login(db: Session, username: str, password: str) -> str | None:
+    """Returns a session token, or None."""
+    user = db.scalar(select(AdminUser).where(AdminUser.username == username.lower()))
+    if not login_allowed(db, user, password):
+        return None
+    now = utcnow()
     token = secrets.token_urlsafe(32)
     db.execute(delete(AdminSession).where(AdminSession.expires_at < now))
     db.add(AdminSession(token_hash=keyed_hash(f"admin:{token}"), user_id=user.id, expires_at=now + timedelta(hours=SESSION_HOURS)))

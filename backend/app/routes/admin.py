@@ -14,8 +14,9 @@ from ..database import get_db
 from ..models import ScamReport, utcnow
 from ..models.dashboard import (AdminSession, AdminUser, Brand, Correction, Evidence, ExternalItem, ImportLog, MessagePattern,
                                 ModerationLog, ReportDetail, ScamCategory, Source, SourceState, Warning_)
+from ..models.plans import PlanKey
 from ..schemas import PROVINCES, RowId
-from ..schemas.dashboard import (ArticleIn, BrandIn, CategoryIn, Credentials, ImportIn, PatternPatch, ReportPatch, SetupIn,
+from ..schemas.dashboard import (ArticleIn, BrandIn, CategoryIn, Credentials, ImportIn, PasswordIn, PatternPatch, ReportPatch, SetupIn,
                                  SourceIn, SourcePatch, UserIn, UserPatch, WarningIn)
 from ..services import admin_auth as auth, dashboard_news, dashboard_notify as notify, dashboard_reports, dashboard_sources, dashboard_stats as stats
 from ..services.dashboard_core import audit, bump
@@ -76,26 +77,61 @@ def logout(request: Request, user: AdminUser = staff, db: Session = Depends(get_
     return {"success": True}
 
 
+@router.post("/password")
+def change_password(body: PasswordIn, request: Request, user: AdminUser = staff, db: Session = Depends(get_db)):
+    """Changes the signed-in person's own password and signs out their other devices."""
+    if not auth.login_allowed(db, user, body.current):
+        raise HTTPException(403, "The current password is wrong, or the account is locked for a few minutes.")
+    user.password_hash = auth.hash_password(body.new)
+    db.execute(delete(AdminSession).where(AdminSession.user_id == user.id,
+                                          AdminSession.token_hash != keyed_hash(f"admin:{auth.bearer(request)}")))
+    return done(db, user, "change_password", user.username, changed=False)
+
+
+MODERATION = func.coalesce(ReportDetail.moderation_status, "pending")
+
+
+def report_rows(*columns):
+    return (select(*columns).select_from(ScamReport).outerjoin(ReportDetail, ReportDetail.report_id == ScamReport.id)
+            .where(ScamReport.is_demo.is_(False)))
+
+
 @router.get("/overview")
 def overview(user: AdminUser = staff, db: Session = Depends(get_db)):
     count = lambda query: db.scalar(query) or 0
-    return {"success": True, "user": {"username": user.username, "role": user.role},
-            "pending": count(select(func.count()).select_from(ReportDetail).where(ReportDetail.moderation_status == "pending")),
-            "patterns": count(select(func.count(MessagePattern.id)).where(MessagePattern.status == "pending")),
-            "corrections": count(select(func.count(Correction.id)).where(Correction.status == "open")),
-            "failing": [s.name for s in db.scalars(select(Source).where(Source.enabled, Source.status == "connection_failed"))]}
+    reports = dict(db.execute(report_rows(MODERATION, func.count()).group_by(MODERATION)).all())
+    now = utcnow()
+    result = {"success": True, "user": {"username": user.username, "role": user.role},
+              "reports": reports, "pending": reports.get("pending", 0), "total": sum(reports.values()),
+              "verified": count(report_rows(func.count()).where(MODERATION == "approved", ScamReport.verification_status == "verified")),
+              "week": count(report_rows(func.count()).where(ScamReport.created_at >= now - timedelta(days=7))),
+              "patterns": count(select(func.count(MessagePattern.id)).where(MessagePattern.status == "pending")),
+              "corrections": count(select(func.count(Correction.id)).where(Correction.status == "open")),
+              "warnings": count(select(func.count(Warning_.id)).where(Warning_.lifecycle == "active")),
+              "failing": [s.name for s in db.scalars(select(Source).where(Source.enabled, Source.status == "connection_failed"))]}
+    if user.role == "admin":
+        result["plans"] = dict(db.execute(select(PlanKey.plan, func.count()).where(PlanKey.plan != "free", PlanKey.expires_at > now)
+                                          .group_by(PlanKey.plan)).all())
+    return result
 
 
 @router.get("/reports")
-def reports(moderation: str = "pending", offset: int = Query(0, ge=0, le=1_000_000), user: AdminUser = staff, db: Session = Depends(get_db)):
-    query = (select(ScamReport, ReportDetail).outerjoin(ReportDetail, ReportDetail.report_id == ScamReport.id)
-             .where(ScamReport.is_demo.is_(False)))
-    if moderation != "all":
-        query = query.where(func.coalesce(ReportDetail.moderation_status, "pending") == moderation)
-    rows = db.execute(query.order_by(ScamReport.id.desc()).offset(offset).limit(20)).all()
+def reports(moderation: str = "pending", q: str = Query("", max_length=80), offset: int = Query(0, ge=0, le=1_000_000),
+            user: AdminUser = staff, db: Session = Depends(get_db)):
+    conditions = [] if moderation == "all" else [MODERATION == moderation]
+    if words := q.strip():
+        match = (ScamReport.sanitized_description.icontains(words, autoescape=True) | ReportDetail.message.icontains(words, autoescape=True)
+                 | ScamReport.masked_identifier.icontains(words, autoescape=True))
+        number = words.lstrip("#")
+        if number.isascii() and number.isdigit() and int(number) < 2**31:
+            match = match | (ScamReport.id == int(number))
+        conditions.append(match)
+    total = db.scalar(report_rows(func.count()).where(*conditions)) or 0
+    rows = db.execute(report_rows(ScamReport, ReportDetail).where(*conditions).order_by(ScamReport.id.desc()).offset(offset).limit(20)).all()
     with_evidence = set(db.scalars(select(Evidence.report_id).where(Evidence.report_id.in_([r.id for r, _ in rows]))))
-    return {"success": True, "items": [
+    return {"success": True, "total": total, "items": [
         {"id": r.id, "category": r.scam_category, "description": r.sanitized_description, "province": r.province,
+         "identifier": r.masked_identifier, "identifier_type": r.scam_type,
          "status": r.verification_status, "created_at": iso(r.created_at), "moderation": d.moderation_status if d else "pending",
          "message": d.message if d else None, "extra": d.extra if d else None, "platform": d.platform if d else "other",
          "brand": d.brand if d else None, "amount_npr": d.amount_npr if d else None, "risk": d.risk_level if d else None,
@@ -428,13 +464,15 @@ def add_user(body: UserIn, user: AdminUser = boss, db: Session = Depends(get_db)
 def edit_user(user_id: RowId, body: UserPatch, user: AdminUser = boss, db: Session = Depends(get_db)):
     row = need(db, AdminUser, user_id)
     if row.id == user.id:
-        raise HTTPException(422, "You cannot change your own role or disable yourself.")
+        raise HTTPException(422, "Use Change password for yourself. You cannot change your own role or disable yourself.")
     if body.active is not None:
         row.active = body.active
     if body.role:
         row.role = body.role
+    if body.password:
+        row.password_hash, row.failed_logins, row.locked_until = auth.hash_password(body.password), 0, None
     db.execute(delete(AdminSession).where(AdminSession.user_id == row.id))
-    return done(db, user, "edit_user", row.username, f"{body.role or ''} active={body.active}", changed=False)
+    return done(db, user, "edit_user", row.username, "new password" if body.password else f"{body.role or ''} active={body.active}", changed=False)
 
 
 @router.get("/export")

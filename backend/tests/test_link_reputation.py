@@ -1,5 +1,7 @@
 """Online link checks with stand-in replies: no network."""
+import json
 import struct
+import time
 
 import httpx
 import pytest
@@ -113,3 +115,61 @@ def test_failing_services_are_unavailable_not_clean(monkeypatch):
     result = rep.check("a.example.org", "example.org", "/")
     assert {entry["state"] for entry in result["sources"]} == {"unavailable"}
     assert result["age_days"] is None and result["exists"] is None
+
+
+def steps(client, url, **extra):
+    response = client.post("/api/scan/url/steps", json={"url": url, **extra})
+    assert response.status_code == 200, response.text
+    return [json.loads(line) for line in response.text.splitlines()]
+
+
+def replies(listed=(), age=900):
+    def ask(host, domain, path):
+        for name in reversed(rep.SERVICES):
+            yield name, name in listed, 12
+        yield rep.EXISTS, True, 5
+        yield rep.AGE, age, 40
+    return ask
+
+
+def test_steps_end_with_the_same_result(client, monkeypatch):
+    monkeypatch.setattr(rep, "ask", replies(listed=["Quad9"]))
+    lines = steps(client, "http://esewa-login.example.org/a.apk", online_check=True)
+    assert [x["step"] for x in lines] == ["read", *["service"] * len(rep.SERVICES), "result"]
+    first, last = lines[0], lines[-1]["result"]
+    assert {x["source"] for x in lines[1:-1]} == set(first["services"]) == set(rep.SERVICES)
+    assert next(x for x in lines[1:-1] if x["source"] == "Quad9") == {"step": "service", "source": "Quad9", "state": "listed", "ms": 12}
+    flagged = {x["code"] for x in first["tests"] if x["state"] == "flagged"}
+    assert {"brand_impersonation", "download_link", "no_https"} <= flagged <= codes(last)
+    plain = scan(client, "http://esewa-login.example.org/a.apk", online_check=True)
+    assert plain == last
+
+
+def test_steps_ask_nobody_without_consent_or_a_name(client, monkeypatch):
+    def never(*_):
+        raise AssertionError("asked")
+
+    monkeypatch.setattr(rep, "ask", never)
+    for url, extra in (("https://shop.example.org", {}), ("http://203.0.113.9/", {"online_check": True})):
+        lines = steps(client, url, **extra)
+        assert [x["step"] for x in lines] == ["read", "result"] and lines[0]["services"] == []
+
+
+def test_tests_that_do_not_apply_are_skipped(client):
+    states = {x["code"]: x["state"] for x in steps(client, "203.0.113.9/login")[0]["tests"]}
+    assert states["ip_host"] == "flagged" and states["shortener"] == "skipped" and states["no_https"] == "skipped"
+    assert states["odd_port"] == "clear"
+
+
+def test_steps_refuse_a_bad_address_and_do_not_flag_official_sites(client, monkeypatch):
+    assert client.post("/api/scan/url/steps", json={"url": "not a link"}).status_code == 422
+    monkeypatch.setattr(rep, "ask", replies(listed=["PhishStats"]))
+    lines = steps(client, "https://esewa.com.np/", online_check=True)
+    assert all(x["state"] != "listed" for x in lines[1:-1]) and "listed_online" not in codes(lines[-1]["result"])
+
+
+def test_slow_services_are_reported_as_no_answer(monkeypatch):
+    monkeypatch.setattr(rep, "DEADLINE", 0.2)
+    monkeypatch.setattr(rep, "_get", lambda *_, **__: time.sleep(0.6))
+    got = {name: (answer, ms) for name, answer, ms in rep.ask("a.example.org", "example.org", "/")}
+    assert set(got) == {*rep.SERVICES, rep.AGE, rep.EXISTS} and set(got.values()) == {(None, None)}

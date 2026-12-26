@@ -17,6 +17,7 @@ export function Footer() {
     ['/privacy', t('site.footer.privacy')],
     ['/terms', t('site.footer.terms')],
     ['/contact', t('site.footer.contact')],
+    ['/admin', t('nav.admin')],
   ];
   return (
     <footer className="border-t border-line bg-bg/45 pb-20 lg:pb-0">

@@ -1,51 +1,21 @@
 /** Moderator and administrator panel (English only). */
 import axios from 'axios';
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { AdminHome } from '../components/admin/AdminHome';
+import { ReportQueue } from '../components/admin/ReportQueue';
 import { CYBER_BUREAU } from '../components/scam/Categories';
-import { Button, Card, Input, Select, Textarea } from '../components/ui/primitives';
+import { ErrorState, SkeletonLoader } from '../components/ui/feedback';
+import { Button, Card, cx, Input, Select, Textarea } from '../components/ui/primitives';
 import { useApp } from '../context/AppContext';
+import { call, file, setToken, useRows, useStaff, type Act, type Row } from '../services/admin';
 import { errorMessage } from '../services/api';
-import { scamClient } from '../services/scam';
 import { PROVINCES } from '../types/api';
 import { dateTime } from '../utils/format';
 
-const TOKEN = 'cs.admin';
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Row = Record<string, any>;
-
-async function call<T = Row>(method: string, path: string, data?: unknown): Promise<T> {
-  const headers = { Authorization: `Bearer ${sessionStorage.getItem(TOKEN) ?? ''}` };
-  const response = await scamClient.request<T>({ method, url: `/admin/${path}`, data: data ?? (method === 'get' ? undefined : {}), headers });
-  return response.data;
-}
-
 const toOptions = (values: readonly string[], empty?: string) => [...(empty !== undefined ? [{ value: '', label: empty }] : []), ...values.map((v) => ({ value: v, label: v.replace(/_/g, ' ') }))];
 
-/** Loads a list and gives back a way to reload it after a change. */
-function useRows(path: string) {
-  const [data, setData] = useState<Row | null>(null);
-  const { toast } = useApp();
-  const reload = useCallback(() => call('get', path).then(setData).catch((e) => toast(errorMessage(e))), [path, toast]);
-  useEffect(() => {
-    setData(null);
-    void reload();
-  }, [reload]);
-  /** Runs a change, reports the result and reloads. */
-  const act = async (method: string, url: string, body?: unknown, done = 'Saved') => {
-    try {
-      const result = await call(method, url, body);
-      toast(done);
-      await reload();
-      return result;
-    } catch (error) {
-      toast(errorMessage(error));
-      return null;
-    }
-  };
-  return { data, reload, act };
-}
-
-function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
+function SignIn() {
   const [state, setState] = useState<Row | null>(null);
   const [form, setForm] = useState({ username: '', password: '', setup_key: '' });
   const [error, setError] = useState('');
@@ -61,8 +31,7 @@ function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
     try {
       if (setup) await call('post', 'setup', form);
       const result = await call<Row>('post', 'login', { username: form.username, password: form.password });
-      sessionStorage.setItem(TOKEN, result.token);
-      onSignedIn();
+      setToken(result.token);
     } catch (err) {
       setError(errorMessage(err));
     }
@@ -71,7 +40,8 @@ function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
 
   return (
     <Card className="mx-auto max-w-md">
-      <h1 className="text-xl font-bold">{setup ? 'Create the first administrator' : 'Staff sign in'}</h1>
+      <h1 className="text-xl font-bold">{setup ? 'Create the first administrator' : 'Admin sign in'}</h1>
+      {!setup && <p className="mt-1 text-sm text-muted">For the CyberSaathi team. Review community reports and manage the site.</p>}
       {setup && !state?.setup_enabled ? (
         <p className="mt-3 text-sm text-muted">
           No administrator exists yet. Set <code>ADMIN_SETUP_KEY</code> on the server (and redeploy), or run <code>python admin_user.py yourname</code> in the backend folder with the live <code>DATABASE_URL</code>.
@@ -83,6 +53,7 @@ function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
           <Input label={setup ? 'Password (12 characters or more)' : 'Password'} type="password" autoComplete={setup ? 'new-password' : 'current-password'} {...field('password')} />
           {error && <p role="alert" className="text-sm text-high">{error}</p>}
           <Button type="submit">{setup ? 'Create account' : 'Sign in'}</Button>
+          {!setup && <p className="text-xs text-muted">Forgot your password? Another administrator can set a new one under Staff accounts.</p>}
         </form>
       )}
     </Card>
@@ -93,64 +64,7 @@ function Item({ children }: { children: ReactNode }) {
   return <li className="space-y-2 rounded-xl border border-line p-3 text-sm">{children}</li>;
 }
 
-function Report({ r, act, isAdmin }: { r: Row; act: ReturnType<typeof useRows>['act']; isAdmin: boolean }) {
-  const { toast } = useApp();
-  const [summary, setSummary] = useState<string>(r.public_summary ?? '');
-  const [into, setInto] = useState('');
-  const [image, setImage] = useState('');
-  const patch = (body: object) => act('patch', `reports/${r.id}`, body);
-  const evidence = async () => {
-    try {
-      const response = await scamClient.get(`/admin/reports/${r.id}/evidence`, { responseType: 'blob', headers: { Authorization: `Bearer ${sessionStorage.getItem(TOKEN)}` } });
-      setImage(URL.createObjectURL(response.data));
-    } catch (error) {
-      toast(errorMessage(error));
-    }
-  };
-  return (
-    <Item>
-      <p className="font-semibold">#{r.id} · {r.category} · {r.province ?? 'no province'} · {dateTime(r.created_at)}</p>
-      <p className="text-muted">{r.moderation} · {r.status} · {r.platform} · {r.brand ?? 'no brand'} · {r.amount_npr ? `Rs ${r.amount_npr}` : 'no loss'} · {r.source_type}{r.duplicate_of ? ` · copy of #${r.duplicate_of}` : ''}</p>
-      <p className="whitespace-pre-line break-words">{r.description}</p>
-      {r.message && <p className="break-words rounded-lg bg-raised p-2">{r.message}</p>}
-      {r.extra && <p className="break-words text-muted">{r.extra}</p>}
-      {r.evidence && (image ? <img src={image} alt="Submitted screenshot" className="max-h-96 rounded-lg border border-line" /> : <Button variant="ghost" onClick={evidence}>View screenshot</Button>)}
-      <Textarea label="Public summary (shown in the live feed; no private details)" value={summary} maxLength={600} onChange={(e) => setSummary(e.target.value)} />
-      <div className="grid gap-2 sm:grid-cols-3">
-        <Select label="Verification" value={r.status} onChange={(e) => patch({ status: e.target.value })} options={toOptions(['unverified', 'under_review', 'verified', 'archived', 'rejected'])} />
-        <Select label="Risk" value={r.risk ?? ''} onChange={(e) => patch({ risk: e.target.value || null })} options={toOptions(['critical', 'high', 'medium', 'low'], 'not set')} />
-        <Input label="Merge into report #" inputMode="numeric" value={into} onChange={(e) => setInto(e.target.value.replace(/\D/g, ''))} />
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={() => patch({ moderation: 'approved', public_summary: summary || null })}>Approve</Button>
-        <Button variant="secondary" onClick={() => patch({ public_summary: summary || null })}>Save summary</Button>
-        <Button variant="secondary" onClick={() => patch({ moderation: 'rejected' })}>Reject</Button>
-        <Button variant="secondary" onClick={() => patch({ moderation: 'fraudulent' })}>Mark fraudulent</Button>
-        <Button variant="secondary" disabled={!into} onClick={() => patch({ duplicate_of: Number(into) })}>Merge as duplicate</Button>
-        {isAdmin && <Button variant="danger" onClick={() => window.confirm(`Permanently delete report #${r.id}? This cannot be undone.`) && act('delete', `reports/${r.id}`, {}, 'Deleted')}>Delete</Button>}
-      </div>
-    </Item>
-  );
-}
-
-function Reports({ isAdmin }: { isAdmin: boolean }) {
-  const [moderation, setModeration] = useState('pending');
-  const [offset, setOffset] = useState(0);
-  const { data, act } = useRows(`reports?moderation=${moderation}&offset=${offset}`);
-  return (
-    <>
-      <Select label="Show" value={moderation} onChange={(e) => { setModeration(e.target.value); setOffset(0); }} options={toOptions(['pending', 'approved', 'rejected', 'duplicate', 'fraudulent', 'all'])} />
-      <ul className="mt-3 space-y-3">{data?.items.map((r: Row) => <Report key={r.id} r={r} act={act} isAdmin={isAdmin} />)}</ul>
-      {data && !data.items.length && <p className="py-4 text-sm text-muted">Nothing here.</p>}
-      <div className="mt-3 flex gap-2">
-        {offset > 0 && <Button variant="secondary" onClick={() => setOffset(offset - 20)}>Newer</Button>}
-        {data?.items.length === 20 && <Button variant="secondary" onClick={() => setOffset(offset + 20)}>Older</Button>}
-      </div>
-    </>
-  );
-}
-
-function Pattern({ p, act }: { p: Row; act: ReturnType<typeof useRows>['act'] }) {
+function Pattern({ p, act }: { p: Row; act: Act }) {
   const [text, setText] = useState<string>(p.text);
   const patch = (body: object) => act('patch', `patterns/${p.id}`, body);
   return (
@@ -241,7 +155,7 @@ function Warnings() {
   );
 }
 
-function Source({ s, act, isAdmin }: { s: Row; act: ReturnType<typeof useRows>['act']; isAdmin: boolean }) {
+function Source({ s, act, isAdmin }: { s: Row; act: Act; isAdmin: boolean }) {
   const [url, setUrl] = useState<string>(s.url ?? '');
   const [minutes, setMinutes] = useState(String(s.interval_minutes));
   const automatic = s.method === 'rss' || s.method === 'wpjson' || s.method === 'blocklist';
@@ -396,22 +310,44 @@ function Corrections() {
   );
 }
 
-function Users() {
+function NewPassword({ onSave }: { onSave: (password: string) => Promise<unknown> }) {
+  const [password, setPassword] = useState('');
+  return (
+    <details className="text-sm">
+      <summary className="min-h-11 cursor-pointer py-2.5 text-link">Set a new password</summary>
+      <form className="flex flex-wrap items-end gap-2" onSubmit={async (e) => { e.preventDefault(); if (await onSave(password)) setPassword(''); }}>
+        <Input label="New password (12 characters or more)" type="password" autoComplete="new-password" minLength={12} required value={password} onChange={(e) => setPassword(e.target.value)} />
+        <Button type="submit" variant="secondary">Save</Button>
+      </form>
+    </details>
+  );
+}
+
+function Users({ me }: { me: string }) {
   const { data, act } = useRows('users');
   const [form, setForm] = useState({ username: '', password: '', role: 'moderator' });
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
+      <p className="text-sm text-muted">A <strong className="text-fg">moderator</strong> can review reports, messages and warnings. An <strong className="text-fg">admin</strong> can also delete reports and manage staff accounts, sources and categories.</p>
       <form onSubmit={async (e) => { e.preventDefault(); if (await act('post', 'users', form, 'Account created')) setForm({ username: '', password: '', role: 'moderator' }); }} className="grid items-end gap-2 sm:grid-cols-4">
         <Input label="User name" autoComplete="off" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />
-        <Input label="Password (12+)" type="password" autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+        <Input label="Password (12 or more)" type="password" autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
         <Select label="Role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} options={toOptions(['moderator', 'admin'])} />
-        <Button type="submit">Add</Button>
+        <Button type="submit">Add account</Button>
       </form>
       <ul className="space-y-2">
         {data?.items.map((u: Row) => (
           <Item key={u.id}>
-            <p>{u.username} · {u.role}{u.active ? '' : ' · disabled'}</p>
-            <Button variant="secondary" onClick={() => act('patch', `users/${u.id}`, { active: !u.active })}>{u.active ? 'Disable' : 'Enable'}</Button>
+            <p><strong>{u.username}</strong>, {u.role}{u.active ? '' : ', switched off'}{u.username === me ? ' (you)' : ''}</p>
+            {u.username !== me && (
+              <>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="secondary" onClick={() => act('patch', `users/${u.id}`, { active: !u.active })}>{u.active ? 'Switch off' : 'Switch on'}</Button>
+                  <Button variant="secondary" onClick={() => act('patch', `users/${u.id}`, { role: u.role === 'admin' ? 'moderator' : 'admin' })}>{u.role === 'admin' ? 'Make moderator' : 'Make admin'}</Button>
+                </div>
+                <NewPassword onSave={(password) => act('patch', `users/${u.id}`, { password }, 'New password saved')} />
+              </>
+            )}
           </Item>
         ))}
       </ul>
@@ -419,38 +355,68 @@ function Users() {
   );
 }
 
+function MyPassword() {
+  const { toast } = useApp();
+  const blank = { current: '', new: '', again: '' };
+  const [form, setForm] = useState(blank);
+  const [error, setError] = useState('');
+  const field = (key: keyof typeof form) => ({ value: form[key], required: true, onChange: (e: { target: { value: string } }) => setForm({ ...form, [key]: e.target.value }) });
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    setError('');
+    if (form.new.length < 12) return setError('Use 12 characters or more.');
+    if (form.new !== form.again) return setError('The two new passwords are different.');
+    try {
+      await call('post', 'password', { current: form.current, new: form.new });
+      setForm(blank);
+      toast('Password changed. Your other devices are signed out.');
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  };
+  return (
+    <form onSubmit={save} className="max-w-md space-y-3">
+      <Input label="Current password" type="password" autoComplete="current-password" {...field('current')} />
+      <Input label="New password (12 characters or more)" type="password" autoComplete="new-password" {...field('new')} />
+      <Input label="New password again" type="password" autoComplete="new-password" {...field('again')} />
+      {error && <p role="alert" className="text-sm text-high">{error}</p>}
+      <Button type="submit">Change password</Button>
+    </form>
+  );
+}
+
 function Log() {
   const { data } = useRows('logs');
-  return <ul className="space-y-1 text-sm">{data?.items.map((x: Row, i: number) => <li key={i} className="break-words">{dateTime(x.at)} · <strong>{x.actor}</strong> {x.action} {x.target} <span className="text-muted">{x.detail}</span></li>)}</ul>;
+  return <ul className="space-y-1 text-sm">{data?.items.map((x: Row, i: number) => <li key={i} className="break-words">{dateTime(x.at)}: <strong>{x.actor}</strong> {x.action.replace(/_/g, ' ')} {x.target} <span className="text-muted">{x.detail}</span></li>)}</ul>;
 }
 
 export default function Admin() {
-  const [signedIn, setSignedIn] = useState(() => !!sessionStorage.getItem(TOKEN));
+  const signedIn = useStaff();
   const [overview, setOverview] = useState<Row | null>(null);
-  const [tab, setTab] = useState('Reports');
+  const [failed, setFailed] = useState('');
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') ?? 'home';
   const { toast } = useApp();
 
-  const signOut = useCallback(() => {
-    sessionStorage.removeItem(TOKEN);
-    setSignedIn(false);
-    setOverview(null);
-  }, []);
-
-  useEffect(() => {
-    if (!signedIn) return;
+  const refresh = useCallback(() => {
     // Only a refused session signs out; a server that is briefly unreachable does not.
-    call('get', 'overview').then(setOverview).catch((e) => (axios.isAxiosError(e) && e.response?.status === 401 ? signOut() : toast(errorMessage(e))));
-  }, [signedIn, tab, signOut, toast]);
+    call('get', 'overview').then((data) => { setOverview(data); setFailed(''); }).catch((e) => (axios.isAxiosError(e) && e.response?.status === 401 ? setToken(null) : setFailed(errorMessage(e))));
+  }, []);
+  useEffect(() => {
+    if (signedIn) refresh();
+    else setOverview(null);
+  }, [signedIn, tab, refresh]);
 
-  if (!signedIn) return <SignIn onSignedIn={() => setSignedIn(true)} />;
-  if (!overview) return <p className="text-muted">Loading…</p>;
-  const isAdmin = overview.user.role === 'admin';
+  if (!signedIn) return <SignIn />;
+  if (!overview) return failed ? <ErrorState message={failed} onRetry={refresh} /> : <SkeletonLoader lines={8} />;
+  const { username, role } = overview.user;
+  const isAdmin = role === 'admin';
+  const open = (name: string) => setParams(name === 'home' ? {} : { tab: name });
 
   const exportCsv = async () => {
     try {
-      const response = await scamClient.get('/admin/export', { responseType: 'blob', headers: { Authorization: `Bearer ${sessionStorage.getItem(TOKEN)}` } });
       const link = document.createElement('a');
-      link.href = URL.createObjectURL(response.data);
+      link.href = URL.createObjectURL(await file('export'));
       link.download = 'scam-reports-aggregated.csv';
       link.click();
       URL.revokeObjectURL(link.href);
@@ -459,33 +425,43 @@ export default function Admin() {
     }
   };
 
-  const tabs = ['Reports', 'Messages', 'Warnings', 'Sources', 'Corrections', 'Log', ...(isAdmin ? ['Catalogue', 'Users'] : [])];
+  const tabs: { key: string; label: string; count?: number; body: ReactNode }[] = [
+    { key: 'home', label: 'Overview', body: <AdminHome overview={overview} open={open} /> },
+    { key: 'reports', label: 'Community reports', count: overview.pending, body: <ReportQueue isAdmin={isAdmin} counts={overview.reports} onChanged={refresh} /> },
+    { key: 'messages', label: 'Scam messages', count: overview.patterns, body: <Messages /> },
+    { key: 'corrections', label: 'Corrections', count: overview.corrections, body: <Corrections /> },
+    { key: 'warnings', label: 'Warnings', body: <Warnings /> },
+    { key: 'sources', label: 'News sources', body: <Sources isAdmin={isAdmin} /> },
+    ...(isAdmin ? [{ key: 'categories', label: 'Categories', body: <Catalogue /> }, { key: 'staff', label: 'Staff accounts', body: <Users me={username} /> }] : []),
+    { key: 'log', label: 'Activity', body: <Log /> },
+    { key: 'password', label: 'My password', body: <MyPassword /> },
+  ];
+  const current = tabs.find((x) => x.key === tab) ?? tabs[0];
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="page-title">Scam Dashboard admin</h1>
-          <p className="text-sm text-muted">{overview.user.username} ({overview.user.role}) · {overview.pending} reports and {overview.patterns} messages awaiting review · {overview.corrections} correction requests</p>
+          <h1 className="page-title">Admin</h1>
+          <p className="text-sm text-muted">Signed in as {username} ({role})</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={exportCsv}>Export counts (CSV)</Button>
-          <Button variant="ghost" onClick={() => call('post', 'logout').finally(signOut)}>Sign out</Button>
+          <Button variant="ghost" onClick={() => call('post', 'logout').catch(() => undefined).finally(() => setToken(null))}>Sign out</Button>
         </div>
       </div>
-      {overview.failing.length > 0 && <p role="alert" className="rounded-xl border border-moderate p-3 text-sm">⚠️ These sources failed to update: {overview.failing.join(', ')}</p>}
-      <div role="tablist" className="flex flex-wrap gap-1">
-        {tabs.map((name) => <Button key={name} role="tab" aria-selected={tab === name} variant={tab === name ? 'primary' : 'secondary'} onClick={() => setTab(name)}>{name}</Button>)}
-      </div>
-      <Card>
-        {tab === 'Reports' && <Reports isAdmin={isAdmin} />}
-        {tab === 'Messages' && <Messages />}
-        {tab === 'Warnings' && <Warnings />}
-        {tab === 'Sources' && <Sources isAdmin={isAdmin} />}
-        {tab === 'Corrections' && <Corrections />}
-        {tab === 'Log' && <Log />}
-        {tab === 'Catalogue' && <Catalogue />}
-        {tab === 'Users' && <Users />}
-      </Card>
+      <nav aria-label="Admin sections" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <ul className="flex w-max gap-1 sm:w-auto sm:flex-wrap">
+          {tabs.map(({ key, label, count }) => (
+            <li key={key}>
+              <button type="button" aria-current={current.key === key ? 'page' : undefined} onClick={() => open(key)} className={cx('flex min-h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold', current.key === key ? 'bg-primary text-on-primary' : 'text-muted hover:bg-raised hover:text-fg')}>
+                {label}
+                {!!count && <span className="rounded-full bg-high px-2 py-0.5 text-xs font-bold tabular-nums text-bg">{count}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {current.key === 'home' || current.key === 'reports' ? current.body : <Card>{current.body}</Card>}
     </div>
   );
 }

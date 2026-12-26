@@ -2,15 +2,16 @@
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router-dom';
 import { cx } from '../ui/primitives';
-import { MORE } from './tools';
+import { useMenu } from './tools';
 
 export function Sidebar() {
   const { t } = useTranslation();
+  const menu = useMenu();
   return (
     <aside className="hidden w-60 shrink-0 lg:block">
       <nav aria-label={t('site.nav.tools')} className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain glass rounded-2xl p-2">
         <ul>
-          {MORE.map(({ key, to, icon: Icon }) => (
+          {menu.map(({ key, to, icon: Icon }) => (
             <li key={to}>
               <NavLink
                 to={to}

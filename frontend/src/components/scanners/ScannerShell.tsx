@@ -81,17 +81,19 @@ interface Props {
   canSubmit?: boolean;
   form: ReactNode;
   result: ReactNode | null;
+  /** Shown while loading, in place of the plain animation. */
+  progress?: ReactNode;
 }
 
 /** Same layout for every scanner: header, input card, result card. */
-export function ScannerShell({ icon: Icon, tint, title, description, loading, error, onRetry, onSubmit, onExample, submitLabel, canSubmit = true, form, result }: Props) {
+export function ScannerShell({ icon: Icon, tint, title, description, loading, error, onRetry, onSubmit, onExample, submitLabel, canSubmit = true, form, result, progress }: Props) {
   const { t } = useTranslation();
   const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // On narrow screens the result sits below the fold.
-    if (result && window.innerWidth < 1280) resultRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  }, [Boolean(result)]); // eslint-disable-line react-hooks/exhaustive-deps
+    if ((result || (progress && loading)) && window.innerWidth < 1280) resultRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, [Boolean(result), Boolean(progress && loading)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div>
@@ -137,7 +139,7 @@ export function ScannerShell({ icon: Icon, tint, title, description, loading, er
         <div ref={resultRef} className="min-w-0 scroll-mt-20">
           <Card>
             {loading ? (
-              <ScanLoader />
+              (progress ?? <ScanLoader />)
             ) : error ? (
               <ErrorState message={error} onRetry={onRetry} />
             ) : result ? (

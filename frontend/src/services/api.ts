@@ -3,7 +3,7 @@ import i18n from '../locales';
 import { checkUsed, planHeaders } from './plans';
 import type {
   Category, DeepReport, DetectorHealth, EmergencyPlan, Health, IncidentType, Lang, Province, Question, QuizResult, Report,
-  ScanResult, Stats,
+  LinkStep, ScanResult, Stats,
 } from '../types/api';
 
 const client = axios.create({ baseURL: `${import.meta.env.VITE_API_URL ?? ''}/api`, timeout: 30_000 });
@@ -62,6 +62,10 @@ export function errorMessage(error: unknown): string {
 const scan = (path: string, body: Record<string, unknown>) =>
   client.post<ScanResult>(`/scan/${path}`, { ...body, language: currentLang() }).then((r) => r.data);
 
+/** Complete lines of a reply that is still arriving; a half-received last line is left for the next time. */
+const readLines = (text: unknown): LinkStep[] =>
+  typeof text === 'string' ? text.slice(0, text.lastIndexOf('\n') + 1).split('\n').filter(Boolean).map((line) => JSON.parse(line) as LinkStep) : [];
+
 const upload = (path: string, file: File) => {
   const form = new FormData();
   form.append('file', file);
@@ -71,7 +75,20 @@ const upload = (path: string, file: File) => {
 
 export const api = {
   health: () => client.get<Health>('/health').then((r) => r.data),
-  scanUrl: (url: string, allow_external_ai: boolean, online_check = false) => scan('url', { url, allow_external_ai, online_check }),
+  /** Checks a link and calls `onSteps` with every step finished so far. */
+  scanUrl: async (url: string, allow_external_ai: boolean, online_check: boolean, onSteps: (steps: LinkStep[]) => void) => {
+    const { data } = await client.post<string>('/scan/url/steps', { url, allow_external_ai, online_check, language: currentLang() }, {
+      onDownloadProgress: ({ event }) => {
+        const request = event?.target as XMLHttpRequest | undefined;
+        if (request?.status === 200) onSteps(readLines(request.responseText));
+      },
+    });
+    const steps = readLines(data);
+    const result = steps.find((s) => s.step === 'result')?.result;
+    if (!result) throw new Error('the reply ended early');
+    onSteps(steps);
+    return result;
+  },
   scanMessage: (text: string, platform: string, allow_external_ai: boolean) =>
     scan('message', { text, platform, allow_external_ai }),
   scanEmail: (input: { sender: string; subject: string; body: string; attachments: string[] }, allow_external_ai: boolean) =>

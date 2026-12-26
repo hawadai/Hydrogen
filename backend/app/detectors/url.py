@@ -102,11 +102,32 @@ def brand_findings(host: str, domain: str, path: str, lang: str) -> list[Indicat
     return []
 
 
+# Every pattern looked for in the text of a link, in the order they are shown.
+NAME_TESTS = ("brand_impersonation", "lookalike_domain", "punycode", "subdomain_trick", "many_hyphens", "risky_tld", "shortener")
+TEXT_TESTS = ("userinfo_trick", "ip_host", "suspicious_keywords", "redirect_param", "download_link", "encoded", "long_url",
+              "odd_port", "no_https")
+NOT_FOR_OFFICIAL = {"subdomain_trick", "many_hyphens", "suspicious_keywords"}
+
+
+def tests_run(found: list[Indicator], *, ip: bool, official: bool, had_scheme: bool, lang: str) -> list[dict]:
+    """Which patterns were looked for and whether each was there. One that could not apply is "skipped", never "clear"."""
+    codes = {item.code for item in found}
+
+    def state(code: str) -> str:
+        if code in codes:
+            return "flagged"
+        skipped = (ip and code in NAME_TESTS) or (official and code in NOT_FOR_OFFICIAL) or (code == "no_https" and not had_scheme)
+        return "skipped" if skipped else "clear"
+
+    return [{"code": code, "title": indicator(code, "", lang).title, "state": state(code)} for code in (*NAME_TESTS, *TEXT_TESTS)]
+
+
 def analyse_url(url: str, lang: str = "en") -> tuple[list[Indicator], dict]:
     raw = url.strip()
     scheme = raw.split(":", 1)[0].lower()
     if scheme in ("javascript", "data", "vbscript", "file"):
-        return [indicator("dangerous_scheme", raw[:60], lang)], {"host": "", "domain": ""}
+        sign = indicator("dangerous_scheme", raw[:60], lang)
+        return [sign], {"host": "", "domain": "", "tests": [{"code": sign.code, "title": sign.title, "state": "flagged"}]}
 
     parts, host, port, had_scheme = parse(raw)
     found: list[Indicator] = []
@@ -155,6 +176,7 @@ def analyse_url(url: str, lang: str = "en") -> tuple[list[Indicator], dict]:
     if "redirect_param" in kit.link_hints(raw):
         found.append(indicator("redirect_param", parts.query[:80], lang))
 
+    tests = tests_run(found, ip=bool(ip), official=official, had_scheme=had_scheme, lang=lang)
     listed, lists = check_lists(host, parts, official, bool(ip))
     hits = [entry for entry in lists if entry["state"] == "listed"]
     if hits:
@@ -163,7 +185,7 @@ def analyse_url(url: str, lang: str = "en") -> tuple[list[Indicator], dict]:
         found.insert(0, indicator(code, f"{host} ({names})", lang))
 
     return found, {"host": host, "domain": domain, "official_domain": official, "phishing_list": listed,
-                   "phishing_lists": lists}
+                   "phishing_lists": lists, "tests": tests}
 
 
 def check_lists(host: str, parts, official: bool, is_ip: bool) -> tuple[str, list[dict]]:

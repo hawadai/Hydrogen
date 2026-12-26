@@ -1,10 +1,12 @@
 """Scan endpoints. Submitted content is analysed in memory and never stored or logged."""
+import json
 import re
 from typing import Literal
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
-from fastapi.concurrency import run_in_threadpool
+from fastapi.concurrency import iterate_in_threadpool, run_in_threadpool
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from ..database import get_db
@@ -58,15 +60,19 @@ def list_limits(details: dict, lang: str) -> list[str]:
     return notes
 
 
-async def online_signs(url: str, details: dict, lang: str) -> tuple[list, dict] | None:
-    """Asks outside services about a link's website name. `details` is what analyse_url returned for it."""
+def lookup_target(url: str, details: dict) -> tuple[str, str, str] | None:
+    """What outside services may be asked about: the website name, its registered domain and the page path.
+    Only the name leaves the server. None when the link has no public website name."""
     host = link_reputation.hostname(details["host"])
     if not host:
         return None
     address = url.strip()
     path = urlsplit(address if "://" in address else f"//{address}").path
-    domain = link_reputation.hostname(details["domain"]) or host
-    online = await run_in_threadpool(link_reputation.check, host, domain, path)
+    return host, link_reputation.hostname(details["domain"]) or host, path
+
+
+def read_online(host: str, online: dict, details: dict, lang: str) -> list:
+    """The warning signs in what the outside services answered."""
     if details.get("official_domain"):  # a mistake in a community list must not flag a real bank or wallet
         for entry in online["sources"]:
             entry["state"] = "not_listed" if entry["state"] == "listed" else entry["state"]
@@ -79,7 +85,16 @@ async def online_signs(url: str, details: dict, lang: str) -> tuple[list, dict] 
                                                f"{online['age_days']} दिन अघि दर्ता"), lang))
     if online["exists"] is False:
         found.append(indicator("domain_not_found", host, lang))
-    return found, online
+    return found
+
+
+async def online_signs(url: str, details: dict, lang: str) -> tuple[list, dict] | None:
+    """Asks outside services about a link's website name. `details` is what analyse_url returned for it."""
+    target = lookup_target(url, details)
+    if not target:
+        return None
+    online = await run_in_threadpool(link_reputation.check, *target)
+    return read_online(target[0], online, details, lang), online
 
 
 @router.get("/capabilities")
@@ -91,17 +106,15 @@ def capabilities():
                               "downloaded": saved, "entries": len(domains) + len(links)}}}
 
 
-@router.post("/url", response_model=ScanResponse, dependencies=[Depends(one_check)])
-async def scan_url(req: UrlScanRequest):
+async def url_result(req: UrlScanRequest, found: list, details: dict, checked: tuple[list, dict] | None) -> ScanResponse:
     lang = req.language
-    found, details = analyse_url(req.url, lang)
     notes = [t(lang, "The page was not visited, so its content has not been checked.",
                "पृष्ठ खोलिएको छैन, त्यसैले त्यसको सामग्री जाँचिएको छैन।"), *list_limits(details, lang)]
     answered = False
-    if req.online_check and (checked := await online_signs(req.url, details, lang)):
+    if checked:
         signs, online = checked
         answered = any(entry["state"] != "unavailable" for entry in online["sources"])
-        found += signs
+        found = found + signs
         details["online"] = online
         notes.append(t(lang, "Outside services were given only the website name, not the rest of the link.",
                        "बाहिरी सेवालाई वेबसाइटको नाम मात्र पठाइयो, लिंकको बाँकी भाग पठाइएन।"))
@@ -110,6 +123,40 @@ async def scan_url(req: UrlScanRequest):
                     insufficient=details.get("phishing_list") == "unavailable" and not answered, limitations=notes)
     result = await check_reputation(result, req.url, req.language, req.allow_external_ai)
     return await add_ai(result, req.url, req.language, req.allow_external_ai)
+
+
+@router.post("/url", response_model=ScanResponse, dependencies=[Depends(one_check)])
+async def scan_url(req: UrlScanRequest):
+    found, details = analyse_url(req.url, req.language)
+    checked = await online_signs(req.url, details, req.language) if req.online_check else None
+    return await url_result(req, found, details, checked)
+
+
+@router.post("/url/steps", dependencies=[Depends(one_check)])
+async def scan_url_steps(req: UrlScanRequest):
+    """The same check, one JSON object per line, each sent when that step has really finished."""
+    found, details = analyse_url(req.url, req.language)  # a bad address is refused before anything is sent
+    target = lookup_target(req.url, details) if req.online_check else None
+
+    async def steps():
+        def line(step: str, **data) -> str:
+            return json.dumps({"step": step, **data}, ensure_ascii=False) + "\n"
+
+        yield line("read", **{key: details.get(key) for key in ("host", "domain", "official_domain", "tests", "phishing_lists")},
+                   services=list(link_reputation.SERVICES) if target else [])
+        checked = None
+        if target:
+            answers = {}
+            async for name, answer, ms in iterate_in_threadpool(link_reputation.ask(*target)):
+                if name in link_reputation.SERVICES:
+                    answer = False if answer and details.get("official_domain") else answer  # see read_online
+                    yield line("service", source=name, state=link_reputation.state_of(answer), ms=ms)
+                answers[name] = answer, ms
+            online = link_reputation.collect(answers)
+            checked = read_online(target[0], online, details, req.language), online
+        yield line("result", result=(await url_result(req, found, details, checked)).model_dump(mode="json"))
+
+    return StreamingResponse(steps(), media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"})
 
 
 @router.post("/message", response_model=ScanResponse, dependencies=[Depends(one_check)])

@@ -36,7 +36,7 @@ def public_view(report: ScamReport) -> dict:
 
 def list_reports(db: Session, *, q: str, category: str | None, province: str | None, sort: str,
                  demo: bool, limit: int, offset: int) -> tuple[list[dict], int]:
-    conditions = [ScamReport.is_demo.is_(demo), ScamReport.verification_status != "rejected"]
+    conditions = [ScamReport.is_demo.is_(demo), ScamReport.verification_status.not_in(("rejected", "archived"))]
     if not demo:  # nothing a visitor typed is shown until a moderator has approved it
         conditions.append(ScamReport.id.in_(select(ReportDetail.report_id).where(ReportDetail.moderation_status == "approved")))
     if category:
@@ -65,7 +65,8 @@ def list_reports(db: Session, *, q: str, category: str | None, province: str | N
 def stats(db: Session, *, demo: bool, days: int = 30) -> dict:
     base = [ScamReport.is_demo.is_(demo), ScamReport.verification_status != "rejected"]
     if not demo:
-        base.append(ScamReport.id.not_in(select(ReportDetail.report_id).where(ReportDetail.moderation_status == "duplicate")))
+        base += [ScamReport.verification_status != "archived",
+                 ScamReport.id.in_(select(ReportDetail.report_id).where(ReportDetail.moderation_status == "approved"))]
     total = db.scalar(select(func.count(ScamReport.id)).where(*base)) or 0
 
     def grouped(column):
