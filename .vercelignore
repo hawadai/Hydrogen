@@ -17,5 +17,8 @@ backend/app/data/phishing_list.txt.gz
 detector
 frontend/public/examples/media
 
+# Too big to upload; the Vercel build downloads it (frontend/scripts/photo-model.mjs)
+frontend/public/photo-ai/clip-*
+
 # Model weights are too big to upload; the Vercel build downloads them (detector/models.py)
 detector/models

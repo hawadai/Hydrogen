@@ -4,7 +4,7 @@ export const en = {
   nav: {
     home: 'Home', tools: 'Security Tools', academy: 'Safety Academy', community: 'Community', getStarted: 'Get Started',
     dashboard: 'Dashboard', link: 'Link Scanner', media: 'AI Media Detector', phone: 'Phone Checker', email: 'Email Scanner',
-    message: 'Message Scanner', screenshot: 'Screenshot Checker', cleanup: 'Privacy Cleanup', qr: 'QR Scanner', breach: 'Data Breach Check', reports: 'Scam Reports', report: 'Report a Scam', scams: 'Scam Dashboard', history: 'Scan History',
+    message: 'Message Scanner', screenshot: 'Screenshot Checker', photo: 'Photo Privacy Scanner', cleanup: 'Privacy Cleanup', qr: 'QR Scanner', breach: 'Data Breach Check', reports: 'Scam Reports', report: 'Report a Scam', scams: 'Scam Dashboard', history: 'Scan History',
     settings: 'Settings', about: 'About', emergency: "I've Been Scammed", menu: 'Open menu', close: 'Close', skip: 'Skip to content',
     theme: 'Switch colour theme', language: 'Language',
   },
@@ -18,6 +18,7 @@ export const en = {
     emailDesc: 'Inspect sender, wording, links and attachment names.',
     messageDesc: 'Analyse SMS, WhatsApp and Messenger text or screenshots.',
     screenshotDesc: 'Upload a screenshot of a message or payment and check it for scam signs.',
+    photoDesc: 'See what your photo could reveal before you share it.',
     qrDesc: 'Read a QR code before you open or pay anything.',
     breachDesc: 'See whether your email or a website has been in a data breach.',
     open: 'Open tool',

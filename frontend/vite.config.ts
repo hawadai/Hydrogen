@@ -14,6 +14,9 @@ const proxy = {
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  worker: { format: 'es' }, // the photo models load in pieces, only when asked for
+  // prepared at start-up, or the dev server would reload the page the first time the photo models are used
+  optimizeDeps: { include: ['exifr/dist/full.esm.mjs', 'onnxruntime-web/wasm', '@tensorflow/tfjs-core', '@tensorflow/tfjs-layers', '@tensorflow/tfjs-backend-cpu'] },
   server: {
     port: 5173,
     // In development the browser talks to /api and Vite forwards it to FastAPI.

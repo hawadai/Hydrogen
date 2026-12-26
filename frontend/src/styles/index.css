@@ -263,6 +263,18 @@
     animation: rise 0.6s var(--ease-out) both;
   }
 
+  /* The headline comes up line by line from behind an edge. The padding leaves room for tails and Devanagari marks. */
+  .line-up {
+    display: block;
+    overflow: clip;
+    padding-block: 0.16em;
+    margin-block: -0.16em;
+  }
+  .line-up > span {
+    display: block;
+    animation: line-up 0.9s var(--ease-out) both;
+  }
+
   /* Dialogs grow in slightly from the middle; closing is instant. */
   .dialog {
     transition:
@@ -332,6 +344,26 @@
     animation: none;
     will-change: auto;
   }
+  /* The home page's opening light covers it, then fades away as the reader scrolls on. */
+  .glass-light {
+    position: fixed;
+    inset: 0;
+    height: 100lvh;
+    z-index: -1;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+  .glass-light .ribs {
+    z-index: 0;
+  }
+  .glass-light.drawn::before,
+  .glass-light.drawn::after {
+    display: none;
+  }
+  .glass-light.opacity-0::before,
+  .glass-light.opacity-0::after {
+    animation-play-state: paused;
+  }
   .backdrop .ribs {
     background: var(--rib), var(--veil);
   }
@@ -371,6 +403,11 @@
     transform: translateY(14px);
   }
 }
+@keyframes line-up {
+  from {
+    transform: translateY(118%);
+  }
+}
 @keyframes fade {
   from {
     opacity: 0;
@@ -395,7 +432,8 @@
   .mesh::after {
     animation: none;
   }
-  .rise {
+  .rise,
+  .line-up > span {
     animation-name: fade;
   }
   .dialog {

@@ -95,6 +95,27 @@ record. The picture is not kept.
 - Optional, off by default: the redacted words are compared with [scamdb.dev](https://scamdb.dev/)
   (free, no key, 10 checks a day per visitor, data CC BY 4.0). Names are not redacted.
 
+## Photo Privacy Scanner
+
+`/photo-privacy` answers "what could someone learn from my photo before I share it?". It is adapted from PhotoTrace. Everything
+runs **in the browser**: the photo, its name, tags, coordinates and results are never sent, saved or added to Scan History.
+
+- **Limits**: JPEG and PNG, 25 MB, 64 megapixels. The kind of file is read from its bytes, so a renamed SVG or HEIC is refused.
+- **Recorded GPS** (`services/photo/metadata.ts`) needs a valid range and a stated direction (N/S, E/W). The exifr parser fills in a
+  coordinate even without a direction; that value is dropped. Compressed or unusual tags can be missed.
+- **AI location estimate** (`ai.worker.ts`, `rank.ts`): CLIP ViT-B/32 compares the whole photo and its middle with 334 landmarks,
+  1,248 places and 217 countries, using PhotoTrace's cut-offs for refusing to answer. Scores are cosine similarity, not
+  probabilities, and accuracy has not been measured. The worker receives two 224 x 224 squares of pixels and nothing else.
+- **Downloads**: nothing until asked. The estimate needs about 104 MB, object recognition about 3 MB.
+- **The model file** (89 MB) is not in Git. `npm run build` runs `scripts/photo-model.mjs`, which downloads a fixed version, checks its
+  SHA-256 and splits it into 8 MB parts in `public/photo-ai/`. For `npm run dev`, run `node scripts/photo-model.mjs` once.
+- **Tests**: `npm test` in `frontend` (Node 24 or newer).
+
+Credits: [CLIP](https://github.com/openai/CLIP), [Xenova's ONNX export](https://huggingface.co/Xenova/clip-vit-base-patch32),
+[Natural Earth](https://github.com/nvkelso/natural-earth-vector), [ONNX Runtime](https://github.com/microsoft/onnxruntime),
+[exifr](https://github.com/MikeKovarik/exifr) and [TensorFlow.js with MobileNet](https://github.com/tensorflow/tfjs-models). Licences are in
+`frontend/public/photo-ai/licenses`.
+
 ## Online link checks
 
 The link scanner can also ask these free services (`backend/app/services/link_reputation.py`). No keys

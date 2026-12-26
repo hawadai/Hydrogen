@@ -58,3 +58,5 @@ detector/models/
 # Downloaded by backend/prepare.py
 backend/app/data/phishing_list.txt.gz*
 backend/app/data/lists/
+# Downloaded by frontend/scripts/photo-model.mjs
+frontend/public/photo-ai/clip-*/

@@ -6,7 +6,7 @@ import { cx } from '../ui/primitives';
 
 export function ToolGrid({ className }: { className?: string }) {
   return (
-    <div className={cx('grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4', className)}>
+    <div className={cx('grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5 max-xl:[&>:last-child:nth-child(odd)]:col-span-2', className)}>
       {TOOLS.map((tool) => (
         <ToolCard key={tool.key} tool={tool} />
       ))}

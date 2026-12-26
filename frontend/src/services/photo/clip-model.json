@@ -1,0 +1,7 @@
+{
+  "source": "https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/6b7c523703ae26e39be4b03774966f8571c7f523/onnx/vision_model_quantized.onnx",
+  "sha256": "583fd1110a514667812fee7d684952aaf82a99b959760c8d7dca7e0ab9839299",
+  "folder": "photo-ai/clip-583fd111",
+  "bytes": 89117001,
+  "partBytes": 8388608
+}

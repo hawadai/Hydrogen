@@ -7,6 +7,7 @@ import Landing from '../pages/Landing';
 // Heavy libraries (charts, QR decoding) load only with the pages that use them.
 const Dashboard = lazy(() => import('../pages/Dashboard'));
 const ScreenshotChecker = lazy(() => import('../pages/ScreenshotChecker'));
+const PhotoPrivacy = lazy(() => import('../pages/PhotoPrivacy'));
 const LinkScanner = lazy(() => import('../pages/LinkScanner'));
 const QrScanner = lazy(() => import('../pages/QrScanner'));
 const BreachCheck = lazy(() => import('../pages/BreachCheck'));
@@ -37,6 +38,7 @@ export function AppRoutes() {
           <Route path="/phone-checker" element={<Navigate to="/dashboard" replace />} />
           <Route path="/screenshot-checker" element={<ScreenshotChecker />} />
           <Route path="/message-scanner" element={<Navigate to="/screenshot-checker" replace />} />
+          <Route path="/photo-privacy" element={<PhotoPrivacy />} />
           <Route path="/link-scanner" element={<LinkScanner />} />
           <Route path="/qr-scanner" element={<QrScanner />} />
           <Route path="/breach-check" element={<BreachCheck />} />

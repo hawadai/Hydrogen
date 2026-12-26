@@ -1,11 +1,12 @@
 import { ArrowRight, Siren } from 'lucide-react';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { Alerts } from '../components/home/Alerts';
 import { Quiz } from '../components/home/Quiz';
 import { ScamTypes } from '../components/home/ScamTypes';
 import { Stats } from '../components/home/Stats';
+import { GlassLight } from '../components/landing/GlassLight';
 import { SkipLink } from '../components/layout/AppLayout';
 import { Footer } from '../components/layout/Footer';
 import { TabBar } from '../components/layout/TabBar';
@@ -31,6 +32,7 @@ function Block({ id, title, note, center, children }: { id: string; title: strin
 export default function Landing() {
   const { t, i18n } = useTranslation();
   const { hash } = useLocation();
+  const hero = useRef<HTMLElement>(null);
   const meta = useAsync(() => scam.meta(), [i18n.language]);
   const news = useAsync(() => scam.latest(NO_FILTERS), []);
   const tips = t('site.tips.items', { returnObjects: true }) as SiteMessages['tips']['items'];
@@ -42,22 +44,21 @@ export default function Landing() {
 
   return (
     <>
+      <GlassLight hero={hero} />
       <SkipLink />
       <TopNav />
       <main id="main">
-        {/* the framed opening panel: large type on the left, the actions along the bottom */}
-        <section className="sm:p-3 lg:p-6">
-          <div className="mesh mx-auto flex min-h-[calc(100svh-3.5rem)] max-w-[1440px] flex-col justify-between gap-10 border-line px-5 pb-8 pt-28 sm:min-h-[calc(100svh-1.5rem)] sm:rounded-3xl sm:border sm:px-10 sm:pb-10 sm:shadow-2xl lg:min-h-[calc(100svh-3rem)] lg:px-16 lg:pt-36">
-            <div aria-hidden className="ribs" />
-            <span aria-hidden className="absolute right-8 top-1/3 hidden h-1/3 w-px bg-fg/25 sm:block lg:right-12" />
+        {/* the opening screen: large type on the left, the actions along the bottom, straight on the page's one background */}
+        <section ref={hero} className="px-2 sm:px-4">
+          <div className="mx-auto flex min-h-[calc(100svh-3.5rem)] max-w-[1340px] flex-col justify-between gap-10 px-3 pb-8 pt-28 sm:pb-12 lg:min-h-svh lg:pt-36">
             <div className="my-auto lg:my-0">
               <h1 className="font-semibold leading-[1.04]" style={{ fontSize: 'clamp(2.6rem, 0.8rem + 9vw, 7.5rem)' }}>
-                <span className="rise block">{t('site.hero.line1')}</span>
-                <span className="rise block [animation-delay:60ms]">{t('site.hero.line2')}</span>
+                <span className="line-up"><span>{t('site.hero.line1')}</span></span>
+                <span className="line-up"><span className="[animation-delay:110ms]">{t('site.hero.line2')}</span></span>
               </h1>
-              <p className="rise [animation-delay:140ms] mt-5 max-w-md text-base text-fg/85 sm:text-lg">{t('site.hero.lead')}</p>
+              <p className="rise mt-5 max-w-md text-base text-fg [animation-delay:320ms] sm:text-lg">{t('site.hero.lead')}</p>
             </div>
-            <div className="rise flex flex-wrap items-end [animation-delay:200ms] justify-between gap-x-8 gap-y-4">
+            <div className="rise [animation-delay:420ms]">
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                 <Link to="/#alerts" className="inline-flex min-h-12 items-center rounded-full border border-fg/50 px-8 text-sm font-semibold transition-[color,background-color,border-color,scale] duration-150 ease-out hover:border-primary hover:bg-primary hover:text-on-primary active:scale-[0.97] active:opacity-100">
                   {t('site.hero.primary')}
@@ -67,7 +68,7 @@ export default function Landing() {
                   <ArrowRight className="size-4" aria-hidden />
                 </Link>
               </div>
-              <p className="text-sm text-fg/70">{t('site.hero.note')}</p>
+              <p className="mt-4 text-sm text-fg/90">{t('site.hero.note')}</p>
             </div>
           </div>
         </section>
