@@ -5,6 +5,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { reveal } from '../../animations';
 import { SkeletonLoader } from '../ui/feedback';
 import { Footer } from './Footer';
+import { Sidebar } from './Sidebar';
 import { TabBar } from './TabBar';
 import { TopNav } from './TopNav';
 
@@ -28,13 +29,16 @@ export function AppLayout() {
     <div className="flex min-h-dvh flex-col">
       <SkipLink />
       <TopNav />
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-24 sm:px-6 sm:pt-28">
-        <motion.div key={pathname} variants={reveal} initial="hidden" animate="show">
-          <Suspense fallback={<SkeletonLoader lines={6} />}>
-            <Outlet />
-          </Suspense>
-        </motion.div>
-      </main>
+      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-8 px-4 pb-16 pt-24 sm:px-6 sm:pt-28">
+        <Sidebar />
+        <main id="main" className="min-w-0 flex-1">
+          <motion.div key={pathname} variants={reveal} initial="hidden" animate="show">
+            <Suspense fallback={<SkeletonLoader lines={6} />}>
+              <Outlet />
+            </Suspense>
+          </motion.div>
+        </main>
+      </div>
       <Footer />
       <TabBar />
     </div>

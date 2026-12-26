@@ -451,3 +451,18 @@ def test_old_reports_fall_outside_short_ranges(client, staff):  # noqa: F811
     assert wider["cards"]["total"] > 0 and data(client, range="all")["cards"]["total"] == wider["cards"]["total"]
     assert data(client, range="30d")["cards"]["change"] == -100.0
     assert client.get("/api/dashboard/data", params={"range": "custom", "start": "2026-12-20", "end": "2026-12-01"}).status_code == 422
+
+
+def test_provinces_named_in_a_story():
+    from app.services.places import provinces_in
+
+    assert provinces_in("Two held in Pokhara for online fraud") == ["gandaki"]
+    assert provinces_in("झापामा अनलाइन ठगी") == ["koshi"]
+    # the newsroom's dateline is not where it happened
+    assert provinces_in("अनलाइन ठगी गर्ने पक्राउ", "काठमाडौं । बुटवलबाट एक जना पक्राउ परेका छन्।") == ["lumbini"]
+    assert provinces_in("Police warn of OTP scam", "KATHMANDU, Dec 25: Callers ask for codes.") == []
+    assert provinces_in("Centre to open", "Kathmandu, November 4 Nepal will open a centre.") == []
+    assert provinces_in("Bank issues notice", "28th July 2026, Kathmandu The bank has warned people.") == []
+    # a place name inside a longer word does not count
+    assert provinces_in("Gorkhapatra warns of fraud") == []
+    assert provinces_in("बाराम्बार आउने सन्देश ठगी") == []

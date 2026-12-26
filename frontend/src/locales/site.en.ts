@@ -1,6 +1,6 @@
 /** Words for the site frame, the home page and the information pages. Messages marked *like this* are highlighted. */
 export const siteEn = {
-  nav: { main: 'Main menu', home: 'Home', dashboard: 'Scam Dashboard', learn: 'Learn', report: 'Report a Scam', more: 'More', search: 'Search' },
+  nav: { main: 'Main menu', home: 'Home', dashboard: 'Scam Dashboard', learn: 'Learn', report: 'Report a Scam', more: 'More', search: 'Search', tools: 'Tools menu' },
   hero: {
     line1: 'Stay Aware.', line2: 'Stay Safe.',
     lead: 'Recognise scams, protect your information and help make Nepal safer online.',
@@ -72,6 +72,11 @@ export const siteEn = {
   search: {
     title: 'Search', label: 'Search pages, scam types and news', pages: 'Pages', types: 'Scam types', news: 'In the news',
     none: 'Nothing found for “{{q}}”.', hint: 'Type at least 2 letters.',
+  },
+  provinceNews: {
+    title: 'Scam News by Province', note: 'Stories that name a place in the province. It shows where the news is, not how many scams happen there.',
+    stories: '{{total}} story(ies)', none: 'No story in this view names a place in this province.',
+    located: '{{located}} of {{total}} stories name a place.', legend: 'Stories',
   },
   board: {
     community: 'Community reports', communityNote: 'Sent by visitors and unconfirmed unless marked verified. Open this for charts, map, names and messages.',

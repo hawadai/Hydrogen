@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from ..models import utcnow
 from ..models.dashboard import ArticleMeta, Brand, ExternalItem, Source
 from .dashboard_sources import classify, keyword_map
+from .places import PLACES, provinces_in
 
 # The headline itself has to be about a scam; a passing mention further down is not enough.
 ABOUT_SCAM = re.compile(
@@ -118,6 +119,7 @@ def assess(db: Session) -> list[dict]:
                     "official": item.kind == "official", "date": published.date().isoformat() if published else None,
                     "language": "ne" if re.search(r"[\u0900-\u097f]", item.title) else "en",
                     "brand": classify(text, brands), "platforms": [n for n, rule in PLATFORMS if rule.search(text)][:4],
+                    "provinces": provinces_in(item.title, item.excerpt),
                     "duplicate_of": None, "also": [], "_when": published or item.imported_at, "_words": words(item.title)})
     out.sort(key=lambda s: (s["_when"], s["id"]), reverse=True)
     firsts: list[dict] = []
@@ -165,7 +167,7 @@ def _buckets(stories: list[dict], days: int) -> list[dict]:
 
 
 def latest(db: Session, q: str = "", language: str = "", source: str = "", kind: str = "", days: int = 365) -> dict:
-    """The news page: scam types, the story list (filtered), coverage trends and official advisories."""
+    """The news page: scam types, the story list (filtered), its provinces, coverage trends and official advisories."""
     now = utcnow()
     everything = assess(db)
     year = [s for s in everything if s["kind"] and not s["duplicate_of"] and s["_when"] >= now - timedelta(days=365)]
@@ -197,8 +199,12 @@ def latest(db: Session, q: str = "", language: str = "", source: str = "", kind:
     for group in ordered:
         group["stories"] = [public(s) for s in group["stories"]]
     advisories = [s for s in everything if s["official"] and s["_when"] >= now - timedelta(days=365)][:5]
+    # the map follows the same filters as the list
+    by_province = {p: [s for s in stories if p in s["provinces"]] for p in PLACES}
     checked = db.scalar(select(func.max(Source.last_success_at)))
     return {"kinds": ordered, "stories": [public(s) for s in stories[:60]], "total": len(stories),
+            "located": sum(bool(s["provinces"]) for s in stories),
+            "provinces": [{"key": p, "count": len(found), "stories": [public(s) for s in found[:10]]} for p, found in by_province.items()],
             "sources": sorted({s["source"] for s in year if s["source"]}),
             "trends": {"timeline": _buckets(stories, days), "types": moving[:6],
                        "brands": [{"brand": names[b], "count": n} for b, n in sorted(mentioned.items(), key=lambda t: -t[1])[:6]]},

@@ -77,6 +77,7 @@ export interface Story {
 export interface StoryGroup { kind: string; count: number; latest: string | null; stories: Story[] }
 export interface NewsData {
   kinds: StoryGroup[]; stories: Story[]; total: number; sources: string[]; advisories: Story[]; updated: string | null;
+  located: number; provinces: { key: string; count: number; stories: Story[] }[];
   trends: {
     timeline: { start: string; count: number; unit: 'week' | 'month' }[];
     types: { kind: string; now: number; before: number }[];

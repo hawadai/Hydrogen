@@ -7,6 +7,7 @@ import { Quiz } from '../components/home/Quiz';
 import { Stats } from '../components/home/Stats';
 import { AboutData, Alerts, Track } from '../components/scam/Extras';
 import { Advisories, NO_FILTERS, ScamKinds, ScamNews } from '../components/scam/Latest';
+import { NewsMap } from '../components/scam/NewsMap';
 import { Sources } from '../components/scam/Sources';
 import { Warnings } from '../components/scam/Warnings';
 import { ErrorState, SkeletonLoader } from '../components/ui/feedback';
@@ -75,6 +76,7 @@ export default function ScamDashboard() {
       {latest.error && <p role="alert" className="rounded-2xl border border-moderate p-4 text-sm">⚠️ {t('scam.latest.stale')}</p>}
 
       <Warnings filters={{ q: '', category: '', province: '', risk: '', brand: '' }} categoryName={categoryName} version={version} openId={Number(params.get('warning')) || null} hideWhenEmpty />
+      <NewsMap data={latest.data} />
       <ScamNews meta={m} data={latest.data} filters={filters} onChange={setFilters} />
       <ScamKinds meta={m} kinds={latest.data.kinds} />
       <Suspense fallback={<SkeletonLoader lines={6} />}>

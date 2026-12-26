@@ -83,7 +83,7 @@ export function ProvinceMap({ data, categoryName, selected, onFilter }: Props) {
               );
             })}
             {Object.entries(NEPAL_PATHS).map(([key, shape]) => (
-              <text key={key} x={shape.x} y={shape.y} textAnchor="middle" fontWeight="600" fill="var(--fg)" stroke="var(--card)" strokeWidth="3" paintOrder="stroke" className="pointer-events-none text-[15px] max-sm:text-[25px]">
+              <text key={key} x={shape.x} y={shape.y} textAnchor="middle" fontWeight="600" fill="var(--fg)" stroke="var(--card)" strokeWidth="3" paintOrder="stroke" className="pointer-events-none text-[15px] max-sm:text-[20px]">
                 {name(key)}
               </text>
             ))}
