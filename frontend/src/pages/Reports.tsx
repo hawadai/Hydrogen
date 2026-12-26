@@ -38,7 +38,7 @@ export default function Reports() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold sm:text-3xl">{t('reports.title')}</h1>
+          <h1 className="page-title">{t('reports.title')}</h1>
           <p className="mt-1 text-muted">{t('reports.desc')}</p>
         </div>
         <Button onClick={() => setModal(true)}>

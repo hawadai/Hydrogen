@@ -43,7 +43,7 @@ export function ActionItem({ action, region, onChange, disabled }: { action: Act
   return (
     <li className={cx('rounded-xl border border-line bg-surface p-3.5', skipped && 'opacity-60')}>
       <div className="flex items-start gap-3">
-        <input id={id} type="checkbox" className="mt-1 size-5 shrink-0 accent-[#22d3ee]" checked={action.status === 'done'} disabled={disabled || skipped} onChange={(e) => onChange(e.target.checked ? 'done' : 'todo')} />
+        <input id={id} type="checkbox" className="mt-1 size-5 shrink-0 accent-[var(--accent)]" checked={action.status === 'done'} disabled={disabled || skipped} onChange={(e) => onChange(e.target.checked ? 'done' : 'todo')} />
         <div className="min-w-0 flex-1">
           <label htmlFor={id} className={cx('font-semibold', action.status === 'done' && 'line-through')}>
             {t(`cleanup.actions.${action.key}.title`)}

@@ -35,7 +35,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold sm:text-3xl">{t('dashboard.welcome')}</h1>
+      <h1 className="page-title">{t('dashboard.welcome')}</h1>
 
       <Card>
         <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row sm:items-end">

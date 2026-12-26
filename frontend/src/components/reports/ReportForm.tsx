@@ -71,7 +71,7 @@ export function ReportForm({ prefill, onSubmitted }: { prefill?: ReportPrefill; 
   const [error, setError] = useState<string | null>(null);
   const busy = useRef(false);
   const heading = useRef<HTMLParagraphElement>(null);
-  const steps = t('scam.form.steps', { returnObjects: true }) as string[];
+  const steps = t('site.form.steps', { returnObjects: true }) as string[];
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kathmandu' }).format(new Date());
 
   useEffect(() => {
@@ -88,7 +88,7 @@ export function ReportForm({ prefill, onSubmitted }: { prefill?: ReportPrefill; 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (step === 0 && (!category || fields.description.trim().length < 20)) return setError(t('scam.form.needCategory'));
-    if (step < 3) return go(step + 1);
+    if (step < 2) return go(step + 1);
     if (!consent) return setError(t('scam.form.needConsent'));
     if (busy.current) return;
     busy.current = true;
@@ -163,9 +163,9 @@ export function ReportForm({ prefill, onSubmitted }: { prefill?: ReportPrefill; 
       </p>
       <div>
         <p ref={heading} tabIndex={-1} className="text-sm font-semibold outline-none">
-          {t('scam.form.progress', { step: step + 1, total: 4 })}: {steps[step]}
+          {t('scam.form.progress', { step: step + 1, total: 3 })}: {steps[step]}
         </p>
-        <div className="mt-2 grid grid-cols-4 gap-1" aria-hidden>
+        <div className="mt-2 grid grid-cols-3 gap-1" aria-hidden>
           {steps.map((s, i) => <span key={s} className={cx('h-1.5 rounded-full transition-colors', i <= step ? 'bg-electric' : 'bg-raised')} />)}
         </div>
       </div>
@@ -174,26 +174,16 @@ export function ReportForm({ prefill, onSubmitted }: { prefill?: ReportPrefill; 
         <>
           <Select label={t('report.category')} value={category} onChange={(e) => setCategory(e.target.value as Category)} options={[{ value: '', label: t('report.select') }, ...CATEGORIES.map((v) => ({ value: v, label: t(`categories.${v}`) }))]} />
           <Textarea label={t('report.description')} hint={t('report.descHint')} value={fields.description} maxLength={1500} onChange={set('description')} />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Select label={t('scam.form.platform')} value={platform} onChange={(e) => setPlatform(e.target.value)} options={PLATFORMS.map((v) => ({ value: v, label: t(`scam.platforms.${v}`) }))} />
-            <Select label={t('scam.form.brand')} value={fields.brand} onChange={set('brand')} options={[{ value: '', label: t('scam.form.noBrand') }, ...(brands.data ?? []).map((b) => ({ value: b.slug, label: b.name }))]} />
-          </div>
+          <Select label={t('scam.form.platform')} value={platform} onChange={(e) => setPlatform(e.target.value)} options={PLATFORMS.map((v) => ({ value: v, label: t(`scam.platforms.${v}`) }))} />
         </>
       )}
       {step === 1 && (
         <>
-          <Textarea label={t('scam.form.message')} hint={t('scam.form.messageHint')} value={fields.message} maxLength={2000} onChange={set('message')} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Select label={t('report.type')} value={type} onChange={(e) => setType(e.target.value as ReportType)} options={REPORT_TYPES.map((v) => ({ value: v, label: t(`report.types.${v}`) }))} />
-            <Input label={t('report.identifier')} value={fields.identifier} maxLength={300} autoComplete="off" onChange={set('identifier')} />
-            <Select label={t('report.province')} value={fields.province} onChange={set('province')} options={[{ value: '', label: t('report.select') }, ...PROVINCES.map((v) => ({ value: v, label: t(`provinces.${v}`) }))]} />
             <Input label={t('scam.form.date')} type="date" max={today} value={fields.date} onChange={set('date')} />
+            <Select label={t('report.province')} value={fields.province} onChange={set('province')} options={[{ value: '', label: t('report.select') }, ...PROVINCES.map((v) => ({ value: v, label: t(`provinces.${v}`) }))]} />
             <Input label={t('scam.form.amount')} inputMode="numeric" value={fields.amount} onChange={(e) => setFields((f) => ({ ...f, amount: e.target.value.replace(/\D/g, '').slice(0, 8) }))} />
           </div>
-        </>
-      )}
-      {step === 2 && (
-        <>
           <Input
             label={t('scam.form.screenshot')}
             hint={file ? file.name : t('scam.form.screenshotHint')}
@@ -207,17 +197,30 @@ export function ReportForm({ prefill, onSubmitted }: { prefill?: ReportPrefill; 
               if (!ok) e.target.value = '';
             }}
           />
-          <Textarea label={t('scam.form.extra')} value={fields.extra} maxLength={500} onChange={set('extra')} />
+          <details className="rounded-2xl border border-line px-4" open={Boolean(fields.message || fields.identifier || fields.brand || fields.extra) || undefined}>
+            <summary className="flex min-h-12 cursor-pointer items-center text-sm font-medium">{t('site.form.more')}</summary>
+            <div className="space-y-4 pb-4">
+              <Textarea label={t('scam.form.message')} hint={t('scam.form.messageHint')} value={fields.message} maxLength={2000} onChange={set('message')} />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Select label={t('report.type')} value={type} onChange={(e) => setType(e.target.value as ReportType)} options={REPORT_TYPES.map((v) => ({ value: v, label: t(`report.types.${v}`) }))} />
+                <Input label={t('report.identifier')} value={fields.identifier} maxLength={300} autoComplete="off" onChange={set('identifier')} />
+              </div>
+              <Select label={t('scam.form.brand')} value={fields.brand} onChange={set('brand')} options={[{ value: '', label: t('scam.form.noBrand') }, ...(brands.data ?? []).map((b) => ({ value: b.slug, label: b.name }))]} />
+              <Textarea label={t('scam.form.extra')} value={fields.extra} maxLength={500} onChange={set('extra')} />
+            </div>
+          </details>
         </>
       )}
-      {step === 3 && (
+      {step === 2 && (
         <>
-          <dl className="space-y-1.5 rounded-xl border border-line p-3 text-sm">
+          <dl className="space-y-1.5 rounded-2xl border border-line p-4 text-sm">
             {[
               [t('report.category'), category ? t(`categories.${category}`) : ''],
+              [t('scam.form.platform'), t(`scam.platforms.${platform}`)],
               [t('report.description'), fields.description],
               [t('scam.form.message'), fields.message],
               [t('report.identifier'), fields.identifier],
+              [t('scam.form.date'), fields.date],
               [t('report.province'), fields.province ? t(`provinces.${fields.province}`) : ''],
               [t('scam.form.amount'), fields.amount],
               [t('scam.form.screenshot'), file?.name ?? ''],
@@ -228,8 +231,8 @@ export function ReportForm({ prefill, onSubmitted }: { prefill?: ReportPrefill; 
               </div>
             ))}
           </dl>
-          <label className="flex items-start gap-2 text-sm">
-            <input type="checkbox" className="mt-1" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+          <label className="flex items-start gap-3 text-sm">
+            <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-[var(--accent)]" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             {t('scam.form.consent')}
           </label>
           {siteKey && <Turnstile siteKey={siteKey} onToken={setTurnstile} />}
@@ -243,8 +246,8 @@ export function ReportForm({ prefill, onSubmitted }: { prefill?: ReportPrefill; 
       <div className="flex flex-wrap justify-between gap-2">
         {step > 0 ? <Button variant="secondary" onClick={() => go(step - 1)} disabled={sending}>{t('scam.form.back')}</Button> : <span />}
         <Button type="submit" disabled={sending}>
-          {step === 3 && <Send className="size-4" aria-hidden />}
-          {sending ? t('scam.form.sending') : step === 3 ? t('scam.form.send') : t('scam.form.next')}
+          {step === 2 && <Send className="size-4" aria-hidden />}
+          {sending ? t('scam.form.sending') : step === 2 ? t('scam.form.send') : t('scam.form.next')}
         </Button>
       </div>
     </form>

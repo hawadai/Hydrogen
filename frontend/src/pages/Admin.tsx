@@ -464,7 +464,7 @@ export default function Admin() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold">Scam Dashboard admin</h1>
+          <h1 className="page-title">Scam Dashboard admin</h1>
           <p className="text-sm text-muted">{overview.user.username} ({overview.user.role}) · {overview.pending} reports and {overview.patterns} messages awaiting review · {overview.corrections} correction requests</p>
         </div>
         <div className="flex gap-2">

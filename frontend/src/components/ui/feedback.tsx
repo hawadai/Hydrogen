@@ -10,7 +10,11 @@ export function Modal({ open, title, onClose, children }: { open: boolean; title
   const { t } = useTranslation();
   useEffect(() => {
     const dialog = ref.current;
-    if (open && dialog && !dialog.open) dialog.showModal();
+    if (open && dialog && !dialog.open) {
+      dialog.showModal();
+      // a field marked for it gets the cursor, instead of the close button
+      dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+    }
   }, [open]);
   if (!open) return null;
   return (
@@ -18,7 +22,7 @@ export function Modal({ open, title, onClose, children }: { open: boolean; title
       ref={ref}
       onClose={onClose}
       aria-label={title}
-      className="m-auto max-h-[90dvh] w-[min(34rem,calc(100vw-2rem))] rounded-2xl border border-line bg-card p-0 text-fg backdrop:bg-black/70"
+      className="m-auto max-h-[90dvh] w-[min(34rem,calc(100vw-2rem))] rounded-3xl border border-line bg-card p-0 text-fg shadow-2xl backdrop:bg-[#05061a]/70 backdrop:backdrop-blur-sm"
     >
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="p-5">
         <div className="mb-4 flex items-center justify-between gap-3">

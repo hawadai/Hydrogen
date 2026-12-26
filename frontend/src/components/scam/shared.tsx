@@ -6,10 +6,10 @@ import { cx } from '../ui/primitives';
 
 export function Section({ id, title, note, actions, children }: { id: string; title: string; note?: string; actions?: ReactNode; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 rounded-2xl border border-line bg-card p-4 sm:p-5">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 border-t border-line pt-8 sm:pt-10">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 id={`${id}-title`} className="text-lg font-bold">{title}</h2>
+          <h2 id={`${id}-title`} className="text-xl font-semibold sm:text-2xl">{title}</h2>
           {note && <p className="mt-0.5 max-w-2xl text-sm text-muted">{note}</p>}
         </div>
         {actions}

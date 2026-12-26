@@ -8,9 +8,11 @@ export default function ReportScam() {
   const { state, key } = useLocation();
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-2xl font-bold sm:text-3xl">{t('report.title')}</h1>
-      <p className="mb-5 mt-1 text-muted">{t('report.desc')}</p>
-      <Card>
+      <div className="text-center">
+        <h1 className="page-title">{t('report.title')}</h1>
+        <p className="mb-6 mt-2 text-muted">{t('report.desc')}</p>
+      </div>
+      <Card className="rounded-3xl sm:p-8">
         <ReportForm key={key} prefill={(state as ReportPrefill | null) ?? undefined} />
       </Card>
     </div>

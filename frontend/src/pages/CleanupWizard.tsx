@@ -124,11 +124,11 @@ export default function CleanupWizard() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <header>
-        <h1 className="text-2xl font-bold sm:text-3xl">{t('cleanup.start')}</h1>
+        <h1 className="page-title">{t('cleanup.start')}</h1>
         <p className="text-sm text-muted">
           {t('cleanup.wizard.step', { step, total: STEPS })}: {t(`cleanup.wizard.steps.${step}`)}
         </p>
-        <progress className="mt-2 h-2 w-full accent-[#22d3ee]" max={STEPS} value={step} aria-label={t('cleanup.wizard.step', { step, total: STEPS })} />
+        <progress className="mt-2 h-2 w-full accent-[var(--accent)]" max={STEPS} value={step} aria-label={t('cleanup.wizard.step', { step, total: STEPS })} />
       </header>
       {problem && <ErrorState message={problem} onRetry={() => void load()} />}
 

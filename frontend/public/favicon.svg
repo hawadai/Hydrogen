@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="CyberSaathi">
-  <rect width="32" height="32" rx="7" fill="#0A0B0D"/>
+  <rect width="32" height="32" rx="7" fill="#090B1A"/>
   <g transform="translate(3.200 3.200) scale(0.800)">
     <path d="M16 2.500 27.700 9.250v13.500L16 29.500 4.300 22.750V9.250Z" fill="none" stroke="#F5F5F7" stroke-width="2.200" stroke-linejoin="round"/>
-    <path d="M16 9.500 21.600 12.750v6.500L16 22.500l-5.600-3.250v-6.500Z" fill="#7DD3FC"/>
+    <path d="M16 9.500 21.600 12.750v6.500L16 22.500l-5.600-3.250v-6.500Z" fill="#9175FF"/>
   </g>
 </svg>

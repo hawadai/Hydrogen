@@ -109,7 +109,7 @@ export default function PrivacyCleanup() {
   return (
     <div className="space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold sm:text-3xl">{t('cleanup.title')}</h1>
+        <h1 className="page-title">{t('cleanup.title')}</h1>
         <ButtonLink to="/privacy-cleanup/start">{t('cleanup.start')}</ButtonLink>
       </header>
       <p className="rounded-xl border border-moderate/50 bg-moderate/10 p-3 text-sm">{t('cleanup.notice')}</p>

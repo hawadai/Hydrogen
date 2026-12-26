@@ -15,7 +15,7 @@ export function Logo() {
   return (
     <Link to="/" className="flex min-h-11 shrink-0 items-center gap-2 text-base font-semibold tracking-tight">
       <Mark className="size-7" />
-      <span>CyberSaathi</span>
+      <span className="max-[359px]:sr-only">CyberSaathi</span>
     </Link>
   );
 }

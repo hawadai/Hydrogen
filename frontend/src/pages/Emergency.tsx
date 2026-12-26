@@ -54,7 +54,7 @@ export default function Emergency() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold sm:text-3xl">{t('emergency.title')}</h1>
+        <h1 className="page-title">{t('emergency.title')}</h1>
         <p className="mt-1 text-muted">{t('emergency.desc')}</p>
         <p className="mt-3 flex items-start gap-2 rounded-xl border border-high/40 bg-high/10 p-3 text-sm">
           <Siren className="size-5 shrink-0 text-high" aria-hidden />

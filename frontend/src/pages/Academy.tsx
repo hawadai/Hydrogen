@@ -4,11 +4,14 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AchievementBadge, BADGES } from '../components/academy/AchievementBadge';
 import { QuizCard } from '../components/academy/QuizCard';
+import { Quiz } from '../components/home/Quiz';
+import { ScamTypes } from '../components/home/ScamTypes';
 import { ErrorState, SkeletonLoader } from '../components/ui/feedback';
 import { Button, Card } from '../components/ui/primitives';
 import { useApp } from '../context/AppContext';
 import { useAsync } from '../hooks/useAsync';
 import { api } from '../services/api';
+import { scam } from '../services/scam';
 import type { Question } from '../types/api';
 import { load, save } from '../utils/storage';
 
@@ -21,6 +24,7 @@ export default function Academy() {
   const { t } = useTranslation();
   const { lang } = useApp();
   const questions = useAsync(() => api.questions(), [lang]);
+  const meta = useAsync(() => scam.meta(), [lang]);
   const [progress, setProgress] = useState<Progress>(() => load('cs.academy', {}));
   const [active, setActive] = useState<{ module: Module; index: number; finished: boolean } | null>(null);
 
@@ -54,7 +58,7 @@ export default function Academy() {
           <ArrowLeft className="size-4" aria-hidden />
           {t('academy.back')}
         </Button>
-        <h1 className="text-2xl font-bold">{t(`academy.modules.${active.module}`)}</h1>
+        <h1 className="page-title">{t(`academy.modules.${active.module}`)}</h1>
         {active.finished ? (
           <Card className="relative overflow-hidden text-center">
             {right === list.length &&
@@ -63,7 +67,7 @@ export default function Academy() {
                   key={i}
                   aria-hidden
                   className="absolute left-1/2 top-16 size-2 rounded-sm"
-                  style={{ background: ['#2563EB', '#22D3EE', '#22C55E', '#FBBF24'][i % 4] }}
+                  style={{ background: ['#4263FF', '#9175FF', '#B19BFF', '#FFD5EF'][i % 4] }}
                   initial={{ x: 0, y: 0, opacity: 1 }}
                   animate={{ x: Math.cos(i * 0.26) * (90 + (i % 3) * 40), y: Math.sin(i * 0.26) * (60 + (i % 4) * 25) + 60, opacity: 0, rotate: 240 }}
                   transition={{ duration: 1.3, ease: 'easeOut' }}
@@ -96,14 +100,24 @@ export default function Academy() {
   const earned = (id: keyof typeof BADGES) => (id === 'champion' ? MODULES.every(mastered) : mastered(id));
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-12 sm:space-y-16">
+      <section aria-labelledby="types-title">
+        <h1 id="types-title" className="page-title">{t('site.types.title')}</h1>
+        <p className="mb-6 mt-2 text-muted">{t('site.types.note')}</p>
+        <ScamTypes meta={meta.data} />
+      </section>
+      <section aria-labelledby="quiz-title">
+        <h2 id="quiz-title" className="section-title text-center">{t('site.quiz.title')}</h2>
+        <p className="mb-6 mt-2 text-center text-muted">{t('site.quiz.note')}</p>
+        <Quiz />
+      </section>
       <header>
-        <h1 className="text-2xl font-bold sm:text-3xl">{t('academy.title')}</h1>
+        <h2 className="section-title">{t('academy.title')}</h2>
         <p className="mt-1 text-muted">{t('academy.desc')}</p>
         <p className="mt-3 font-semibold">
           {t('academy.score')}: <span className="font-mono text-cyan">{xp}</span> / {maxXp} {t('academy.xp')}
         </p>
-        <progress className="h-2 w-full max-w-md accent-[#22d3ee]" max={maxXp} value={xp} />
+        <progress className="h-2 w-full max-w-md accent-[var(--accent)]" max={maxXp} value={xp} />
       </header>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {MODULES.map((module) => {
@@ -117,7 +131,7 @@ export default function Academy() {
                 <p className="mt-1 text-sm text-muted">
                   {[...new Set(list.map((q) => t(`academy.${q.difficulty}`)))].join(', ')} · {list.reduce((s, q) => s + q.xp, 0)} {t('academy.xp')}
                 </p>
-                <progress className="my-3 h-2 w-full accent-[#3b82f6]" max={list.length} value={answered} />
+                <progress className="my-3 h-2 w-full accent-[var(--accent)]" max={list.length} value={answered} />
                 <Button
                   className="mt-auto"
                   variant={complete ? 'secondary' : 'primary'}

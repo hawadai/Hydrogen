@@ -104,12 +104,12 @@ export function ScamNews({ meta, data, filters, onChange }: NewsProps) {
         <div className="min-w-0 flex-1">
           <Input label={t('scam.latest.search')} type="search" maxLength={80} value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
-        <Button variant="secondary" className="min-h-11.5 lg:hidden" aria-expanded={open} aria-controls="news-filters" onClick={() => setOpen(!open)}>
+        <Button variant="secondary" className="min-h-11.5" aria-expanded={open} aria-controls="news-filters" onClick={() => setOpen(!open)}>
           <SlidersHorizontal className="size-4" aria-hidden />
           {t('scam.latest.filters')}{chosen > 0 && ` (${chosen})`}
         </Button>
       </div>
-      <div id="news-filters" className={cx('mb-4 grid-cols-2 gap-2 lg:grid lg:grid-cols-4', open ? 'grid' : 'hidden')}>
+      <div id="news-filters" className={cx('mb-4 grid-cols-2 gap-2 lg:grid-cols-4', open ? 'grid' : 'hidden')}>
         <Select label={t('scam.latest.type')} value={filters.kind} onChange={(e) => set({ kind: e.target.value })}
           options={[all, ...data.kinds.map((k) => ({ value: k.kind, label: nameOf(k.kind) }))]} />
         <Select label={t('scam.latest.language')} value={filters.language} onChange={(e) => set({ language: e.target.value })}

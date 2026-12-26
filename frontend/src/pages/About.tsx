@@ -6,7 +6,7 @@ export default function About() {
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <header>
-        <h1 className="text-2xl font-bold sm:text-3xl">{t('about.title')}</h1>
+        <h1 className="page-title">{t('about.title')}</h1>
         <p className="mt-1 text-muted">{t('about.desc')}</p>
         <p className="mt-3 font-semibold text-cyan">{t('brand.tagline')}</p>
       </header>

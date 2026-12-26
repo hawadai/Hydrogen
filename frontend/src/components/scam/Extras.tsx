@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
@@ -9,41 +9,6 @@ import { load, save } from '../../utils/storage';
 import { Button, Input, Select, Textarea } from '../ui/primitives';
 import { PROVINCES } from '../../types/api';
 import { Section } from './shared';
-
-/** A short practice round using made-up messages only. */
-export function SpotTheScam({ meta }: { meta: Meta }) {
-  const { t } = useTranslation();
-  const safe = t('scam.learn.safe', { returnObjects: true }) as { text: string; why: string }[];
-  const rounds = useMemo(() => {
-    const scams = meta.categories.filter((c) => c.example && ['wallet_reward', 'delivery', 'account_suspension'].includes(c.slug));
-    return safe.flatMap((s, i) => (scams[i] ? [{ text: scams[i].example, scam: true, why: scams[i].signs.join(' · ') }, { text: s.text, scam: false, why: s.why }] : []));
-  }, [meta, safe]);
-  const [index, setIndex] = useState(0);
-  const [answer, setAnswer] = useState<boolean | null>(null);
-  if (!rounds.length) return null;
-  const round = rounds[index % rounds.length];
-  return (
-    <Section id="learn" title={t('scam.learn.title')} note={t('scam.learn.intro')}>
-      <p className="rounded-xl border border-dashed border-line bg-raised p-4">{round.text}</p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {answer === null ? (
-          <>
-            <Button variant="danger" onClick={() => setAnswer(true)}>{t('scam.learn.scam')}</Button>
-            <Button variant="secondary" onClick={() => setAnswer(false)}>{t('scam.learn.genuine')}</Button>
-          </>
-        ) : (
-          <>
-            <p role="status" className="w-full text-sm">
-              <strong className={answer === round.scam ? 'text-low' : 'text-high'}>{answer === round.scam ? t('scam.learn.right') : t('scam.learn.wrong')}</strong>{' '}
-              {round.scam ? t('scam.learn.scam') : t('scam.learn.genuine')}. {round.why}
-            </p>
-            <Button onClick={() => { setIndex((i) => i + 1); setAnswer(null); }}>{t('scam.learn.next')}</Button>
-          </>
-        )}
-      </div>
-    </Section>
-  );
-}
 
 const TOPICS = ['verified', 'high_risk', 'province', 'phishing', 'financial', 'weekly'] as const;
 

@@ -135,7 +135,7 @@ export default function ScreenshotChecker() {
               <p className="mb-2 text-sm">
                 {t('shot.reading')} {ocr.progress}%
               </p>
-              <progress className="h-2 w-full accent-[#22d3ee]" max={100} value={ocr.progress} />
+              <progress className="h-2 w-full accent-[var(--accent)]" max={100} value={ocr.progress} />
             </div>
           )}
           <div className="flex flex-wrap items-center gap-2">

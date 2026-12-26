@@ -1,13 +1,13 @@
 /** Phones and tablets: the five things people need, within reach of a thumb. */
-import { House, Link as LinkIcon, Newspaper, QrCode, Siren } from 'lucide-react';
+import { House, Newspaper, PenLine, ScanSearch, Siren } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router-dom';
 import { cx } from '../ui/primitives';
 
 const TABS = [
-  { key: 'home', to: '/dashboard', icon: House },
-  { key: 'link', to: '/link-scanner', icon: LinkIcon },
-  { key: 'qr', to: '/qr-scanner', icon: QrCode },
+  { key: 'home', to: '/', icon: House },
+  { key: 'check', to: '/dashboard', icon: ScanSearch },
+  { key: 'report', to: '/report-scam', icon: PenLine },
   { key: 'news', to: '/scam-dashboard', icon: Newspaper },
   { key: 'help', to: '/emergency', icon: Siren },
 ] as const;
@@ -15,12 +15,13 @@ const TABS = [
 export function TabBar() {
   const { t } = useTranslation();
   return (
-    <nav aria-label={t('home.tabs.label')} className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+    <nav aria-label={t('home.tabs.label')} className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
       <ul className="mx-auto grid max-w-lg grid-cols-5">
         {TABS.map(({ key, to, icon: Icon }) => (
           <li key={key}>
             <NavLink
               to={to}
+              end={to === '/'}
               className={({ isActive }) =>
                 cx('flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.7rem] font-medium', key === 'help' ? 'text-high' : isActive ? 'text-fg' : 'text-muted')
               }

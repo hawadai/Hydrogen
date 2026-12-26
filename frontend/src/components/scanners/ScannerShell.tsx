@@ -99,7 +99,7 @@ export function ScannerShell({ icon: Icon, tint, title, description, loading, er
           <Icon className="size-6" aria-hidden />
         </span>
         <div>
-          <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
+          <h1 className="page-title">{title}</h1>
           <p className="mt-1 max-w-2xl text-muted">{description}</p>
         </div>
       </header>

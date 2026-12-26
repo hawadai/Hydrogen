@@ -53,7 +53,7 @@ export function CleanupSummary({ findings, maskedEmail }: { findings: Findings; 
           </div>
           <div>
             <p className="mb-1 text-sm">{t('cleanup.progressNow', { percent: workspace?.progress.percent ?? 0 })}</p>
-            <progress className="h-2 w-full accent-[#22d3ee]" max={100} value={workspace?.progress.percent ?? 0} aria-label={t('cleanup.progress')} />
+            <progress className="h-2 w-full accent-[var(--accent)]" max={100} value={workspace?.progress.percent ?? 0} aria-label={t('cleanup.progress')} />
           </div>
           <div className="flex flex-wrap gap-2">
             <ButtonLink to="/privacy-cleanup/start" state={{ findings, maskedEmail }}>

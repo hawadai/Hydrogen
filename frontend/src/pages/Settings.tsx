@@ -27,7 +27,7 @@ export default function Settings() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <header>
-        <h1 className="text-2xl font-bold sm:text-3xl">{t('settings.title')}</h1>
+        <h1 className="page-title">{t('settings.title')}</h1>
         <p className="mt-1 text-muted">{t('settings.desc')}</p>
       </header>
       <Card className="flex items-center justify-between gap-3">

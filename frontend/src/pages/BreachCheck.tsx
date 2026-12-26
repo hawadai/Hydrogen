@@ -310,7 +310,7 @@ export default function BreachCheck() {
           <DatabaseZap className="size-6" aria-hidden />
         </span>
         <div>
-          <h1 className="text-2xl font-bold sm:text-3xl">{t('breach.title')}</h1>
+          <h1 className="page-title">{t('breach.title')}</h1>
           <p className="mt-1 max-w-2xl text-muted">{t('breach.desc')}</p>
         </div>
       </header>

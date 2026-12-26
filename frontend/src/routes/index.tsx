@@ -21,6 +21,8 @@ const Admin = lazy(() => import('../pages/Admin'));
 const History = lazy(() => import('../pages/History'));
 const Settings = lazy(() => import('../pages/Settings'));
 const About = lazy(() => import('../pages/About'));
+const Legal = lazy(() => import('../pages/Legal'));
+const Contact = lazy(() => import('../pages/Contact'));
 
 export function AppRoutes() {
   return (
@@ -49,6 +51,9 @@ export function AppRoutes() {
           <Route path="/history" element={<History />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/about" element={<About />} />
+          <Route path="/privacy" element={<Legal doc="privacy" />} />
+          <Route path="/terms" element={<Legal doc="terms" />} />
+          <Route path="/contact" element={<Contact />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

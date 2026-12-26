@@ -183,7 +183,7 @@ export default function MediaDetector() {
               <p className="text-sm text-muted">
                 {t('media.uploading')} {progress}%
               </p>
-              <progress className="h-2 w-full accent-[#22d3ee]" max={100} value={progress} />
+              <progress className="h-2 w-full accent-[var(--accent)]" max={100} value={progress} />
             </div>
           )}
           <p className="text-xs text-muted">{t(detector ? 'media.privacyDeep' : 'media.privacy')}</p>

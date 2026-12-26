@@ -5,10 +5,10 @@ export const cx = (...parts: (string | false | null | undefined)[]) => parts.fil
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 const base =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55 cursor-pointer';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition duration-200 hover:-translate-y-px active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-55 motion-reduce:transform-none cursor-pointer';
 const variants: Record<Variant, string> = {
-  primary: 'bg-primary text-on-primary hover:bg-[var(--primary-hover)]',
-  secondary: 'border border-line bg-card text-fg hover:border-electric',
+  primary: 'bg-primary text-on-primary shadow-[var(--shadow)] hover:bg-[var(--primary-hover)]',
+  secondary: 'border border-line text-fg hover:border-electric hover:bg-raised',
   ghost: 'text-muted hover:bg-raised hover:text-fg',
   danger: 'border border-high/50 bg-high/10 text-high hover:bg-high/20',
 };
@@ -22,7 +22,7 @@ export function ButtonLink({ variant = 'primary', className, ...props }: LinkPro
 }
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cx('rounded-2xl border border-line bg-card p-5', className)} {...props} />;
+  return <div className={cx('glass rounded-2xl p-5', className)} {...props} />;
 }
 
 function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: ReactNode }) {

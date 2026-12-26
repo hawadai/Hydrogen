@@ -33,7 +33,7 @@ export function QuizCard({ question, position, total, onAnswered, onNext }: { qu
       <p className="text-sm text-muted">
         {t('academy.question', { n: position, total })} · {t(`academy.${question.difficulty}`)} · {question.xp} {t('academy.xp')}
       </p>
-      <progress className="my-2 h-2 w-full accent-[#3b82f6]" max={total} value={position - (result ? 0 : 1)} />
+      <progress className="my-2 h-2 w-full accent-[var(--accent)]" max={total} value={position - (result ? 0 : 1)} />
       <fieldset disabled={Boolean(result)}>
         <legend className="my-3 text-lg font-semibold">{question.question}</legend>
         <div className="space-y-2">
@@ -42,7 +42,7 @@ export function QuizCard({ question, position, total, onAnswered, onNext }: { qu
             const wrong = result && i === choice && !result.correct;
             return (
               <label key={text} className={cx('flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border p-3 break-all', right ? 'border-low bg-low/10' : wrong ? 'border-high bg-high/10' : choice === i ? 'border-electric bg-electric/10' : 'border-line')}>
-                <input type="radio" name={question.id} checked={choice === i} onChange={() => setChoice(i)} className="size-4 shrink-0 accent-[#2563eb]" />
+                <input type="radio" name={question.id} checked={choice === i} onChange={() => setChoice(i)} className="size-4 shrink-0 accent-[var(--accent)]" />
                 <span className="flex-1">{text}</span>
                 {right && <CircleCheck className="size-5 shrink-0 text-low" aria-label={t('academy.correct')} />}
                 {wrong && <CircleX className="size-5 shrink-0 text-high" aria-label={t('academy.wrong')} />}
