@@ -57,6 +57,6 @@ def read_eml(raw: bytes) -> dict:
     return mailcheck.scan_eml(raw)
 
 
-def read_qr(raw: bytes) -> list[dict]:
-    """Decodes a QR picture. Wi-Fi and authenticator contents are withheld by the kit."""
-    return qrcheck.scan_qr(raw, preview=True)["codes"]
+def read_qr(raw: bytes) -> list[str]:
+    """The text of every QR code in a picture. The caller must not return Wi-Fi or sign-in codes."""
+    return qrcheck.read_codes(raw)

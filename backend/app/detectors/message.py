@@ -7,7 +7,7 @@ import re
 
 from ..schemas import Indicator
 from ..utils.privacy import URL_RE, cap_runs
-from . import kit
+from . import kit, stories
 from .risk import indicator
 from .url import InvalidUrl, analyse_url
 
@@ -39,7 +39,7 @@ PATTERNS: dict[str, list[str]] = {
         rf"(?:registration|processing|activation|customs|release)\s(?:fee|charge){GAP}(?:required|pay|send|to)",
         rf"pay\s(?:rs\.?|npr|रु\.?)\s?[\d,]+{GAP}(?:to|for)\s(?:activate|claim|receive|register|confirm|release|unlock)",
         rf"(?:processing|registration|delivery)\s(?:fee|charge|shulka){GAP}(?:{SEND_ROM}|tirnu\w*)",
-        rf"(?:शुल्क|दस्तुर){GAP}(?:{SEND_NE}|तिर्नु\w*|बुझाउनु\w*)",
+        rf"(?:दर्ता|प्रशोधन|भन्सार|बीमा|कर|तालिम|डेलिभरी|फाइल)\s?(?:शुल्क|दस्तुर){GAP}(?:{SEND_NE}|तिर्नु\w*|बुझाउनु\w*)",
     ],
     "job_offer": [
         rf"work(?:ing)?[- ]from[- ]home{GAP}(?:earn|rs|npr|daily|salary)", rf"earn{GAP}(?:rs\.?|npr|\$)\s?[\d,]+{GAP}(?:daily|per day|a day|weekly|per hour)",
@@ -93,12 +93,17 @@ COMPILED = {code: [re.compile(_whole_words(p), re.IGNORECASE) for p in patterns]
 NEGATION_BEFORE = re.compile(r"(?:\bnever\b|\bdo not\b|\bdon'?t\b|\bwill never\b|\bnot to\b|\bkahilyai\b|कहिल्यै|कसैलाई पनि)[^.!?।\n]{0,30}$", re.IGNORECASE)
 NEGATION_INSIDE = re.compile(r"\bnadi\w+|\bna ?patha\w*|\bnabhan\w*|\bnot share\b|नदिनु|नपठाउनु|नभन्नु|नगर्नु|सेयर नगर", re.IGNORECASE)
 NEGATION_AFTER = re.compile(r"^[^.!?।\n]{0,25}?(?:\bwith anyone\b|\bkasailai\b[^.!?\n]{0,15}\bna\w+|कसैलाई[^.!?।\n]{0,15}न)", re.IGNORECASE)
-NEGATABLE = {"otp_request", "credential_request", "money_request", "remote_access"}
+NEGATABLE = {"otp_request", "credential_request", "money_request", "advance_fee", "remote_access"}
 # "I will transfer the amount" is a promise, not a request.
 OWN_PAYMENT = re.compile(r"\b(?:i will|i'll|i can|i am going to|let me)\s+(?:\w+\s+)?$", re.IGNORECASE)
 # A map pin is not a secret PIN.
 MAP_PIN = re.compile(r"\bpin(?=\s+(?:location|on (?:the |google )?maps?)\b)|(?<=\bdrop a )pin\b|(?<=\bdrop the )pin\b|(?<=\bdrop your )pin\b"
                      r"|(?<=\blocation )pin\b|(?<=\bmap )pin\b", re.IGNORECASE)
+
+
+# "Your code is 1234. Do not share it."
+CODE_NOTICE = re.compile(r"\bcode\b[^.!?\n]{0,24}\bis:? ?\d{4,8}\b(?s:.{0,120})\b(?:do not|don't|never) share", re.IGNORECASE)
+APP_FILE = re.compile(r"[\w-]{1,60}\.(?:apk|xapk|exe|scr|msi)\b", re.IGNORECASE)
 
 
 def _is_negated(text: str, match: re.Match) -> bool:
@@ -170,9 +175,15 @@ def analyse_message(text: str, lang: str = "en") -> tuple[list[Indicator], dict]
         start = words.find(item.evidence) if item.evidence else -1
         if start >= 0:
             item.evidence = text[start: start + len(item.evidence)]
+    known = {i.code for i in found}
+    found += [indicator(code, evidence, lang) for code, evidence in stories.match(cap_runs(text)) if code not in known]
+    if (app := APP_FILE.search(text)) and "download_link" not in known:
+        found.append(indicator("download_link", app.group(0), lang))
     # A bare brand mention is normal; only count it alongside another warning.
     links_found, links = link_findings(text, lang)
-    if [i.code for i in found] == ["impersonation"] and not links_found:
+    # So are "expires in 5 minutes" and the name of the service in a genuine code message.
+    quiet = {"impersonation", "urgency"} if CODE_NOTICE.search(text) else {"impersonation"}
+    if {i.code for i in found} <= quiet and not links_found:
         found = []
     codes = {i.code for i in found}
     found += [i for i in links_found if i.code not in codes]

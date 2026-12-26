@@ -1,26 +1,32 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmationDialog } from '../components/ui/feedback';
-import { Button, Card } from '../components/ui/primitives';
+import { Button, Card, cx } from '../components/ui/primitives';
 import { LanguageSwitcher, ThemeToggle } from '../components/ui/toggles';
 import { useApp } from '../context/AppContext';
+import { askOnline, ONLINE_KEY, save } from '../utils/storage';
 
 export default function Settings() {
   const { t } = useTranslation();
   const { theme, historyEnabled, setHistoryEnabled, health, toast } = useApp();
   const [confirm, setConfirm] = useState(false);
+  const [online, setOnline] = useState(askOnline);
 
   const erase = () => {
-    ['cs.history', 'cs.historyOn', 'cs.academy', 'cs.lang', 'cs.look', 'cs.theme', 'cs.visitor'].forEach((key) => localStorage.removeItem(key));
+    ['cs.history', 'cs.historyOn', 'cs.academy', 'cs.lang', 'cs.look', 'cs.theme', 'cs.visitor', ONLINE_KEY].forEach((key) => localStorage.removeItem(key));
     setHistoryEnabled(false);
+    setOnline(true);
     setConfirm(false);
     toast(t('settings.erased'));
   };
 
-  const service = (label: string, on: boolean | undefined) => (
-    <li className="flex justify-between gap-3">
-      <span>{label}</span>
-      <span className={on ? 'text-low' : 'text-muted'}>{t(on ? 'settings.on' : 'settings.off')}</span>
+  const service = (label: string, note: string, on: boolean | undefined) => (
+    <li className="flex justify-between gap-4 py-3 first:pt-0 last:pb-0">
+      <span>
+        <span className="block font-medium">{label}</span>
+        <span className="text-muted">{note}</span>
+      </span>
+      <span className={cx('shrink-0', on ? 'text-low' : 'text-muted')}>{t(on ? 'settings.on' : 'settings.off')}</span>
     </li>
   );
 
@@ -51,10 +57,20 @@ export default function Settings() {
         </label>
       </Card>
       <Card>
+        <label className="flex cursor-pointer items-center justify-between gap-3">
+          <span>
+            <span className="block font-semibold">{t('settings.online')}</span>
+            <span className="text-sm text-muted">{t('settings.onlineText')}</span>
+          </span>
+          <input type="checkbox" checked={online} onChange={(e) => { setOnline(e.target.checked); save(ONLINE_KEY, e.target.checked); }} className="size-6 shrink-0 accent-[var(--accent)]" />
+        </label>
+      </Card>
+      <Card>
         <h2 className="mb-2 font-semibold">{t('settings.services')}</h2>
-        <ul className="space-y-1 text-sm">
-          {service(t('settings.ai'), health?.ai_available)}
-          {service(t('settings.rep'), health?.reputation_available)}
+        <ul className="divide-y divide-line text-sm">
+          {service(t('settings.free'), t('settings.freeText'), health ? true : undefined)}
+          {service(t('settings.ai'), t('settings.aiText'), health?.ai_available)}
+          {service(t('settings.rep'), t('settings.repText'), health?.reputation_available)}
         </ul>
       </Card>
       <Card className="flex flex-wrap items-center justify-between gap-3">

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { OnlineChecks, type OnlineResult } from '../components/scanners/OnlineChecks';
 import { RiskAssessment } from '../components/scanners/RiskAssessment';
+import { SecondOpinion } from '../components/scanners/SecondOpinion';
 import { FileUploader, ScannerShell } from '../components/scanners/ScannerShell';
 import { Button, Textarea } from '../components/ui/primitives';
 import { useApp } from '../context/AppContext';
@@ -15,6 +16,7 @@ import type { Indicator } from '../types/api';
 import { categoryFor } from '../utils/category';
 import { EXAMPLES } from '../utils/examples';
 import { sampleShot } from '../utils/sampleShot';
+import { askOnline } from '../utils/storage';
 
 const TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -44,7 +46,7 @@ export default function ScreenshotChecker() {
   const [preview, setPreview] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [scanned, setScanned] = useState('');
-  const [online, setOnline] = useState(true);
+  const [online, setOnline] = useState(askOnline);
   const [compare, setCompare] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [catalogue, setCatalogue] = useState<ScamDbAnswer | 'loading' | null>(null);
@@ -171,7 +173,7 @@ export default function ScreenshotChecker() {
               setText('');
               reset();
             }}
-            onReport={() => navigate('/report-scam', { state: { type: 'other', category: categoryFor(scan.result!.indicators) } })}
+            onReport={() => navigate('/report-scam', { state: { type: details.links.length ? 'url' : 'other', category: categoryFor(scan.result!.indicators), identifier: details.links[0]?.url ?? '', message: details.shareable } })}
           >
             {details.payment && (
               <div className="flex gap-3 rounded-xl border border-moderate/50 bg-moderate/10 p-4 text-sm">
@@ -208,6 +210,8 @@ export default function ScreenshotChecker() {
                 {link.online && <OnlineChecks result={link.online} />}
               </div>
             ))}
+
+            <SecondOpinion key={scanned} text={scanned} file={file} level={scan.result.risk_level} />
 
             {catalogue && (
               <div className="rounded-xl border border-electric/40 p-4 text-sm" aria-live="polite">

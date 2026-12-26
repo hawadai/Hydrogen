@@ -270,3 +270,19 @@ def test_only_free_breach_checks_wait(client):  # noqa: F811
     start = lambda headers: client.post("/api/breach/start", json={"email": "a@example.com"}, headers=headers).json()["wait"]
     assert start(VISITOR) == plans.FREE_WAIT
     assert start(buy(client, "standard")) == start(buy(client, "premium")) == 0
+
+
+def test_site_names_the_visitor_on_every_counted_check():
+    """Without the visitor and plan key, a whole network shares one free allowance and paid plans are ignored."""
+    import re
+    from pathlib import Path
+
+    from app.routes import photo, scan
+    from app.services.plans import one_check
+
+    source = (Path(__file__).parents[2] / "frontend/src/services/api.ts").read_text(encoding="utf-8")
+    counted = re.compile(re.search(r"const COUNTED = /(.+)/;", source)[1].replace("\\/", "/"))
+    paths = [route.path for module in (photo, scan) for route in module.router.routes
+             if any(d.call is one_check for d in route.dependant.dependencies)]
+    missing = [p for p in paths if not counted.match(p.removeprefix("/api"))]
+    assert len(paths) > 8 and not missing, missing

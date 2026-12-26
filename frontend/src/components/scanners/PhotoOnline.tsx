@@ -51,13 +51,13 @@ export function useAsk<T>() {
 }
 
 /** Redrawing the picture leaves every hidden detail behind. */
-export function plainCopy(image: HTMLImageElement): Promise<Blob> {
-  const scale = Math.min(1, LONGEST / Math.max(image.naturalWidth, image.naturalHeight));
+export function plainCopy(image: HTMLImageElement, longest = LONGEST, quality = 0.85): Promise<Blob> {
+  const scale = Math.min(1, longest / Math.max(image.naturalWidth, image.naturalHeight));
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
   canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
   canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height);
-  return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('copy'))), 'image/jpeg', 0.85));
+  return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('copy'))), 'image/jpeg', quality));
 }
 
 /** True when the website has a key for Google's AI. The buttons stay hidden without one. */

@@ -5,11 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { ScanImage } from '../components/layout/tools';
 import { PhotoCompanies } from '../components/scanners/PhotoCompanies';
 import { AddressLookup, MapLink, OnlineSearch } from '../components/scanners/PhotoOnline';
+import { PhotoRisks, SaveClean } from '../components/scanners/PhotoRisks';
 import { FileUploader } from '../components/scanners/ScannerShell';
 import { EmptyState, SkeletonLoader } from '../components/ui/feedback';
 import { Button, Card, cx } from '../components/ui/primitives';
 import { aiBusy, askAi, stopAi, type Label, type Step } from '../services/photo/ai';
 import { MAX_BYTES, MAX_PIXELS, identify, readTags, type Tags } from '../services/photo/metadata';
+import { personalIn } from '../services/photo/personal';
 import type { PlaceGuess } from '../services/photo/rank';
 import type { Words } from '../services/photo/words';
 
@@ -198,6 +200,7 @@ export default function PhotoPrivacy() {
         ['size', photo.width > 0 && t('photo.size', { width: photo.width, height: photo.height })],
       ] as const).filter(([, value]) => value)
     : [];
+  const personal = words.state === 'done' ? personalIn(words.result.lines) : [];
   const progress = (step: Step, label: string) => (
     <>
       <p className="text-sm">{t(`photo.ai.steps.${step.name}`, { percent: step.name === 'download' ? step.percent : 0 })}</p>
@@ -253,6 +256,7 @@ export default function PhotoPrivacy() {
                 <Button variant="secondary" onClick={() => input.current?.click()}>{t('photo.replace')}</Button>
                 <Button variant="ghost" onClick={clear}>{t('photo.clear')}</Button>
               </div>
+              {canRun && photo.picture && <SaveClean key={photo.url} image={photo.picture} name={photo.name} />}
             </>
           ) : (
             <FileUploader accept={ACCEPT} label={t('photo.add')} hint={t('photo.limits')} onFile={(file) => void open(file)} />
@@ -329,6 +333,12 @@ export default function PhotoPrivacy() {
                         <p className="break-words text-sm">{t('photo.words.read', { words: words.result.lines.join(' · ') })}</p>
                       ) : (
                         <p className="text-sm text-muted">{t('photo.words.none')}</p>
+                      )}
+                      {personal.length > 0 && (
+                        <div className="rounded-xl border border-high/40 bg-high/10 p-3 text-sm">
+                          <p className="font-semibold">{t('photo.words.personal')}</p>
+                          <ul className="mt-1 list-disc pl-5">{personal.map((kind) => <li key={kind}>{t(`photo.words.kinds.${kind}`)}</li>)}</ul>
+                        </div>
                       )}
                     </div>
                   )}
@@ -424,6 +434,8 @@ export default function PhotoPrivacy() {
                 </Card>
 
                 <PhotoCompanies key={photo.url ?? photo.name} tags={tags} words={words.state === 'done' ? words.result : null} guess={guess?.best?.name ?? null} objects={labels} image={photo.picture} />
+
+                {photo.picture && <PhotoRisks key={`risks-${photo.url}`} image={photo.picture} />}
 
                 <Card>
                   <h2 className="text-lg font-semibold">{t('photo.advice.title')}</h2>

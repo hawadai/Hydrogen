@@ -139,3 +139,43 @@ def test_profile_asks_only_after_consent_and_hides_the_details(fake):
 def test_profile_refuses_an_answer_in_the_wrong_shape(fake):
     fake["guess"] = {"learn": [{"topic": "religion", "fact": "x"}], "ads": []}
     assert profile().status_code == 502
+
+
+def opinion(**data):
+    return client.post("/api/photo/opinion", data={"agreed": "true", **data})
+
+
+ANSWER = {"verdict": "scam", "kind": "Fake reward", "signs": [{"quote": "claim now", "why": "Rushes you"}], "steps": ["Do not reply"]}
+
+
+def test_second_opinion_sends_cleaned_words(fake):
+    fake["guess"] = ANSWER
+    body = opinion(text="Claim now! Call 9812345678 or mail ram@example.com, code 445566").json()
+    assert body == ANSWER
+    sent = json.loads(fake["calls"][0].content)["contents"][0]["parts"]
+    assert len(sent) == 1 and not any(secret in sent[0]["text"] for secret in ("9812345678", "ram@example.com", "445566"))
+
+
+def test_second_opinion_needs_agreement_and_something_to_read(fake):
+    assert client.post("/api/photo/opinion", data={"text": "Claim your prize"}).status_code == 422
+    assert opinion().status_code == 422 and fake["calls"] == []
+
+
+def test_second_opinion_refuses_an_answer_in_the_wrong_shape(fake):
+    fake["guess"] = {**ANSWER, "verdict": "100% safe"}
+    assert opinion(text="Claim your prize").status_code == 502
+
+
+def test_second_opinion_reads_a_screenshot_without_its_hidden_details(fake):
+    fake["guess"] = ANSWER
+    response = client.post("/api/photo/opinion", files={"file": ("x.jpg", picture(), "image/jpeg")}, data={"agreed": "true"})
+    parts = json.loads(fake["calls"][0].content)["contents"][0]["parts"]
+    assert response.status_code == 200 and b"SecretCamera" not in photo_place.base64.b64decode(parts[0]["inlineData"]["data"])
+
+
+def test_risks_in_a_photo(fake):
+    risk = {"kind": "number_plate", "where": "Bottom left", "why": "Shows whose car it is", "fix": "Blur it"}
+    fake["guess"] = {"risks": [risk] * 9}
+    body = client.post("/api/photo/risks", files={"file": ("x.jpg", picture(), "image/jpeg")}, data={"agreed": "true"}).json()
+    assert body == {"risks": [risk] * 6}
+    assert client.post("/api/photo/risks", files={"file": ("x.jpg", picture(), "image/jpeg")}).status_code == 422

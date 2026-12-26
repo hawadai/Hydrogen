@@ -4,7 +4,7 @@ import zxingcpp
 from .common import result, finish, reject, flag
 from .links import add_links, URL_RE
 
-def scan_qr(raw,preview=False):
+def read_codes(raw):
     try:
         with Image.open(io.BytesIO(raw),formats=["JPEG","PNG","WEBP","BMP"]) as image:
             if image.width*image.height>12000000 or getattr(image,"is_animated",False):
@@ -12,11 +12,14 @@ def scan_qr(raw,preview=False):
             codes=zxingcpp.read_barcodes(ImageOps.exif_transpose(image).convert("RGB"),formats=zxingcpp.QRCode)
     except (OSError,ValueError,RuntimeError,Image.DecompressionBombError):
         reject("Could not read QR image.")
+    return [text for code in codes if (text:=code.text.strip()[:4096])]
+
+def scan_qr(raw,preview=False):
+    codes=read_codes(raw)
     r=result("qr")
     entries=[]
     destinations=[]
-    for code in codes[:8]:
-        text=code.text.strip()
+    for text in codes[:8]:
         prefix=text.split(":",1)[0].lower()
         if URL_RE.fullmatch(text):
             kind="url"

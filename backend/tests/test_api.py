@@ -320,7 +320,7 @@ def test_academy_and_emergency(client):
     assert len(questions) >= 8 and "answer" not in questions[0]
     graded = client.post("/api/academy/submit", json={"answers": [{"id": "otp-1", "choice": 0}]}).json()
     assert graded["results"][0]["correct"] and graded["xp"] == 10
-    for kind in ("money", "otp", "password", "malware", "account", "impersonation"):
+    for kind in ("money", "otp", "password", "malware", "account", "impersonation", "blackmail"):
         assert client.get(f"/api/emergency/{kind}", params={"language": "ne"}).json()["steps"]
     assert client.get("/api/emergency/nope").status_code == 404
 

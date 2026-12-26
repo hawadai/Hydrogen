@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LinkStep, ScanResult } from '../../types/api';
 import { cx } from '../ui/primitives';
+import { GoogleNotice } from './OnlineChecks';
 
 type Mark = 'busy' | 'clear' | 'flagged' | 'none' | 'skipped';
 interface Test { code: string; title: string; state: 'flagged' | 'clear' | 'skipped' }
@@ -119,6 +120,7 @@ export function LinkSteps({ steps, result, asked }: { steps: LinkStep[]; result:
               })}
             </Rows>
           )}
+          {answers.some((x) => x.source === 'Google Safe Browsing' && x.state === 'listed') && <GoogleNotice />}
         </Step>
         <Step mark={registryMark} last title={t('link.steps.registry')} note={registryMark === 'skipped' ? skipped : !online ? undefined : online.exists === false ? t('link.steps.missing') : online.age_days === null ? t('link.ageUnknown') : t('link.age', { count: online.age_days, days: online.age_days.toLocaleString() })} />
       </ol>

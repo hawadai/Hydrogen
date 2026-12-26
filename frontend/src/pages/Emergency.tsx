@@ -1,23 +1,26 @@
-import { Banknote, Download, ExternalLink, FileWarning, KeyRound, LockKeyhole, Mail, Phone, ShieldQuestion, Siren, UserRoundX } from 'lucide-react';
+import { Banknote, Copy, Download, ExternalLink, FileWarning, KeyRound, LockKeyhole, Mail, Phone, ShieldAlert, ShieldQuestion, Siren, UserRoundX } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { Checklist } from '../components/emergency/Checklist';
 import { ErrorState, SkeletonLoader } from '../components/ui/feedback';
 import { Button, Card, cx, Input, Textarea } from '../components/ui/primitives';
 import { useApp } from '../context/AppContext';
 import { useAsync } from '../hooks/useAsync';
 import { api } from '../services/api';
-import type { EmergencyPlan, IncidentType } from '../types/api';
+import type { Category, EmergencyPlan, IncidentType } from '../types/api';
 import { downloadText } from '../utils/storage';
 
 const INCIDENTS = [
-  ['money', Banknote], ['otp', KeyRound], ['password', LockKeyhole], ['malware', FileWarning], ['account', ShieldQuestion], ['impersonation', UserRoundX],
+  ['money', Banknote], ['otp', KeyRound], ['password', LockKeyhole], ['malware', FileWarning], ['account', ShieldQuestion], ['impersonation', UserRoundX], ['blackmail', ShieldAlert],
 ] as const;
+const REPORT_AS: Record<IncidentType, Category> = { money: 'other', otp: 'otp', password: 'phishing', malware: 'support_call', account: 'social_media', impersonation: 'impersonation', blackmail: 'other' };
 const BLANK = { when: '', amount: '', txn: '', suspect: '', notes: '' };
 
 export default function Emergency() {
   const { t } = useTranslation();
-  const { lang } = useApp();
+  const { lang, toast } = useApp();
+  const navigate = useNavigate();
   const [type, setType] = useState<IncidentType | null>(null);
   const [done, setDone] = useState<Set<number>>(new Set());
   const [form, setForm] = useState(BLANK);
@@ -49,6 +52,17 @@ export default function Emergency() {
         ...data.contacts.map((c) => `- ${c.name}: ${[...c.phones, c.email, c.url].filter(Boolean).join(', ')}`),
       ].join('\r\n'),
     );
+  };
+
+  /** A letter the person can paste into an email or print. It is made here and sent to nobody. */
+  const complaint = () => {
+    if (!data) return;
+    const facts = (['when', 'amount', 'txn', 'suspect'] as const).filter((key) => form[key]).map((key) => `${t(`emergency.${key}`)}: ${form[key].replace('T', ' ')}`);
+    const letter = [
+      t('emergency.letter.to'), '', `${t('emergency.letter.subject')}: ${data.title}`, '', t('emergency.letter.open'), '',
+      form.notes || t('emergency.letter.story'), '', ...facts, ...(facts.length ? [''] : []), t('emergency.letter.evidence'), t('emergency.letter.ask'), '', t('emergency.letter.sign'),
+    ].join('\n');
+    navigator.clipboard.writeText(letter).then(() => toast(t('emergency.letter.copied')), () => toast(t('common.copyFailed')));
   };
 
   return (
@@ -154,6 +168,12 @@ export default function Emergency() {
                 <Download className="size-4" aria-hidden />
                 {t('emergency.download')}
               </Button>
+              <Button variant="secondary" onClick={complaint} className="w-full">
+                <Copy className="size-4" aria-hidden />
+                {t('emergency.letter.button')}
+              </Button>
+              <p className="text-sm text-muted">{t('emergency.letter.note')}</p>
+              <Button variant="ghost" className="w-full" onClick={() => navigate('/report-scam', { state: { type: 'other', category: REPORT_AS[type], identifier: form.suspect } })}>{t('emergency.warn')}</Button>
             </Card>
           </div>
         </div>

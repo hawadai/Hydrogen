@@ -55,8 +55,10 @@ All scan bodies accept `language` (`en` | `ne`). Text scans also accept `allow_e
 | `POST /scan/message` | `text`, `platform` | `links[]` |
 | `POST /scan/email` | `sender, subject, body, attachments[]` (names only) | `links[], sender_domain` |
 | `POST /scan/email/file` | multipart `file` (.eml, max 2 MB), `language` | adds `subject, attachments, reported_authentication` |
-| `POST /scan/qr` | `content` (decoded text) | `kind`, payment or URL fields |
-| `POST /scan/qr/image` | multipart `file` (picture, max 8 MB), `language` | as above, plus `content` |
+| `POST /scan/qr` | `content` (decoded text), `online_check` | `kind`, payment or URL fields |
+| `POST /scan/qr/image` | multipart `file` (picture, max 8 MB), `online_check`, `language` | the most worrying of up to 5 codes, plus `content` and `codes` |
+| `POST /photo/opinion` | multipart `file` and/or `text`, `agreed=true`, `language` | `{verdict, kind, signs, steps}` from Google AI |
+| `POST /photo/risks` | multipart `file` (max 3 MB), `agreed=true`, `language` | `{risks: [{kind, where, why, fix}]}` from Google AI |
 | `POST /scan/phone` | `number`, `country_code` (`+977`), `include_demo` | `e164, total_reports, categories[], latest_report, number_type, region, original_carrier, ftc` |
 | `POST /scan/media` | multipart `file`, `language` (max 8 MB, 30 MP) | `verdict, format, width, height, camera, software, ...` |
 | `GET /reports` | `q, category, province, sort, demo, limit (<=50), offset` | `{items[], total}` |

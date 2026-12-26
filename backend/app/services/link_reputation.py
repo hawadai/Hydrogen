@@ -1,18 +1,22 @@
-"""Free online checks for the link scanner. No API keys.
+"""Free online checks for the link scanner. Only Google Safe Browsing needs a key, and it is skipped without one.
 
 Only the website name is sent out, never the path or query of a link, and the submitted page is never
-opened. A service that fails or times out is "unavailable", never "not listed".
+opened. Google gets the first four bytes of scrambled versions of the address, from which it cannot be read back. A service that fails or times out is "unavailable", never "not listed".
 """
 import base64
+import hashlib
 import ipaddress
 import re
 import struct
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
-from urllib.parse import urlsplit
+from threading import Lock
+from urllib.parse import quote, unquote, urlsplit
 
 import httpx
+
+from ..config import settings
 
 TIMEOUT = 6.0
 DEADLINE = 8.0
@@ -20,9 +24,14 @@ HOST_RE = re.compile(r"(?=.{4,253}$)(?:[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?\.
 PLAIN_DNS = "https://cloudflare-dns.com/dns-query"
 FILTERS = {"Cloudflare Security": "https://security.cloudflare-dns.com/dns-query",
            "Quad9": "https://dns.quad9.net/dns-query",
-           "CleanBrowsing": "https://doh.cleanbrowsing.org/doh/security-filter/"}
+           "CleanBrowsing": "https://doh.cleanbrowsing.org/doh/security-filter/",
+           "Control D": "https://freedns.controld.com/p1"}
 OPENPHISH = "https://raw.githubusercontent.com/openphish/public_feed/refs/heads/main/feed.txt"
-_feed = {"urls": frozenset(), "until": 0.0}
+CERT_PL = "https://hole.cert.pl/domains/v2/domains.txt"
+SAFE_BROWSING = "https://safebrowsing.googleapis.com/v5/hashes:search"
+MAX_FEED = 20 * 1024 * 1024
+_feeds: dict[str, tuple[frozenset[str], float]] = {}
+_feed_locks = {OPENPHISH: Lock(), CERT_PL: Lock()}
 
 
 def hostname(host: str) -> str | None:
@@ -121,23 +130,62 @@ def _same_page(listed_url: str, host: str, path: str) -> bool:
         return False
 
 
-def _phishstats(host: str, path: str) -> bool:
-    rows = _json("https://api.phishstats.info/api/phishing", params={"_where": f"(url,like,~{host}~)", "_size": "20"})
-    if not isinstance(rows, list):
-        raise ValueError("unexpected reply")
-    return any(_same_page(str(row.get("url", "")), host, path) for row in rows)
+def _feed(url: str) -> frozenset[str]:
+    """A public list, downloaded whole and kept for an hour, so nothing about the link is sent."""
+    with _feed_locks[url]:
+        lines, until = _feeds.get(url, (frozenset(), 0.0))
+        if until <= time.monotonic():
+            response = _get(url)
+            response.raise_for_status()
+            if len(response.content) > MAX_FEED:
+                raise ValueError("the list is too large")
+            lines = frozenset(line.strip().lower() if url == CERT_PL else line.strip() for line in response.text.splitlines() if "." in line)
+            if not lines:
+                raise ValueError("empty list")
+            _feeds[url] = lines, time.monotonic() + 3600
+        return lines
 
 
 def _openphish(host: str, path: str) -> bool:
-    # The whole public feed is downloaded, so nothing about the link is sent.
-    if _feed["until"] <= time.monotonic():
-        response = _get(OPENPHISH)
-        response.raise_for_status()
-        urls = frozenset(line for line in response.text.splitlines() if line.startswith("http"))
-        if not urls:
-            raise ValueError("empty feed")
-        _feed.update(urls=urls, until=time.monotonic() + 3600)
-    return any(_same_page(url, host, path) for url in _feed["urls"])
+    return any(_same_page(url, host, path) for url in _feed(OPENPHISH))
+
+
+def _cert_pl(host: str) -> bool:
+    """CERT Polska lists whole websites, so a name under a listed one counts too."""
+    listed, parts = _feed(CERT_PL), host.split(".")
+    return any(".".join(parts[i:]) in listed for i in range(len(parts) - 1))
+
+
+def expressions(host: str, domain: str, path: str) -> list[str]:
+    """Every "website/path" that Google may have listed for this link: the page, its folders, and the wider website."""
+    for _ in range(5):
+        if (plain := unquote(path)) == path:
+            break
+        path = plain
+    kept: list[str] = []
+    for part in path.split("/"):
+        if part == "..":
+            del kept[-1:]
+        elif part not in ("", "."):
+            kept.append(quote(part, safe="!$&'()*+,;=:@~\"<>[]\\^`{|}-._"))
+    page = "/" + "/".join(kept) + ("/" if kept and path.endswith("/") else "")
+    folders = ["/" + "".join(f"{part}/" for part in kept[:i]) for i in range(min(len(kept), 4))]
+    extra = host.removesuffix(domain).strip(".").split(".") if host != domain else []
+    names = [host, domain, *(".".join([*extra[-i:], domain]) for i in range(1, min(len(extra), 3) + 1))]
+    return [name + one for name in dict.fromkeys(names) for one in dict.fromkeys([page, *folders, "/"])]
+
+
+def _google(host: str, domain: str, path: str) -> bool:
+    hashes = {hashlib.sha256(text.encode()).digest() for text in expressions(host, domain, path)}
+    response = _get(SAFE_BROWSING, params={"hashPrefixes": [base64.b64encode(h[:4]).decode() for h in hashes], "alt": "json"},
+                    headers={"x-goog-api-key": settings.safe_browsing_key})
+    response.raise_for_status()
+    for entry in response.json().get("fullHashes", []):
+        if base64.b64decode(entry["fullHash"]) in hashes and any(
+                detail.get("threatType") in ("MALWARE", "SOCIAL_ENGINEERING", "UNWANTED_SOFTWARE") and not detail.get("attributes")
+                for detail in entry.get("fullHashDetails", [])):
+            return True
+    return False
 
 
 def _age_days(domain: str) -> int:
@@ -152,7 +200,9 @@ def _age_days(domain: str) -> int:
 
 
 AGE, EXISTS = "age", "exists"  # the two questions that are not about a scam list
-SERVICES = (*FILTERS, "PhishDestroy (live)", "Sinking Yachts", "FishFish", "PhishStats", "OpenPhish")
+GOOGLE = "Google Safe Browsing"
+SERVICES = (*((GOOGLE,) if settings.safe_browsing_key else ()), *FILTERS, "PhishDestroy (live)", "Sinking Yachts", "FishFish",
+            "OpenPhish", "CERT Polska")
 
 
 def ask(host: str, domain: str, path: str):
@@ -160,9 +210,11 @@ def ask(host: str, domain: str, path: str):
     No answer in time is None. `host` and `domain` must come from hostname()."""
     checks = {name: (lambda server=server: _blocked(server, host)) for name, server in FILTERS.items()}
     checks.update({"PhishDestroy (live)": lambda: _destroy(host), "Sinking Yachts": lambda: _sinking_yachts(host),
-                   "FishFish": lambda: _fishfish(host), "PhishStats": lambda: _phishstats(host, path),
-                   "OpenPhish": lambda: _openphish(host, path),
+                   "FishFish": lambda: _fishfish(host), "OpenPhish": lambda: _openphish(host, path),
+                   "CERT Polska": lambda: _cert_pl(host),
                    AGE: lambda: _age_days(domain), EXISTS: lambda: dns(PLAIN_DNS, host)[0] == 0})
+    if GOOGLE in SERVICES:
+        checks[GOOGLE] = lambda: _google(host, domain, path)
     pool, started = ThreadPoolExecutor(max_workers=len(checks)), time.monotonic()
     try:
         waiting = {pool.submit(run): name for name, run in checks.items()}

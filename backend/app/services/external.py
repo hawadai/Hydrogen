@@ -1,6 +1,4 @@
-"""Optional third-party calls: Gemini explanations and Google Safe Browsing.
-
-Both run only when a key is configured AND the user consented for this request.
+"""Optional Gemini explanations. They run only when a key is configured AND the user consented for this request.
 AI output never changes the local risk score.
 """
 import json
@@ -10,7 +8,6 @@ import httpx
 from pydantic import BaseModel, Field, ValidationError
 
 from ..config import settings
-from ..detectors.risk import indicator, level_of, score_of, SUMMARY, advice_for
 from ..schemas import AiInsight, ScanResponse
 from ..utils.privacy import redact
 
@@ -84,35 +81,4 @@ async def add_ai(result: ScanResponse, content: str, lang: str, allowed: bool) -
     result.ai = insight
     result.ai_status = "used"
     result.analysis_method += "+gemini"
-    return result
-
-
-async def check_reputation(result: ScanResponse, url: str, lang: str, allowed: bool) -> ScanResponse:
-    if not (allowed and settings.safe_browsing_key):
-        return result
-    body = {
-        "client": {"clientId": "cybersaathi", "clientVersion": "1.0"},
-        "threatInfo": {
-            "threatTypes": ["MALWARE", "SOCIAL_ENGINEERING", "UNWANTED_SOFTWARE"],
-            "platformTypes": ["ANY_PLATFORM"], "threatEntryTypes": ["URL"], "threatEntries": [{"url": url}],
-        },
-    }
-    try:
-        async with httpx.AsyncClient(timeout=TIMEOUT) as client:
-            response = await client.post(
-                "https://safebrowsing.googleapis.com/v4/threatMatches:find", json=body,
-                headers={"x-goog-api-key": settings.safe_browsing_key},
-            )
-            response.raise_for_status()
-        listed = bool(response.json().get("matches"))
-    except (httpx.HTTPError, ValueError) as exc:
-        log.warning("Reputation check unavailable: %s", type(exc).__name__)
-        return result
-    result.details["reputation_checked"] = True
-    if listed:
-        result.indicators.insert(0, indicator("reputation_hit", url, lang))
-        result.risk_score = score_of(result.indicators)
-        result.risk_level = level_of(result.risk_score)
-        result.summary = SUMMARY[lang][result.risk_level]
-        result.recommendations = advice_for(result.indicators, lang)
     return result

@@ -12,6 +12,7 @@ import { useScan } from '../hooks/useScan';
 import { api } from '../services/api';
 import type { LinkStep } from '../types/api';
 import { EXAMPLES } from '../utils/examples';
+import { askOnline } from '../utils/storage';
 
 export default function LinkScanner() {
   const { t } = useTranslation();
@@ -20,7 +21,7 @@ export default function LinkScanner() {
   const scan = useScan();
   const [url, setUrl] = useState('');
   const [consent, setConsent] = useState(false);
-  const [online, setOnline] = useState(true);
+  const [online, setOnline] = useState(askOnline);
   const [invalid, setInvalid] = useState(false);
   const [steps, setSteps] = useState<LinkStep[]>([]);
   const [asked, setAsked] = useState(true); // whether the scan on screen used the online services

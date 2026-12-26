@@ -17,7 +17,7 @@ export type Province = (typeof PROVINCES)[number];
 export const REPORT_TYPES = ['phone', 'url', 'email', 'social', 'payment', 'other'] as const;
 export type ReportType = (typeof REPORT_TYPES)[number];
 
-export type IncidentType = 'money' | 'otp' | 'password' | 'malware' | 'account' | 'impersonation';
+export type IncidentType = 'money' | 'otp' | 'password' | 'malware' | 'account' | 'impersonation' | 'blackmail';
 
 export interface Indicator {
   code: string;

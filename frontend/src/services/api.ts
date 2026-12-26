@@ -8,8 +8,8 @@ import type {
 
 const client = axios.create({ baseURL: `${import.meta.env.VITE_API_URL ?? ''}/api`, timeout: 30_000 });
 
-/** These count towards the plan's daily limit. */
-const COUNTED = /^\/(scan\/|photo\/(locate|profile))/;
+/** These count towards the plan's daily limit. backend/tests/test_plans.py checks that none is missing. */
+const COUNTED = /^\/(scan\/|photo\/(locate|profile|risks|opinion))/;
 client.interceptors.request.use((config) => {
   if (COUNTED.test(config.url ?? '')) for (const [name, value] of Object.entries(planHeaders())) config.headers.set(name, value);
   return config;
@@ -66,12 +66,26 @@ const scan = (path: string, body: Record<string, unknown>) =>
 const readLines = (text: unknown): LinkStep[] =>
   typeof text === 'string' ? text.slice(0, text.lastIndexOf('\n') + 1).split('\n').filter(Boolean).map((line) => JSON.parse(line) as LinkStep) : [];
 
-const upload = (path: string, file: File) => {
+const upload = (path: string, file: File, extra: Record<string, string> = {}) => {
   const form = new FormData();
+  Object.entries(extra).forEach(([key, value]) => form.append(key, value));
   form.append('file', file);
   form.append('language', currentLang());
   return client.post<ScanResult>(`/scan/${path}`, form).then((r) => r.data);
 };
+
+export interface PhotoRisk {
+  kind: 'face' | 'child' | 'id_document' | 'bank_card' | 'number_plate' | 'home' | 'address' | 'contact' | 'screen' | 'ticket' | 'code' | 'key' | 'workplace_or_school' | 'other';
+  where: string;
+  why: string;
+  fix: string;
+}
+export interface Opinion {
+  verdict: 'scam' | 'suspicious' | 'no_clear_sign';
+  kind: string;
+  signs: { quote: string; why: string }[];
+  steps: string[];
+}
 
 export const api = {
   health: () => client.get<Health>('/health').then((r) => r.data),
@@ -103,8 +117,8 @@ export const api = {
     form.append('language', currentLang());
     return client.post<ScanResult>('/scan/screenshot', form).then((r) => r.data);
   },
-  scanQr: (content: string, allow_external_ai: boolean) => scan('qr', { content, allow_external_ai }),
-  scanQrImage: (file: File) => upload('qr/image', file),
+  scanQr: (content: string, allow_external_ai: boolean, online_check: boolean) => scan('qr', { content, allow_external_ai, online_check }),
+  scanQrImage: (file: File, online_check: boolean) => upload('qr/image', file, { online_check: String(online_check) }),
   scanEmailFile: (file: File) => upload('email/file', file),
   scanMedia: (file: File, onProgress: (percent: number) => void) => {
     const form = new FormData();
@@ -132,6 +146,21 @@ export const api = {
     form.append('agreed', 'true');
     form.append('language', currentLang());
     return client.post<PhotoProfile>('/photo/profile', form, { signal, timeout: 70_000 }).then((r) => r.data);
+  },
+  photoRisks: (picture: Blob, signal: AbortSignal) => {
+    const form = new FormData();
+    form.append('file', picture, 'photo.jpg');
+    form.append('agreed', 'true');
+    form.append('language', currentLang());
+    return client.post<{ risks: PhotoRisk[] }>('/photo/risks', form, { signal, timeout: 70_000 }).then((r) => r.data.risks);
+  },
+  opinion: (text: string, picture: Blob | null, signal: AbortSignal) => {
+    const form = new FormData();
+    if (picture) form.append('file', picture, 'screenshot.jpg');
+    form.append('text', text);
+    form.append('agreed', 'true');
+    form.append('language', currentLang());
+    return client.post<Opinion>('/photo/opinion', form, { signal, timeout: 70_000 }).then((r) => r.data);
   },
   detectorHealth: () =>
     detector.get<DetectorHealth>('/health').then((r) => {

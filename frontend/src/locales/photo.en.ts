@@ -1,6 +1,6 @@
 export const photoEn = {
   title: 'Photo Privacy Scanner', desc: 'See what your photo could reveal before you share it.',
-  privacy: 'Your photo stays on this device unless you press an online search button.',
+  privacy: 'Your photo stays on this device unless you press a button that says Google AI.',
   add: 'Choose a photo or drop it here', limits: 'JPEG, PNG, HEIC or WebP, up to 25 MB and 64 megapixels. The original file is never changed.',
   replace: 'Replace', clear: 'Clear', preview: 'Your photo',
   empty: 'Your findings will appear here', emptyText: 'Add a photo to see its hidden details: location, time and camera.',
@@ -46,6 +46,7 @@ export const photoEn = {
   },
   words: {
     title: 'Words in the photo', place: 'Place name written in the photo', read: 'Words read: {{words}}', none: 'No clear words found. Nepali writing cannot be read yet.',
+    personal: 'Personal details can be read in this photo. Cover them before you share:', kinds: { phone: 'Phone number', email: 'Email address', card: 'Bank card number', plate: 'Vehicle number plate', number: 'Long number, such as an ID or account' },
     caution: 'A name on a sign can also be a shop or brand from somewhere else.',
   },
   online: {
@@ -95,6 +96,12 @@ export const photoEn = {
       tiktok: 'Its policy from 14 January 2027 says it collects when and where content was made, recognises objects and scenery in it, and uses this for adverts too.',
     },
     limit: 'The file cannot show whether any company used it, or which adverts anyone saw. Removing hidden details does not hide what is in the picture.',
+  },
+  clean: { button: 'Save a copy without hidden details', idle: 'Made on this device. It removes location, dates and camera details, not what the picture shows.', saved: 'Saved. Add that copy here to check it.', failed: 'The copy could not be made. Try another browser.' },
+  risks: {
+    title: 'What to hide before you share', intro: 'Google AI looks for things a stranger could use, such as number plates, ID papers and house signs.', button: 'Find what to hide with Google AI', busy: 'Looking…', again: 'Look again',
+    none: 'The AI saw nothing to hide. It can miss things, so look for yourself too.', fix: 'What to do:', caution: 'AI can miss things or be wrong. Look at the whole picture yourself.',
+    kinds: { face: 'Face', child: 'Child', id_document: 'Identity paper', bank_card: 'Bank card', number_plate: 'Number plate', home: 'Home', address: 'Address', contact: 'Phone or email', screen: 'Screen', ticket: 'Ticket or pass', code: 'QR or bar code', key: 'Key', workplace_or_school: 'Workplace or school', other: 'Something else' },
   },
   advice: {
     title: 'Before you share',

@@ -147,18 +147,19 @@ Credits: [CLIP](https://github.com/openai/CLIP), [Xenova's ONNX export](https://
 
 ## Online link checks
 
-The link scanner can also ask these free services (`backend/app/services/link_reputation.py`). No keys
-are needed. The visitor can untick it, **only the website name is sent**, and the page is never opened.
+The link, QR and screenshot checkers can also ask these services (`backend/app/services/link_reputation.py`). Only
+Google Safe Browsing needs a key. The visitor can untick it, **only the website name is sent**, and the page is never opened.
 
 | Service | What it is | Limits of use |
 |---|---|---|
-| Cloudflare Security, Quad9, CleanBrowsing | Security DNS filters | Public resolvers |
-| PhishDestroy live, Sinking Yachts, FishFish, PhishStats | Scam and phishing databases | Free and rate limited; can be offline |
+| Cloudflare Security, Quad9, CleanBrowsing, Control D | Security DNS filters | Public resolvers |
+| PhishDestroy live, Sinking Yachts, FishFish | Scam and phishing databases | Free and rate limited; can be offline |
 | [OpenPhish community feed](https://openphish.com/) | List downloaded hourly, nothing sent | Non-commercial use |
+| [CERT Polska warning list](https://cert.pl/en/warning-list/) | List downloaded hourly, nothing sent | Free for any use; it does not endorse this site |
+| Google Safe Browsing (v5) | Off until `SAFE_BROWSING_API_KEY` is set. Google gets only 4-byte hash prefixes | **Non-commercial use only.** A paid service must use Google Web Risk instead |
 | [rdap.org](https://rdap.org/) | When the domain was registered | Many country endings, such as `.com.np`, do not say |
 
-Google Safe Browsing, VirusTotal, URLhaus and PhishTank need account keys and are not used by default
-(Safe Browsing turns on if you set its key). Check each service's terms before commercial use.
+VirusTotal, URLhaus and PhishTank need account keys and are not used. Check each service's terms before commercial use.
 
 ## Data breach check
 
@@ -200,8 +201,8 @@ All settings are in [backend/.env.example](backend/.env.example) and
 
 | Variable | Effect |
 |---|---|
-| `GEMINI_API_KEY` | Adds plain-language AI explanations (only when the user ticks consent) and the online search in the Photo Privacy Scanner. Free key: [AI Studio](https://aistudio.google.com/apikey) |
-| `SAFE_BROWSING_API_KEY` | Adds Google Safe Browsing reputation for links (same consent) |
+| `GEMINI_API_KEY` | Adds AI explanations, second opinions on messages and the online checks in the Photo Privacy Scanner, each only when the visitor asks. Free key: [AI Studio](https://aistudio.google.com/apikey) |
+| `SAFE_BROWSING_API_KEY` | Adds Google Safe Browsing to the online link checks. Enable the Safe Browsing API in Google Cloud first |
 
 Without them the local rule engine does all the analysis. **Neither integration has been
 run against the live service yet**: they are covered only by mocked and failure-path tests,

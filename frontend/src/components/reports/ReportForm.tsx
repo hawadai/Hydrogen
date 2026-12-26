@@ -13,6 +13,7 @@ export interface ReportPrefill {
   type?: ReportType;
   category?: Category;
   identifier?: string;
+  message?: string;
 }
 
 const PLATFORMS = ['sms', 'phone_call', 'whatsapp', 'viber', 'messenger', 'facebook', 'instagram', 'tiktok', 'telegram', 'email', 'website', 'esewa', 'khalti', 'bank_app', 'other'];
@@ -50,6 +51,18 @@ function Turnstile({ siteKey, onToken }: { siteKey: string; onToken: (token: str
   return <div ref={box} />;
 }
 
+function Tips() {
+  const { t } = useTranslation();
+  return (
+    <details className="rounded-2xl border border-line px-4 text-sm">
+      <summary className="flex min-h-12 cursor-pointer items-center font-medium">{t('report.tips.title')}</summary>
+      <ul className="list-disc space-y-1 pb-4 pl-5 text-muted">
+        {(['how', 'asked', 'paid', 'number'] as const).map((key) => <li key={key}>{t(`report.tips.${key}`)}</li>)}
+      </ul>
+    </details>
+  );
+}
+
 const EMPTY = { description: '', message: '', identifier: '', province: '' as Province | '', date: '', amount: '', extra: '', brand: '' };
 
 export function ReportForm({ prefill, onSubmitted }: { prefill?: ReportPrefill; onSubmitted?: () => void }) {
@@ -60,7 +73,7 @@ export function ReportForm({ prefill, onSubmitted }: { prefill?: ReportPrefill; 
   const [category, setCategory] = useState<Category | ''>(prefill?.category ?? '');
   const [type, setType] = useState<ReportType>(prefill?.type ?? 'phone');
   const [platform, setPlatform] = useState('other');
-  const [fields, setFields] = useState({ ...EMPTY, identifier: prefill?.identifier ?? '' });
+  const [fields, setFields] = useState({ ...EMPTY, identifier: prefill?.identifier ?? '', message: prefill?.message?.slice(0, 2000) ?? '' });
   const [file, setFile] = useState<File | null>(null);
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState('');
@@ -135,6 +148,7 @@ export function ReportForm({ prefill, onSubmitted }: { prefill?: ReportPrefill; 
         <p className="max-w-sm text-sm text-muted">{t('scam.form.referenceHint')}</p>
         <p className="mt-4 max-w-sm text-sm">{t('scam.form.notPolice')}</p>
         {police}
+        <ButtonLink to="/emergency" variant="secondary">{t('report.lost')}</ButtonLink>
         <div className="mt-2 flex flex-wrap justify-center gap-2">
           <Button
             variant="secondary"
@@ -172,6 +186,8 @@ export function ReportForm({ prefill, onSubmitted }: { prefill?: ReportPrefill; 
 
       {step === 0 && (
         <>
+          {(fields.message || fields.identifier) && <p className="rounded-xl border border-line bg-surface p-3 text-sm">{t('report.filled')}</p>}
+          <Tips />
           <Select label={t('report.category')} value={category} onChange={(e) => setCategory(e.target.value as Category)} options={[{ value: '', label: t('report.select') }, ...CATEGORIES.map((v) => ({ value: v, label: t(`categories.${v}`) }))]} />
           <Textarea label={t('report.description')} hint={t('report.descHint')} value={fields.description} maxLength={1500} onChange={set('description')} />
           <Select label={t('scam.form.platform')} value={platform} onChange={(e) => setPlatform(e.target.value)} options={PLATFORMS.map((v) => ({ value: v, label: t(`scam.platforms.${v}`) }))} />

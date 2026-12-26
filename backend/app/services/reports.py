@@ -90,6 +90,15 @@ def stats(db: Session, *, demo: bool, days: int = 30) -> dict:
     }
 
 
+def link_reports(db: Session, url: str, host: str) -> int:
+    """How many approved reports name this exact address or this whole website. Unapproved ones do not count:
+    anyone could use them to blacken a real website."""
+    hashes = {keyed_hash(f"url:{normalise_identifier(value, 'url')}") for value in (url, host)}
+    return db.scalar(select(func.count(ScamReport.id)).where(
+        ScamReport.identifier_hash.in_(hashes), ScamReport.is_demo.is_(False), ScamReport.verification_status.not_in(("rejected", "archived")),
+        ScamReport.id.in_(select(ReportDetail.report_id).where(ReportDetail.moderation_status == "approved")))) or 0
+
+
 def phone_summary(db: Session, e164: str, *, demo: bool) -> dict:
     digest = keyed_hash(f"phone:{e164}")
     base = [ScamReport.identifier_hash == digest, ScamReport.is_demo.is_(demo), ScamReport.verification_status != "rejected"]

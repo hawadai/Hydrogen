@@ -3,7 +3,8 @@ import ipaddress
 import re
 from urllib.parse import unquote, urlsplit
 
-from ..data.brands import ASKING, BRANDS, KEYWORDS, NAMES, RISKY_TLDS, SHORTENERS, TWO_LEVEL_SUFFIXES, WELL_KNOWN
+from ..data.brands import (ASKING, BRANDS, FREE_HOSTS, KEYWORDS, NAMES, REAL_NAMES, RISKY_TLDS, SHORTENERS, STARTS_ONLY, TWO_LEVEL_SUFFIXES,
+                           WELL_KNOWN, WORLDWIDE)
 from ..schemas import Indicator
 from ..services import phishing_list
 from . import kit
@@ -19,9 +20,14 @@ class InvalidUrl(ValueError):
 
 def registrable_domain(host: str) -> str:
     parts = host.split(".")
-    if len(parts) >= 3 and ".".join(parts[-2:]) in TWO_LEVEL_SUFFIXES:
+    country = len(parts[-1]) == 2 and len(parts) >= 3 and parts[-2] in ("com", "co", "org", "net", "edu", "gov", "ac", "or", "ne", "go")
+    if len(parts) >= 3 and (country or ".".join(parts[-2:]) in TWO_LEVEL_SUFFIXES or ".".join(parts[-2:]) in FREE_HOSTS):
         return ".".join(parts[-3:])
     return ".".join(parts[-2:])
+
+
+def free_host(domain: str) -> str | None:
+    return next((name for name in FREE_HOSTS if domain == name or domain.endswith(f".{name}")), None)
 
 
 def edit_distance(a: str, b: str) -> int:
@@ -72,18 +78,22 @@ def parse(url: str):
 
 def brand_findings(host: str, domain: str, path: str, lang: str) -> list[Indicator]:
     official = {d for _, domains in BRANDS.values() for d in domains}
-    if domain in official:
+    if domain in official or domain in REAL_NAMES:
         return []
     labels = [label for label in re.split(r"[.-]", host) if label]
     squashed = re.sub(r"[.-]", "", host)
     main = domain.split(".")[0]
+    if host.rsplit(".", 1)[-1] in WORLDWIDE:  # dns.google: only the brand itself can open names under its own ending
+        return []
+    if main in WORLDWIDE and domain.rsplit(".", 1)[-1] not in RISKY_TLDS and not free_host(domain):
+        return []
     for brand, (tokens, domains) in BRANDS.items():
         for token in tokens:
             # Short tokens (ntc, rbb, nrb) must be a whole label to avoid matching inside words.
-            exact = token in labels if len(token) <= 5 and token not in ("esewa", "nabil", "ncell", "daraz") else token in squashed
+            exact = any(label.startswith(token) for label in labels) if token in STARTS_ONLY else token in labels if len(token) <= 5 and token not in ("esewa", "nabil", "ncell", "daraz") else token in squashed
             if exact:
                 return [indicator("brand_impersonation", f"{host} (not {domains[0]})", lang)]
-            if len(token) >= 5:
+            if token not in STARTS_ONLY and (len(token) >= 6 or token in ("esewa", "nabil", "ncell", "daraz")):
                 for part in {main, *main.split("-")} - NAMES:
                     disguised = part.translate(HOMOGLYPHS).replace("rn", "m").replace("vv", "w")
                     limit = 1 if len(token) < 8 else 2
@@ -103,7 +113,7 @@ def brand_findings(host: str, domain: str, path: str, lang: str) -> list[Indicat
 
 
 # Every pattern looked for in the text of a link, in the order they are shown.
-NAME_TESTS = ("brand_impersonation", "lookalike_domain", "punycode", "subdomain_trick", "many_hyphens", "risky_tld", "shortener")
+NAME_TESTS = ("brand_impersonation", "lookalike_domain", "punycode", "subdomain_trick", "many_hyphens", "risky_tld", "free_hosting", "shortener")
 TEXT_TESTS = ("userinfo_trick", "ip_host", "suspicious_keywords", "redirect_param", "download_link", "encoded", "long_url",
               "odd_port", "no_https")
 NOT_FOR_OFFICIAL = {"subdomain_trick", "many_hyphens", "suspicious_keywords"}
@@ -149,6 +159,8 @@ def analyse_url(url: str, lang: str = "en") -> tuple[list[Indicator], dict]:
         tld = host.rsplit(".", 1)[-1]
         if tld in RISKY_TLDS:
             found.append(indicator("risky_tld", f".{tld}", lang))
+        if hosted := free_host(domain):
+            found.append(indicator("free_hosting", hosted, lang))
         subdomains = host[: -len(domain)].rstrip(".").split(".") if host != domain else []
         subdomains = [s for s in subdomains if s != "www"]
         looks_like_domain = any(s in ("com", "np", "org", "net") for s in subdomains)

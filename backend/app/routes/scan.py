@@ -23,14 +23,16 @@ from ..schemas import (EmailScanRequest, Indicator, MessageScanRequest, PhoneSca
 from ..scannerkit import reputation
 from ..services import link_reputation, phishing_list
 from ..services.plans import one_check
-from ..services.external import add_ai, check_reputation
-from ..services.reports import phone_summary
+from ..services.external import add_ai
+from ..services.reports import link_reports, phone_summary
 from ..utils.privacy import clean_text, redact
 
 router = APIRouter(prefix="/api/scan", tags=["scan"])
 
 
 EML_BYTES = 2 * 1024 * 1024
+MAX_CODES = 5  # codes checked in one picture
+SECRET_CODES = {"wifi", "otpauth", "login"}  # hold a password or a sign-in secret, so their text is not returned or sent on
 SHOT_BYTES = 4 * 1024 * 1024  # the host refuses larger requests
 
 
@@ -97,6 +99,27 @@ async def online_signs(url: str, details: dict, lang: str) -> tuple[list, dict] 
     return read_online(target[0], online, details, lang), online
 
 
+async def reported_signs(db: Session, url: str, details: dict, lang: str) -> list:
+    if details.get("official_domain") or not details.get("host"):
+        return []
+    count = await run_in_threadpool(link_reports, db, url, details["host"])
+    details["reports"] = count
+    return [indicator("reported_link", t(lang, f"{count} approved report(s)", f"{count} स्वीकृत रिपोर्ट"), lang)] if count else []
+
+
+def online_notes(online: dict, lang: str) -> list[str]:
+    notes = [t(lang, "Outside services were given only the website name, not the rest of the link.",
+               "बाहिरी सेवालाई वेबसाइटको नाम मात्र पठाइयो, लिंकको बाँकी भाग पठाइएन।")]
+    if any(entry["source"] == link_reputation.GOOGLE and entry["state"] != "unavailable" for entry in online["sources"]):
+        # Google's terms ask for this wording and link.
+        notes.append(t(lang, "Advisory provided by Google (https://developers.google.com/safe-browsing/v4/advisory). Google works to provide accurate, "
+                             "up-to-date information about unsafe websites, but cannot guarantee it is complete or free of errors. Google got "
+                             "only short scrambled codes made from the link.",
+                       "Google ले दिएको सूचना (https://developers.google.com/safe-browsing/v4/advisory)। Google ले असुरक्षित वेबसाइटबारे सही र नयाँ "
+                       "जानकारी दिन खोज्छ, तर पूर्ण वा त्रुटिरहित हुने ग्यारेन्टी दिँदैन। Google लाई लिंकबाट बनाइएका छोटा गोप्य कोड मात्र पठाइयो।"))
+    return notes
+
+
 @router.get("/capabilities")
 def capabilities():
     saved, domains, links = phishing_list.snapshot()
@@ -116,33 +139,33 @@ async def url_result(req: UrlScanRequest, found: list, details: dict, checked: t
         answered = any(entry["state"] != "unavailable" for entry in online["sources"])
         found = found + signs
         details["online"] = online
-        notes.append(t(lang, "Outside services were given only the website name, not the rest of the link.",
-                       "बाहिरी सेवालाई वेबसाइटको नाम मात्र पठाइयो, लिंकको बाँकी भाग पठाइएन।"))
+        notes += online_notes(online, lang)
     # With no list to compare against and no other sign, there is not enough evidence to call it low risk.
     result = assess("url", found, lang, details=details,
                     insufficient=details.get("phishing_list") == "unavailable" and not answered, limitations=notes)
-    result = await check_reputation(result, req.url, req.language, req.allow_external_ai)
     return await add_ai(result, req.url, req.language, req.allow_external_ai)
 
 
 @router.post("/url", response_model=ScanResponse, dependencies=[Depends(one_check)])
-async def scan_url(req: UrlScanRequest):
+async def scan_url(req: UrlScanRequest, db: Session = Depends(get_db)):
     found, details = analyse_url(req.url, req.language)
+    found += await reported_signs(db, req.url, details, req.language)
     checked = await online_signs(req.url, details, req.language) if req.online_check else None
     return await url_result(req, found, details, checked)
 
 
 @router.post("/url/steps", dependencies=[Depends(one_check)])
-async def scan_url_steps(req: UrlScanRequest):
+async def scan_url_steps(req: UrlScanRequest, db: Session = Depends(get_db)):
     """The same check, one JSON object per line, each sent when that step has really finished."""
     found, details = analyse_url(req.url, req.language)  # a bad address is refused before anything is sent
+    found += await reported_signs(db, req.url, details, req.language)
     target = lookup_target(req.url, details) if req.online_check else None
 
     async def steps():
         def line(step: str, **data) -> str:
             return json.dumps({"step": step, **data}, ensure_ascii=False) + "\n"
 
-        yield line("read", **{key: details.get(key) for key in ("host", "domain", "official_domain", "tests", "phishing_lists")},
+        yield line("read", **{key: details.get(key) for key in ("host", "domain", "official_domain", "tests", "phishing_lists", "reports")},
                    services=list(link_reputation.SERVICES) if target else [])
         checked = None
         if target:
@@ -251,39 +274,48 @@ async def scan_email_file(file: UploadFile = File(...), language: Literal["en", 
     return assess("email", found, lang, details=details, limitations=limitations)
 
 
+async def qr_result(codes: list[str], online_check: bool, db: Session, lang: str) -> ScanResponse:
+    """Checks every code in the picture and returns the most worrying one."""
+    best = None
+    for content in codes[:MAX_CODES]:
+        found, details = analyse_qr(content, lang)
+        notes = [t(lang, "A payment code's receiver cannot be verified here. Confirm the name in your wallet app.",
+                   "भुक्तानी कोडको पाउने व्यक्ति यहाँ पुष्टि गर्न सकिँदैन। वालेट एपमा नाम जाँच्नुहोस्।")] if details["kind"] == "payment" else []
+        notes += list_limits(details, lang)
+        if details["kind"] == "url" and details.get("host"):
+            found += await reported_signs(db, content, details, lang)
+            if online_check and (checked := await online_signs(content, details, lang)):
+                signs, details["online"] = checked
+                found += signs
+                notes += online_notes(details["online"], lang)
+        if details["kind"] not in SECRET_CODES:
+            details["content"] = content
+        result = assess("qr", found, lang, details=details, limitations=notes)
+        if best is None or (result.risk_score or 0) > (best.risk_score or 0):
+            best = result
+    if len(codes) > 1:
+        best.details["codes"] = len(codes)
+        best.limitations.append(t(lang, f"The picture holds {len(codes)} codes. This is the most worrying of the {min(len(codes), MAX_CODES)} checked.",
+                                  f"तस्बिरमा {len(codes)} वटा कोड छन्। जाँचिएका {min(len(codes), MAX_CODES)} मध्ये सबैभन्दा शंकास्पद यही हो।"))
+    return best
+
+
 @router.post("/qr/image", response_model=ScanResponse, dependencies=[Depends(one_check)])
-async def scan_qr_image(file: UploadFile = File(...), language: Literal["en", "ne"] = Form("en")):
+async def scan_qr_image(file: UploadFile = File(...), online_check: bool = Form(False), language: Literal["en", "ne"] = Form("en"),
+                        db: Session = Depends(get_db)):
     """For pictures the browser could not read: the server decodes them and then applies the same checks."""
-    lang = language
     codes = kit.read_qr(await read_upload(file, MAX_BYTES))
     if not codes:
-        raise HTTPException(422, t(lang, "No QR code was found in that image.", "तस्बिरमा QR कोड भेटिएन।"))
-    first = codes[0]
-    content = first.get("preview")
-    if content is None:  # Wi-Fi and authenticator codes hold secrets, so their text is not returned
-        found, details = [indicator("qr_action", first["type"].upper(), lang)], {"kind": first["type"]}
-    else:
-        found, details = analyse_qr(content, lang)
-        details["content"] = content
-    notes = list_limits(details, lang)
-    if len(codes) > 1:
-        notes.append(t(lang, f"The picture holds {len(codes)} codes. Only the first was checked.",
-                       f"तस्बिरमा {len(codes)} वटा कोड छन्। पहिलो मात्र जाँचियो।"))
-    return assess("qr", found, lang, details=details, limitations=[t(
-        lang, "A payment code's receiver cannot be verified here. Confirm the name in your wallet app.",
-        "भुक्तानी कोडको पाउने व्यक्ति यहाँ पुष्टि गर्न सकिँदैन। वालेट एपमा नाम जाँच्नुहोस्।"), *notes])
+        raise HTTPException(422, t(language, "No QR code was found in that image.", "तस्बिरमा QR कोड भेटिएन।"))
+    return await qr_result(codes, online_check, db, language)
 
 
 @router.post("/qr", response_model=ScanResponse, dependencies=[Depends(one_check)])
-async def scan_qr(req: QrScanRequest):
-    found, details = analyse_qr(req.content, req.language)
-    result = assess("qr", found, req.language, details=details, limitations=[t(
-        req.language, "A payment code's receiver cannot be verified here. Confirm the name in your wallet app.",
-        "भुक्तानी कोडको पाउने व्यक्ति यहाँ पुष्टि गर्न सकिँदैन। वालेट एपमा नाम जाँच्नुहोस्।"),
-        *list_limits(details, req.language)])
-    if details.get("kind") == "url":
-        result = await check_reputation(result, req.content, req.language, req.allow_external_ai)
-    return await add_ai(result, req.content, req.language, req.allow_external_ai)
+async def scan_qr(req: QrScanRequest, db: Session = Depends(get_db)):
+    result = await qr_result([req.content], req.online_check, db, req.language)
+    result.details.pop("content", None)  # the visitor's own device read it
+    secret = result.details["kind"] in SECRET_CODES
+    return await add_ai(result, req.content, req.language, req.allow_external_ai and not secret)
 
 
 @router.post("/phone", response_model=ScanResponse, dependencies=[Depends(one_check)])

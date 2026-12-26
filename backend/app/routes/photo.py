@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from ..config import settings
 from ..services import photo_place
 from ..services.plans import one_check
+from ..utils.privacy import clean_text
 from .scan import read_upload, t
 
 router = APIRouter(prefix="/api/photo", tags=["photo"])
@@ -57,6 +58,32 @@ async def profile(file: UploadFile = File(...), agreed: bool = Form(False), lang
     picture = await shrunk(file, agreed, language)
     try:
         return await photo_place.ask_profile(picture, language)
+    except photo_place.ServiceProblem as problem:
+        raise refuse(problem, language) from None
+
+
+@router.post("/risks", dependencies=[Depends(one_check)])
+async def risks(file: UploadFile = File(...), agreed: bool = Form(False), language: Literal["en", "ne"] = Form("en")):
+    """What in the picture is worth hiding before it is shared."""
+    picture = await shrunk(file, agreed, language)
+    try:
+        return await photo_place.ask_risks(picture, language)
+    except photo_place.ServiceProblem as problem:
+        raise refuse(problem, language) from None
+
+
+@router.post("/opinion", dependencies=[Depends(one_check)])
+async def opinion(file: UploadFile | None = File(None), text: str = Form("", max_length=5000), agreed: bool = Form(False),
+                  language: Literal["en", "ne"] = Form("en")):
+    """Google AI's reading of a message or a screenshot of one."""
+    words = clean_text(text).strip()
+    if file is None and len(words) < 3:
+        raise HTTPException(422, t(language, "Add a screenshot or type the message.", "स्क्रिनसट राख्नुहोस् वा सन्देश लेख्नुहोस्।"))
+    if not agreed:
+        raise HTTPException(422, t(language, "Agree to send the message to Google first.", "पहिले सन्देश Google लाई पठाउन सहमति दिनुहोस्।"))
+    picture = await shrunk(file, agreed, language) if file is not None else None
+    try:
+        return await photo_place.ask_opinion(words, picture, language)
     except photo_place.ServiceProblem as problem:
         raise refuse(problem, language) from None
 

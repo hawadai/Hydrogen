@@ -17,6 +17,10 @@ export function save(key: string, value: unknown) {
   }
 }
 
+/** Whether the box "check with online security services" starts ticked. */
+export const ONLINE_KEY = 'cs.online';
+export const askOnline = () => load<boolean>(ONLINE_KEY, true);
+
 export const HISTORY_KEY = 'cs.history';
 
 /** Only the outcome is kept: never the URL, message, number or file that was scanned. */

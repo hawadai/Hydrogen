@@ -10,7 +10,7 @@ export default function About() {
         <p className="mt-1 text-muted">{t('about.desc')}</p>
         <p className="mt-3 font-semibold text-cyan">{t('brand.tagline')}</p>
       </header>
-      {(['mission', 'how', 'privacy', 'limits'] as const).map((key) => (
+      {(['mission', 'how', 'right', 'privacy', 'limits'] as const).map((key) => (
         <Card key={key}>
           <h2 className="font-semibold">{t(`about.${key}`)}</h2>
           <p className="mt-1 text-muted">{t(`about.${key}Text`)}</p>

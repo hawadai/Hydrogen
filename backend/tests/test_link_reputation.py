@@ -1,4 +1,6 @@
 """Online link checks with stand-in replies: no network."""
+import base64
+import hashlib
 import json
 import struct
 import time
@@ -22,7 +24,7 @@ def codes(result):
 
 
 def online(listed=(), age=900, exists=True, down=()):
-    names = [*rep.FILTERS, "PhishStats"]
+    names = [*rep.FILTERS, "OpenPhish"]
     return {"sources": [{"source": n, "state": "unavailable" if n in down else "listed" if n in listed else "not_listed"}
                         for n in names], "age_days": age, "exists": exists}
 
@@ -60,7 +62,7 @@ def test_new_and_missing_domains(client, answers):
 
 
 def test_official_site_is_not_flagged_by_a_community_list(client, answers):
-    answers[1]["value"] = online(listed=["PhishStats"])
+    answers[1]["value"] = online(listed=["OpenPhish"])
     result = scan(client, "https://esewa.com.np/", online_check=True)
     assert "listed_online" not in codes(result)
 
@@ -111,7 +113,7 @@ def test_failing_services_are_unavailable_not_clean(monkeypatch):
         raise httpx.ConnectError("offline")
 
     monkeypatch.setattr(rep, "_get", fail)
-    monkeypatch.setitem(rep._feed, "until", 0.0)
+    monkeypatch.setattr(rep, "_feeds", {})
     result = rep.check("a.example.org", "example.org", "/")
     assert {entry["state"] for entry in result["sources"]} == {"unavailable"}
     assert result["age_days"] is None and result["exists"] is None
@@ -163,7 +165,7 @@ def test_tests_that_do_not_apply_are_skipped(client):
 
 def test_steps_refuse_a_bad_address_and_do_not_flag_official_sites(client, monkeypatch):
     assert client.post("/api/scan/url/steps", json={"url": "not a link"}).status_code == 422
-    monkeypatch.setattr(rep, "ask", replies(listed=["PhishStats"]))
+    monkeypatch.setattr(rep, "ask", replies(listed=["OpenPhish"]))
     lines = steps(client, "https://esewa.com.np/", online_check=True)
     assert all(x["state"] != "listed" for x in lines[1:-1]) and "listed_online" not in codes(lines[-1]["result"])
 
@@ -173,3 +175,60 @@ def test_slow_services_are_reported_as_no_answer(monkeypatch):
     monkeypatch.setattr(rep, "_get", lambda *_, **__: time.sleep(0.6))
     got = {name: (answer, ms) for name, answer, ms in rep.ask("a.example.org", "example.org", "/")}
     assert set(got) == {*rep.SERVICES, rep.AGE, rep.EXISTS} and set(got.values()) == {(None, None)}
+
+
+def test_a_listed_website_covers_the_names_under_it(monkeypatch):
+    monkeypatch.setattr(rep, "_feeds", {})
+    monkeypatch.setattr(rep, "_get", lambda url, **_: httpx.Response(200, text="bad.example\nother.example\n", request=httpx.Request("GET", url)))
+    assert rep._cert_pl("bad.example") and rep._cert_pl("login.bad.example")
+    assert not rep._cert_pl("notbad.example") and not rep._cert_pl("example")
+
+
+def test_google_addresses_follow_its_published_examples():
+    def made(url):
+        return set(rep.expressions(*url))
+    assert made(("a.b.com", "b.com", "/1/2.html")) == {f"{h}{p}" for h in ("a.b.com", "b.com") for p in ("/1/2.html", "/", "/1/")}
+    assert made(("a.b.c.d.e.f.com", "f.com", "/1.html")) == {
+        f"{h}{p}" for h in ("a.b.c.d.e.f.com", "c.d.e.f.com", "d.e.f.com", "e.f.com", "f.com") for p in ("/1.html", "/")}
+    assert made(("x.com", "x.com", "/a/../b/%2e%2e/c//d/")) == {"x.com/c/d/", "x.com/", "x.com/c/"}
+
+
+@pytest.mark.parametrize("detail,expected", [
+    ({"threatType": "SOCIAL_ENGINEERING"}, True), ({"threatType": "SOCIAL_ENGINEERING", "attributes": ["CANARY"]}, False),
+    ({"threatType": "SOMETHING_NEW"}, False)])
+def test_google_gets_only_short_codes(monkeypatch, detail, expected):
+    asked = {}
+    full = hashlib.sha256(b"bad.example/").digest()
+
+    def get(url, **kwargs):
+        asked.update(url=url, **kwargs)
+        other = {"fullHash": base64.b64encode(full[:4] + bytes(28)).decode(), "fullHashDetails": [{"threatType": "MALWARE"}]}
+        return httpx.Response(200, json={"fullHashes": [other, {"fullHash": base64.b64encode(full).decode(), "fullHashDetails": [detail]}]},
+                              request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(rep.settings, "safe_browsing_key", "test-key")
+    monkeypatch.setattr(rep, "_get", get)
+    assert rep._google("bad.example", "bad.example", "/secret-page") is expected
+    assert all(len(base64.b64decode(p)) == 4 for p in asked["params"]["hashPrefixes"])
+    assert "bad.example" not in str(asked) and "secret-page" not in str(asked) and "test-key" not in str(asked["params"])
+
+
+def test_google_without_a_match(monkeypatch):
+    monkeypatch.setattr(rep, "_get", lambda url, **_: httpx.Response(200, json={}, request=httpx.Request("GET", url)))
+    assert rep._google("good.example", "good.example", "/") is False
+
+
+@pytest.mark.parametrize("url", ["https://googleapis.com", "https://dns.google", "https://amazon.de", "https://amazon.com.tr", "https://primepay.com",
+                                 "https://9to5google.com", "https://finance.com", "https://apply.com"])
+def test_real_names_with_a_brand_word_are_not_flagged(client, url):
+    assert scan(client, url)["risk_level"] == "low"
+
+
+@pytest.mark.parametrize("url", ["https://netflix-billing.example.top", "https://esewa-login.vercel.app", "https://paypal.xyz", "https://connectips-kyc.web.app"])
+def test_fake_names_are_flagged(client, url):
+    assert scan(client, url)["risk_level"] in ("moderate", "high")
+
+
+def test_free_addresses_are_judged_by_their_own_name():
+    from app.detectors.url import registrable_domain
+    assert registrable_domain("a.shop.vercel.app") == "shop.vercel.app" and registrable_domain("www.google.com.hk") == "google.com.hk"

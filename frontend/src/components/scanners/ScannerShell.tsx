@@ -24,7 +24,7 @@ export function ScanLoader() {
 export function AiConsent({ checked, onChange }: { checked: boolean; onChange: (on: boolean) => void }) {
   const { health } = useApp();
   const { t } = useTranslation();
-  if (!health?.ai_available && !health?.reputation_available) return <p className="text-xs text-muted">{t('common.aiOff')}</p>;
+  if (!health?.ai_available) return <p className="text-xs text-muted">{t('common.aiOff')}</p>;
   return (
     <label className="flex min-h-11 cursor-pointer items-start gap-2.5 text-sm text-muted">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1 size-4 accent-[var(--accent)]" />

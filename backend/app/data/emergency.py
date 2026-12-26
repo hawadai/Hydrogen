@@ -98,6 +98,19 @@ INCIDENTS: dict[str, dict] = {
             ("File a complaint with the Cyber Bureau.", "साइबर ब्यूरोमा उजुरी दिनुहोस्।"),
         ],
     },
+    "blackmail": {
+        "title": ("Someone is threatening to share my pictures or secrets", "कसैले मेरो तस्बिर वा गोप्य कुरा फैलाउने धम्की दिँदैछ"),
+        "contacts": ["police", "police_control"],
+        "steps": [
+            ("You did nothing wrong and you are not alone. Tell one person you trust now.", "तपाईंको गल्ती होइन र तपाईं एक्लो हुनुहुन्न। अहिले नै विश्वास लागेको एक जनालाई भन्नुहोस्।"),
+            ("Do not pay and do not send more pictures. Paying usually brings more demands.", "पैसा नदिनुहोस् र थप तस्बिर नपठाउनुहोस्। पैसा दिएपछि प्रायः थप माग आउँछ।"),
+            ("Screenshot the threats, the profile and its link before you block the person.", "ब्लक गर्नुअघि धम्की, प्रोफाइल र त्यसको लिंकको स्क्रिनसट लिनुहोस्।"),
+            ("Report the account inside the app, then block it. Make your friends list private.", "एपभित्रै खाता रिपोर्ट गरी ब्लक गर्नुहोस्। साथीहरूको सूची गोप्य राख्नुहोस्।"),
+            ("Free services can stop private pictures being shared on many apps: StopNCII.org if you are 18 or older, takeitdown.ncmec.org if you were under 18 in the picture.",
+             "निजी तस्बिर धेरै एपमा फैलिन नदिने निःशुल्क सेवा छन्: १८ वर्ष वा माथि भए StopNCII.org, तस्बिरमा १८ वर्षभन्दा कम भए takeitdown.ncmec.org।"),
+            ("File a complaint with the Cyber Bureau. If you feel in danger, call 100.", "साइबर ब्यूरोमा उजुरी दिनुहोस्। खतरा महसुस भए १०० मा फोन गर्नुहोस्।"),
+        ],
+    },
 }
 
 

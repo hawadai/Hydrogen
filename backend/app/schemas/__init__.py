@@ -63,6 +63,7 @@ class PhoneScanRequest(Strict):
 
 class QrScanRequest(ScanBase):
     content: str = Field(min_length=1, max_length=4096)
+    online_check: bool = False
 
 
 class Indicator(BaseModel):
