@@ -1,6 +1,7 @@
 import { DatabaseZap, ExternalLink, Lock, ScanSearch } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { CleanupSummary } from '../components/cleanup/CleanupSummary';
 import { ChecksLeft, LockedCard } from '../components/plans/PlanParts';
 import { ErrorState } from '../components/ui/feedback';
@@ -68,6 +69,8 @@ function EmailCheck() {
   const [full, setFull] = useState(true);
   const pass = useRef<Ticket & { until: number } | null>(null); // lets failed sources be asked again without a second check
   const run = useRef(0);
+  const [waiting, setWaiting] = useState(0);
+  useEffect(() => () => void run.current++, []); // leaving the page during the wait stops the check
 
   const change = (value: string) => {
     run.current++; // answers for the previous address are ignored
@@ -75,6 +78,7 @@ function EmailCheck() {
     setInvalid(false);
     setAsked(false);
     setStopped(null);
+    setWaiting(0);
     pass.current = null;
     setOutcomes({});
     setFilter('');
@@ -106,6 +110,14 @@ function EmailCheck() {
     if (mine !== run.current) return;
     if (!known) pass.current = { ...ticket, until: Date.now() + 13 * 60_000 };
     setFull(ticket.full);
+    if (!known) {
+      for (let left = ticket.wait; left > 0; left--) {
+        setWaiting(left);
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        if (mine !== run.current) return;
+      }
+      setWaiting(0);
+    }
     // Public incident descriptions for the sites that match. The address is not part of this request.
     if (ticket.full) siteBreaches().then(setCatalog, () => {});
     for (const source of sources) {
@@ -151,7 +163,7 @@ function EmailCheck() {
 
   const status = (source: EmailSource) => {
     const outcome = outcomes[source];
-    if (!outcome) return t('breach.checking');
+    if (!outcome) return t(waiting ? 'plans.breach.queued' : 'breach.checking');
     if (typeof outcome === 'string') return t(outcome === 'limited' ? 'breach.limited' : 'breach.unavailable');
     if (outcome.skipped) return t('breach.skipped');
     const reports = outcome.rows.length || outcome.locked;
@@ -164,6 +176,7 @@ function EmailCheck() {
     if (groups.length) return t('breach.found', { count: groups.length });
     if (locked) return t('plans.breach.atLeast', { count: locked });
     if (found) return t('breach.exposed');
+    if (waiting) return t('plans.breach.waitTitle');
     if (loading) return t('breach.checking');
     if (!answered.length) return t('breach.failed');
     // A source that did not answer is a gap, so this is not the same as "not found".
@@ -197,6 +210,12 @@ function EmailCheck() {
           <p role="status" className={`text-base font-bold ${found ? 'text-high' : ''}`}>
             {headline()}
           </p>
+          {waiting > 0 && (
+            <p className="text-sm text-muted">
+              {t('plans.breach.wait', { count: waiting })}{' '}
+              <Link to="/plans" className="text-link underline underline-offset-4">{t('plans.see')}</Link>
+            </p>
+          )}
           <ul className="grid gap-2 sm:grid-cols-2">
             {EMAIL_SOURCES.map((source) => (
               <li key={source} className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm">

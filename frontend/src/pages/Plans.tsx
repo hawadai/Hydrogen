@@ -3,6 +3,7 @@ import { Check, Copy, Download, Gem, KeyRound, Minus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { FamilyCard, JoinCard } from '../components/plans/Family';
 import { ConfirmationDialog, ErrorState, Modal, SkeletonLoader } from '../components/ui/feedback';
 import { Button, Card, cx, Input } from '../components/ui/primitives';
 import { useApp } from '../context/AppContext';
@@ -14,9 +15,9 @@ import { downloadText } from '../utils/storage';
 const PLANS: PlanName[] = ['free', 'standard', 'premium'];
 /** What each plan includes, in the order of `plans.features`. A number of checks is filled in from the server. */
 const HAS: Record<PlanName, boolean[]> = {
-  free: [true, true, true, false, false],
-  standard: [true, true, true, true, true],
-  premium: [true, true, true, true, true],
+  free: [true, true, true, false, false, false, false],
+  standard: [true, true, true, true, true, true, false],
+  premium: [true, true, true, true, true, true, true],
 };
 
 function KeyCard({ plan }: { plan: PlanInfo }) {
@@ -168,11 +169,12 @@ export default function Plans() {
       </header>
       {!plan ? planFailed ? <ErrorState message={t('errors.network')} onRetry={refreshPlan} /> : <SkeletonLoader lines={8} /> : (
         <>
+          <JoinCard />
           <Return />
           {plan.mode !== 'esewa' && <p className="rounded-xl border border-moderate/50 bg-moderate/10 p-3 text-sm">{t(`plans.mode.${plan.mode}`)}</p>}
           {(plan.plan !== 'free' || plan.expired) && (
             <p className="font-semibold">
-              {plan.expired ? t('plans.expired') : t('plans.current', { plan: t(`plans.names.${plan.plan}`), date: date(plan.expires_at!) })}
+              {plan.expired ? t('plans.expired') : t(plan.family === 'member' ? 'plans.family.current' : 'plans.current', { plan: t(`plans.names.${plan.plan}`), date: date(plan.expires_at!) })}
             </p>
           )}
           <ul className="grid gap-4 lg:grid-cols-3">
@@ -202,7 +204,7 @@ export default function Plans() {
                   {name === 'free' && plan.plan !== 'free' && (
                     <Button className="mt-6 w-full" variant="secondary" onClick={() => setLeaving(true)}>{t('plans.free.back')}</Button>
                   )}
-                  {name !== 'free' && (
+                  {name !== 'free' && !(plan.family === 'member' && plan.plan !== 'free') && (
                     <Button className="mt-6 w-full" variant={name === 'standard' || mine ? 'primary' : 'secondary'} disabled={name === 'standard' && plan.plan === 'premium'} onClick={() => { setProblem(''); setChosen(name); }}>
                       {name === 'standard' && plan.plan === 'premium' ? t('plans.included') : t(mine ? 'plans.renew' : 'plans.choose', { plan: t(`plans.names.${name}`) })}
                     </Button>
@@ -214,6 +216,7 @@ export default function Plans() {
           <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
             {(t('plans.notes', { returnObjects: true }) as string[]).map((note) => <li key={note}>{note}</li>)}
           </ul>
+          {plan.family === 'owner' && <FamilyCard size={plan.family_size} />}
           <KeyCard plan={plan} />
           <ConfirmationDialog open={leaving} title={t('plans.free.back')} message={t('plans.free.confirm')} onConfirm={() => void backToFree()} onCancel={() => setLeaving(false)} />
           <Modal open={chosen !== null} title={chosen ? t(`plans.names.${chosen}`) : ''} onClose={() => !busy && setChosen(null)}>

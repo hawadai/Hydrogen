@@ -78,6 +78,8 @@ async def security_middleware(request: Request, call_next):
             allowed = limiter.allow(f"cleanup:{ip}", 90)
         elif path.startswith("/api/breach/"):
             allowed = limiter.allow(f"breach:{ip}", 25)  # a ticket and four sources per check
+        elif path.startswith("/api/plans/family"):
+            allowed = limiter.allow(f"family:{ip}", 60, 600)  # apart from orders, so adding people never blocks a payment
         elif path.startswith("/api/plans/") and request.method == "POST":
             allowed = limiter.allow(f"plans:{ip}", 20, 600)
         elif path in ("/api/photo/locate", "/api/photo/profile"):

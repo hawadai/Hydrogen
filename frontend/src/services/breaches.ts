@@ -59,6 +59,8 @@ export interface Ticket {
   ticket: string;
   /** The plan shows which sites leaked the data. */
   full: boolean;
+  /** Seconds before a free check starts. */
+  wait: number;
 }
 
 const base = `${import.meta.env.VITE_API_URL ?? ''}/api/breach`;

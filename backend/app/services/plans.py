@@ -1,7 +1,8 @@
 """Plans, daily limits and payments.
 
 Free: a few checks a day; a breach check says that data leaked, but not where. Standard: everything, with a higher daily
-limit. Premium: everything, with no daily limit. The short pause against automated abuse (middleware/security.py) is for all.
+limit. Premium: everything, with no daily limit, for the owner and a few family members. Breach checks on Free start after a
+short wait, which the page says openly. The short pause against automated abuse (middleware/security.py) is for all.
 """
 import base64
 import binascii
@@ -24,7 +25,7 @@ from ..config import settings
 from ..database import SessionLocal
 from ..middleware.security import client_ip
 from ..models import utcnow
-from ..models.plans import DailyUse, PlanKey, PlanPayment
+from ..models.plans import DailyUse, FamilyMember, PlanKey, PlanPayment
 from ..utils.privacy import keyed_hash
 from .dashboard_stats import today
 
@@ -32,6 +33,8 @@ log = logging.getLogger("cybersaathi.plans")
 PRICES = {"standard": 499, "premium": 1099}  # rupees for PERIOD; nothing renews by itself
 PERIOD = timedelta(days=30)
 LIMITS = {"free": settings.free_daily_checks, "standard": settings.standard_daily_checks, "premium": None}
+FAMILY = 5  # people a Premium owner can add
+FREE_WAIT = 5  # seconds before a free breach check starts
 SHARED = 10  # people behind one address (a school, a mobile network) share this many free allowances
 
 # eSewa publishes this code and secret for testing. No money moves with them.
@@ -47,6 +50,16 @@ class PlanProblem(HTTPException):
 # ---------------------------------------------------------------- who is asking
 def find(db: Session, key: str) -> PlanKey | None:
     return db.scalar(select(PlanKey).where(PlanKey.key_hash == keyed_hash(f"plan:{key}"))) if 20 <= len(key) <= 100 else None
+
+
+def seat(db: Session, key: str) -> tuple[PlanKey | None, FamilyMember | None]:
+    """The plan a key may use: its own, or the Premium plan of the owner who added this person."""
+    own = find(db, key)
+    if own or not 20 <= len(key) <= 100:
+        return own, None
+    member = db.scalar(select(FamilyMember).where(FamilyMember.key_hash == keyed_hash(f"plan:{key}")))
+    owner = db.get(PlanKey, member.owner_id) if member else None
+    return (owner if plan_of(owner) == "premium" else None), member
 
 
 def plan_of(row: PlanKey | None) -> str:
@@ -103,7 +116,7 @@ def one_check(request: Request, x_plan_key: str = Header(default=""), x_visitor:
     """Route dependency: counts a check, and gives it back when the check fails."""
     taken: list[str] = []
     with SessionLocal() as db:
-        for owner, limit in allowances(request, find(db, x_plan_key), x_visitor):
+        for owner, limit in allowances(request, seat(db, x_plan_key)[0], x_visitor):
             if not take(db, owner, limit):
                 for other in taken:
                     give_back(db, other)
@@ -121,10 +134,27 @@ def one_check(request: Request, x_plan_key: str = Header(default=""), x_visitor:
 def paid_plan(x_plan_key: str = Header(default="")) -> str:
     """Route dependency: only for Standard and Premium."""
     with SessionLocal() as db:
-        plan = plan_of(find(db, x_plan_key))
+        plan = plan_of(seat(db, x_plan_key)[0])
     if plan == "free":
         raise PlanProblem("PLAN_NEEDED", "This is part of the Standard and Premium plans.")
     return plan
+
+
+# ---------------------------------------------------------------- family
+def family(db: Session, owner: PlanKey) -> list[FamilyMember]:
+    return list(db.scalars(select(FamilyMember).where(FamilyMember.owner_id == owner.id).order_by(FamilyMember.created_at)))
+
+
+def add_member(db: Session, owner: PlanKey, name: str) -> tuple[FamilyMember, str]:
+    """A new member and their key. Only a hash of the key is kept, so it can be shown just once."""
+    db.scalar(select(PlanKey).where(PlanKey.id == owner.id).with_for_update())  # two requests at once must not pass the limit
+    if len(family(db, owner)) >= FAMILY:
+        raise HTTPException(409, f"You can add up to {FAMILY} family members. Remove one first.")
+    key = secrets.token_urlsafe(32)
+    member = FamilyMember(owner_id=owner.id, key_hash=keyed_hash(f"plan:{key}"), name=name)
+    db.add(member)
+    db.commit()
+    return member, key
 
 
 # ---------------------------------------------------------------- breach checks: one check, several sources

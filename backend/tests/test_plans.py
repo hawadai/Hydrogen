@@ -217,3 +217,56 @@ def test_demo_orders_do_not_count_once_real_payments_are_on(client, monkeypatch)
     assert made["mode"] == "demo" and made["checkout"] is None
     monkeypatch.setattr(settings, "esewa_code", "SHOP1")
     assert confirm(client, made, {**VISITOR, "X-Plan-Key": made["key"]}).status_code == 409
+
+
+# ---------------------------------------------------------------- family
+def add(client, headers, name="Mum"):  # noqa: F811
+    limiter.hits.clear()
+    return client.post("/api/plans/family", json={"name": name}, headers=headers)
+
+
+def test_premium_owner_shares_with_five_people(client):  # noqa: F811
+    owner = buy(client, "premium")
+    made = [add(client, owner, f"Person {n}") for n in range(6)]
+    assert [r.status_code for r in made] == [201] * 5 + [409]
+    listed = client.get("/api/plans/family", headers=owner)
+    assert [m["name"] for m in listed.json()["members"]] == [f"Person {n}" for n in range(5)]
+    assert not any(r.json()["key"] in listed.text for r in made[:5])  # a key is shown once only
+
+    member = {"X-Visitor": "family-browser-0003", "X-Plan-Key": made[0].json()["key"]}
+    mine = me(client, member)
+    assert (mine["plan"], mine["family"], mine["left"], mine["waiting"]) == ("premium", "member", None, [])
+    assert me(client, owner)["family"] == "owner"
+    assert [scan(client, member).status_code for _ in range(5)] == [200] * 5
+    assert client.post("/api/breach/start", json={"email": "a@example.com"}, headers=member).json()["full"] is True
+    # A member can use the plan, but not manage it or buy on the owner's behalf.
+    assert client.get("/api/plans/family", headers=member).status_code == 402
+    assert add(client, member).status_code == 402
+    assert order(client, "premium", member).status_code == 409
+
+    first = listed.json()["members"][0]["id"]
+    stranger = buy(client, "premium")
+    assert client.delete(f"/api/plans/family/{first}", headers=stranger).status_code == 404
+    assert client.delete(f"/api/plans/family/{first}", headers=owner).status_code == 204
+    assert me(client, member)["plan"] == "free" and me(client, member)["known"] is False
+    assert add(client, owner, "Next").status_code == 201
+
+
+def test_family_ends_with_the_owners_plan(client):  # noqa: F811
+    assert add(client, VISITOR).status_code == add(client, buy(client, "standard")).status_code == 402
+    owner = buy(client, "premium")
+    member = {"X-Visitor": "family-browser-0004", "X-Plan-Key": add(client, owner).json()["key"]}
+    assert add(client, owner, "   ").status_code == 422 and add(client, owner, "x" * 31).status_code == 422
+    with SessionLocal() as db:
+        plans.find(db, owner["X-Plan-Key"]).expires_at = utcnow() - timedelta(minutes=1)
+        db.commit()
+    ended = me(client, member)
+    assert (ended["plan"], ended["known"], ended["expired"]) == ("free", True, True)
+    assert client.get("/api/plans/family", headers=owner).status_code == 402
+    assert order(client, "standard", member).json()["key"]  # free again, so they can buy their own
+
+
+def test_only_free_breach_checks_wait(client):  # noqa: F811
+    start = lambda headers: client.post("/api/breach/start", json={"email": "a@example.com"}, headers=headers).json()["wait"]
+    assert start(VISITOR) == plans.FREE_WAIT
+    assert start(buy(client, "standard")) == start(buy(client, "premium")) == 0

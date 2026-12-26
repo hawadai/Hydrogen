@@ -22,8 +22,8 @@ class Ask(Lookup):
 def start(req: Lookup, x_plan_key: str = Header(default="")):
     """Counts one check and gives a short-lived ticket for the sources. Nothing about the address is stored."""
     with SessionLocal() as db:
-        full = plans.plan_of(plans.find(db, x_plan_key)) != "free"
-    return {"ticket": plans.breach_ticket(req.email, full), "full": full}
+        full = plans.plan_of(plans.seat(db, x_plan_key)[0]) != "free"
+    return {"ticket": plans.breach_ticket(req.email, full), "full": full, "wait": 0 if full else plans.FREE_WAIT}
 
 
 @router.post("/{source}")

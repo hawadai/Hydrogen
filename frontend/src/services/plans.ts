@@ -21,6 +21,16 @@ export interface PlanInfo {
   mode: 'demo' | 'esewa-test' | 'esewa';
   /** Orders that were started but not confirmed yet. */
   waiting: string[];
+  /** The owner of a Premium plan, or someone they share it with. */
+  family: 'owner' | 'member' | null;
+  /** How many people an owner can add. */
+  family_size: number;
+}
+
+export interface FamilyMember {
+  id: string;
+  name: string;
+  added: string;
 }
 
 interface Order {
@@ -64,6 +74,9 @@ export const plansApi = {
     if (order.key) setPlanKey(order.key);
     return order;
   },
+  family: () => client.get<{ members: FamilyMember[] }>('/family').then((r) => r.data.members),
+  addMember: (name: string) => client.post<{ member: FamilyMember; key: string }>('/family', { name }).then((r) => r.data),
+  removeMember: (id: string) => client.delete(`/family/${id}`),
   confirm: (order: string, data = '') => client.post<PlanInfo>('/confirm', { order, data }).then((r) => r.data),
 };
 

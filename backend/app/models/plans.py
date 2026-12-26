@@ -18,6 +18,17 @@ class PlanKey(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
 
 
+class FamilyMember(Base):
+    """Someone a Premium owner shares the plan with. They have their own key, so the owner's key stays private."""
+
+    __tablename__ = "plan_family"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    owner_id: Mapped[str] = mapped_column(String(36), ForeignKey("plan_keys.id", ondelete="CASCADE"), nullable=False, index=True)
+    key_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    name: Mapped[str] = mapped_column(String(30), nullable=False)  # a nickname the owner chose
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+
+
 class PlanPayment(Base):
     __tablename__ = "plan_payments"
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
