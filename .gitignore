@@ -1,0 +1,43 @@
+# Environment files and local credentials at any depth
+.env
+.env.*
+*.env
+*.env.*
+.envrc
+.secrets/
+secrets/
+secrets.*
+credentials.*
+*service-account*.json
+*firebase-adminsdk*.json
+api_key.*
+api-key.*
+passwords.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_ed25519
+
+# Dependencies and generated files
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.next/
+.cache/
+dist/
+build/
+coverage/
+.coverage
+*.log
+
+# Local editor and OS files
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
