@@ -43,6 +43,7 @@ jobs:
         run: |
           npm ci
           npx cap add android
+          cp -r res/. android/app/src/main/res/ # our icon and opening screen
           manifest=android/app/src/main/AndroidManifest.xml
           # the QR scanner needs the camera; phones without one can still install the app
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n</manifest>#' "$manifest"
