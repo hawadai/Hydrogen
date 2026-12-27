@@ -3,17 +3,20 @@
 Tokens live in `frontend/src/styles/index.css`; Tailwind classes such as `bg-card`,
 `text-muted` and `border-line` follow the active theme.
 
+Visitors choose light or dark, emerald (the default) or blue, and the moving background, all in Settings.
+The emerald theme:
+
 | Token | Dark | Light |
 |---|---|---|
-| bg / surface | #070B14 / #0D1424 | #F8FAFC / #FFFFFF |
-| card / raised | #111B2E / #172238 | #FFFFFF / #F1F5F9 |
-| fg / muted | #F8FAFC / #A1AFC4 | #0F172A / #475569 |
-| primary / electric | #2563EB / #3B82F6 | same |
-| low / moderate / high / unknown | #22C55E #FBBF24 #F87171 #94A3B8 | #15803D #925F06 #C81E1E #475569 |
+| bg / surface | #070909 / #0C0F10 | #F7F9F9 / #FFFFFF |
+| card / raised | #101415 / #1B2122 | #FFFFFF / #EDF2F2 |
+| fg / muted | #F5F8F8 / #B7C2C4 | #0C1416 / #475458 |
+| primary / accent | #F2F7F7 / #2FCF96 | #0F1719 / #12805C |
+| low / moderate / high / unknown | #34D399 #FBBF24 #F87171 #94A3B8 | #046C4E #8A5300 #B91C1C #5B6B73 |
 
-Light-theme risk and cyan colours are darkened from the brief for text contrast.
+The risk colours are the same in both themes and are used only for warnings.
 
-**Type:** Inter, Noto Sans Devanagari, JetBrains Mono for evidence and numbers (self-hosted).
+**Type:** Plus Jakarta Sans and Noto Sans Devanagari (self-hosted), and the system monospace font for evidence.
 
 **Risk states** always pair colour with an icon and words: ShieldCheck, TriangleAlert,
 ShieldAlert, CircleHelp.

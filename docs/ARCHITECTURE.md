@@ -1,29 +1,49 @@
 # Architecture
 
-```
-Browser (React + Vite)                         FastAPI
-  OCR (Tesseract) and QR decoding (ZXing)  ->  middleware: size, rate limit, headers
-  local history and quiz progress              routes -> detectors -> risk engine
-                                                        \-> SQLite (community reports only)
-                                                        \-> Gemini / Safe Browsing (optional, consented)
+```mermaid
+flowchart TB
+  subgraph Browser["Browser (React + Vite)"]
+    UI["Pages, themes, two languages"]
+    Local["Reads words, QR codes and photo details<br>on the device"]
+  end
+  subgraph Server["Backend (FastAPI)"]
+    Guard["Size limits, rate limits, security headers"]
+    Rules["Detectors and risk engine"]
+    Assist["Cyber Sathi AI: plan check, redaction, safety rules"]
+    Jobs["Scheduled news and list updates"]
+  end
+  UI --> Guard
+  Local --> Guard
+  Guard --> Rules
+  Guard --> Assist
+  Rules --> Lists["Saved threat lists and<br>security services"]
+  Assist --> Google["Google AI"]
+  Guard --> DB[("SQLite or Postgres")]
+  Jobs --> DB
 ```
 
-## Detector service
+- **Website** (`frontend/`): pages load their code only when opened. Scan history and settings stay in the browser.
+- **Backend** (`backend/`): required. It keeps the secret keys, checks plans and limits, and stores reports.
+- **Database**: SQLite on your computer, hosted Postgres (Neon) on the live site.
+- **Android app** (`mobile/`): shows the live site, so it needs no separate backend.
+
+## Detector service (switched off)
 
 `detector/` is a separate FastAPI process for image and video signals, kept apart because it
 needs large model files. In development Vite forwards `/api/media/*` to port 8001. The page
 shows its five signals next to the metadata result and never combines them into a verdict.
 Files are written to a temporary folder and deleted after each request.
 
-On Vercel, `detector/hosted.py` wraps it with a 4 MB limit and a per-visitor rate limit, and loads
+It is not published at the moment. For Vercel, `detector/hosted.py` wraps it with a 4 MB limit and a per-visitor rate limit, and loads
 the models once at startup.
 
 ## Outside sources
 
-- Link checks compare the address with a saved copy of Phishing.Database
-  (`backend/app/services/phishing_list.py`); the address is not sent anywhere.
-- The breach page (`frontend/src/services/breaches.ts`) calls XposedOrNot and Have I Been Pwned
-  from the browser. The email address goes to XposedOrNot only, after the page says so.
+- Link checks compare the address with saved threat lists on the server. Unless the visitor unticks it, the website
+  name (never the full link) is also sent to free security services.
+- The breach page asks XposedOrNot from the browser and four more services through the server, after the page
+  names them. Which service gets what is listed in [TOOLS.md](TOOLS.md#data-breach-check).
+- Scam news is fetched by the server every 30 minutes, see [SCAM_DASHBOARD.md](SCAM_DASHBOARD.md).
 
 ## Ownership (three workstreams)
 
@@ -39,7 +59,7 @@ together.
 ## Privacy and security decisions
 
 - Scans are processed in memory. Nothing scanned is stored or logged.
-- Submitted URLs are parsed as text and never fetched or resolved.
+- Submitted URLs are parsed as text and never opened.
 - Reports store a masked identifier and an HMAC of the full one. Descriptions are redacted
   before saving. A daily-rotating HMAC of the sender's IP stops one source repeating a report.
 - Demo rows carry `is_demo` and are excluded from real lists, counts and phone lookups unless

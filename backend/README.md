@@ -1,15 +1,18 @@
 # CyberSaathi API
 
-Setup and deployment are in the [project README](../README.md). Endpoints are in
-[docs/API.md](../docs/API.md).
+The server behind the website. Start it with the steps in [Setup](../docs/SETUP.md), then open
+http://127.0.0.1:8000/docs to try the endpoints. They are described in [API](../docs/API.md).
 
 ```
 app/
-  detectors/   url, message, email, phone, qr, media, shared risk engine and catalog
   routes/      HTTP endpoints
-  services/    reports, optional external APIs
+  detectors/   link, message, email, phone, QR and media checks, risk engine and catalog
+  services/    assistant, plans, reports, scam news, breach and link services
+  models/      database tables
+  schemas/     request and response shapes
   middleware/  rate limits, size limits, headers
-  data/        brands, emergency guidance, quiz, demo fixtures
+  data/        brands, emergency guidance, quiz, news sources, demo fixtures
+  scannerkit/  checks from ScannerKit Free 4.0
 tests/         pytest suite (uses a temporary database)
 ```
 

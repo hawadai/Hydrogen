@@ -113,4 +113,4 @@ All under `/api/cleanup`. Apart from the first three, send `Authorization: Beare
 - Rate limits are per server instance.
 - Follow-up reminders appear inside the app and as a calendar file; no email or push.
 - Retention is applied when a workspace is next opened.
-- Tested on SQLite; the Postgres table definitions compile but have not run against a real server.
+- The automatic tests use SQLite. The live site runs on Postgres (Neon).

@@ -1,16 +1,36 @@
-name: Build CyberSaathi APK
+name: Tests and Android app
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  backend:
+    name: Test the backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+
   android:
-    name: Test and build web app and APK
+    name: Test the website and build the Android app
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

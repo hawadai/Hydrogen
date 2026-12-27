@@ -76,9 +76,9 @@ def main():
     if not (BACKEND / "app" / "data" / "lists" / "domains.index").exists():
         say("Downloading the free scam lists (about a minute)")
         try:
-            subprocess.call([backend, "prepare.py"], cwd=BACKEND, timeout=600)
+            subprocess.call([backend, "prepare.py"], cwd=BACKEND, timeout=90)
         except subprocess.TimeoutExpired:
-            print("The lists took too long to download. The demo works without them and tries again later.")
+            print("A list is slow to download. The demo starts now and fetches it by itself in the background.")
 
     say("Preparing the website")
     node, npm = shutil.which("node"), shutil.which("npm")

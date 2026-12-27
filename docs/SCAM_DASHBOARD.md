@@ -4,11 +4,12 @@ Page: `/scam-dashboard`. Report form: `/report-scam`. Staff panel: `/admin`.
 
 ## What visitors see
 
-The newest scam news, then each type of scam in the news (how it works, how to stay safe), then what to
-do if targeted. Alerts, the practice quiz and the source list are folded away at the bottom.
+Counts of reports sent to this site, published warnings, a map of scam news by province, the newest stories, each type of
+scam in the news (how it works, how to stay safe), news trends, official advisories, community reports and what to do if
+targeted. The practice quiz, alerts and source list are folded away at the bottom.
 
-Visitor reports are **not** shown or counted on this page. They are still collected and moderated in
-`/admin`. The charts, map and filters are kept in the code but not shown.
+Only approved visitor reports are counted, and the page says they are not official national figures. The map counts news
+stories that name a place, not scams.
 
 Stories are picked and grouped by simple word rules in `backend/app/services/dashboard_news.py`. They can
 miss a story or file it under the wrong type. Court and corruption cases are left out on purpose.
@@ -123,6 +124,6 @@ A source shows as connected only after a successful fetch.
 
 ## Not yet tested
 
-- Anything on the live site: the schedules, the Postgres database and live updates on Vercel.
+- Live updates to an already open page on Vercel. The scheduled updates and the Postgres database do work there.
 - Browser and email alerts being delivered.
 - Turnstile, and Nepali wording by a native speaker.
