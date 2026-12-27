@@ -44,6 +44,7 @@ def sound(seconds=1.0, rate=16000):
 def clean(monkeypatch):
     limiter.hits.clear()
     ai.resting.clear()
+    ai.voice_rest.clear()
     monkeypatch.setattr(settings, "esewa_code", "")
     with SessionLocal() as db:
         for table in (DailyUse, AssistantChat, AssistantRecord):
@@ -54,18 +55,24 @@ def clean(monkeypatch):
 @pytest.fixture
 def google(monkeypatch):
     """Stands in for Google. Set `chat` to pieces of text (None at the end: it breaks off there) or an HTTP status, `json` to a structured answer or a status."""
-    state = {"chat": ["Hello ", "there."], "json": SAFE, "sound": sound(), "sent": [], "models": [], "gate": None}
+    state = {"chat": ["Hello ", "there."], "json": SAFE, "sound": [b"\0\1" * 12001, b"\1" * 24001], "finished": True, "sent": [], "models": [], "keys": [], "gate": None}
     monkeypatch.setattr(settings, "gemini_api_key", "test-key-not-real")
+    monkeypatch.setattr(settings, "gemini_voice_key", "")
 
     def handler(request):
         body = json.loads(request.content)
         state["sent"].append(body)
-        assert request.headers["x-goog-api-key"] == "test-key-not-real" and "test-key" not in str(request.url)
+        state["keys"].append(request.headers["x-goog-api-key"])
+        assert state["keys"][-1] in ("test-key-not-real", "voice-key-not-real") and "-key" not in str(request.url)
         if request.url.path.endswith("/interactions"):
             state["models"].append(body["model"])
-            if isinstance(state["sound"], int):
-                return httpx.Response(state["sound"])
-            return httpx.Response(200, json={"steps": [{"type": "model_output", "content": [{"type": "audio", "data": base64.b64encode(state["sound"]).decode()}]}]})
+            made = state["sound"](state["keys"][-1], body["model"]) if callable(state["sound"]) else state["sound"]
+            if isinstance(made, int):
+                return httpx.Response(made, text=state.get("why", ""))
+            events = [{"event_type": "interaction.created"}]
+            events += [{"event_type": "step.delta", "delta": {"type": "audio", "mime_type": "audio/l16", "sample_rate": 24000, "data": base64.b64encode(piece).decode()}} for piece in made]
+            events += [{"event_type": "interaction.completed"}] if state["finished"] else []
+            return httpx.Response(200, text="".join(f"event: x\ndata: {json.dumps(event)}\n\n" for event in events) + "data: [DONE]\n\n")
         state["models"].append(request.url.path.split("/models/")[1].split(":")[0])
         streaming = "streamGenerateContent" in request.url.path
         reply = state["chat" if streaming else "json"]
@@ -218,8 +225,9 @@ def test_standard_gets_its_features_but_not_premium(client, google):  # noqa: F8
     assert me["plan"] == "standard" and me["limit"] is None and me["left"] is None and len(me["voices"]) == 2
     for _ in range(9):
         assert ask(client, headers=headers)[0].status_code == 200
-    assert client.post("/api/assistant/speak", json={"text": "नमस्ते", "language": "ne"}, headers=headers).content[:4] == b"RIFF"
-    assert google["models"][-1] == "gemini-3.8-flash-lite-tts"
+    read = client.post("/api/assistant/speak", json={"text": "नमस्ते", "language": "ne"}, headers=headers)
+    assert read.headers["content-type"] == "audio/mpeg" and read.content[0] == 0xFF and len(read.content) < 12_000  # MP3: 48 KB before
+    assert google["sent"][-1]["store"] is False and google["models"][-1] == "gemini-3.8-flash-lite-tts"
     for refused in (ask(client, headers=headers, spoken=True)[0],
                     client.post("/api/assistant/report", json={"answers": {key: 1 for key in safety_score.AREAS}}, headers=headers)):
         assert refused.status_code == 402 and refused.json()["error"]["code"] == "PREMIUM_NEEDED"
@@ -499,8 +507,50 @@ def test_speech_out_fails_honestly(client, google):  # noqa: F811
     headers = buy(client, "premium")
     google["sound"] = 503
     assert client.post("/api/assistant/speak", json={"text": "नमस्ते", "language": "ne"}, headers=headers).status_code == 503
-    google["sound"] = b"not a sound"
+    google["sound"] = 429
+    busy = client.post("/api/assistant/speak", json={"text": "नमस्ते", "language": "ne"}, headers=headers)
+    assert busy.status_code == 503 and busy.json()["error"]["code"] == "AI_BUSY"
+    google["sound"] = []
     assert client.post("/api/assistant/speak", json={"text": "नमस्ते", "language": "ne"}, headers=headers).status_code == 502
+
+
+def test_a_recording_that_breaks_off_is_not_passed_off_as_whole(google):  # noqa: F811
+    async def play():
+        return [piece async for piece in ai.speak("hello", "en", "asha", False)]
+
+    assert len(asyncio.run(play())) > 1
+    google["finished"] = False
+    with pytest.raises(ai.ServiceProblem):
+        asyncio.run(play())
+
+
+def test_the_voice_has_its_own_key(client, google, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(settings, "gemini_voice_key", "voice-key-not-real")
+    headers = buy(client, "standard")
+    speak = lambda: client.post("/api/assistant/speak", json={"text": "hello", "language": "en"}, headers=headers).status_code  # noqa: E731
+    assert speak() == 200 and google["keys"] == ["voice-key-not-real"]
+    google["json"] = {"text": "hello"}
+    client.post("/api/assistant/listen", files={"file": ("a.wav", sound())}, headers=headers)
+    assert google["keys"][-1] == "voice-key-not-real"
+    ask(client, headers=headers)
+    assert google["keys"][-1] == "test-key-not-real"  # the chat never uses it
+
+    google["keys"].clear()
+    google["sound"] = lambda key, model: 429 if key.startswith("voice") else [b"\0\1" * 24000]
+    assert speak() == 200 and google["keys"] == ["voice-key-not-real", "voice-key-not-real", "test-key-not-real"]
+    google["keys"].clear()
+    assert speak() == 200 and google["keys"] == ["test-key-not-real"]  # the busy ones rest, so nobody waits for them
+
+    ai.voice_rest.clear()
+    google["keys"].clear()
+    google.update(sound=429, why="Rate limit exceeded (limit: 10 requests per day on Free Tier)")
+    assert speak() == 503 and len(google["keys"]) == 4
+    assert speak() == 503 and len(google["keys"]) == 4  # used up for the day: said at once, without asking again
+
+    ai.voice_rest.clear()
+    google["keys"].clear()
+    google["sound"] = lambda key, model: 403 if key.startswith("voice") else [b"\0\1" * 24000]
+    assert speak() == 200 and google["keys"] == ["voice-key-not-real", "test-key-not-real"]  # a wrong key is asked once
 
 
 def test_complaint_drafts(client, google):  # noqa: F811

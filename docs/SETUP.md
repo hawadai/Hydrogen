@@ -54,6 +54,7 @@ All settings are in [backend/.env.example](../backend/.env.example) and
 | Variable | Effect |
 |---|---|
 | `GEMINI_API_KEY` | Turns on Cyber Sathi AI. Adds AI explanations, second opinions on messages and the online checks in the Photo Privacy Scanner, each only when the visitor asks. Free key: [AI Studio](https://aistudio.google.com/apikey) |
+| `GEMINI_VOICE_API_KEY` | A second Google key, used only for Cyber Sathi's voice; the main key stands in when it is busy. Google's free tier makes only 3 recordings a minute and 10 a day per voice model (seen in December 2026), counted per Google project, so make it in another project or turn on billing there |
 | `FREE_DAILY_MESSAGES` | Cyber Sathi AI answers a day on the free plan (6) |
 | `SAFE_BROWSING_API_KEY` | Adds Google Safe Browsing to the online link checks. Enable the Safe Browsing API in Google Cloud first |
 

@@ -133,21 +133,26 @@ export interface Done extends Count {
   actions: Action[];
 }
 
+/** For answers that are used while they are still arriving. */
+async function post(path: string, body: unknown, signal: AbortSignal): Promise<Response> {
+  let response: Response;
+  try {
+    response = await fetch(base + path, { method: 'POST', headers: { ...headers(), 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal, referrerPolicy: 'no-referrer' });
+  } catch (error) {
+    if (signal.aborted) throw error;
+    throw new Refused(navigator.onLine ? 'NETWORK' : 'OFFLINE', '');
+  }
+  if (!response.ok || !response.body) throw refusal(response.status, await response.json().catch(() => null));
+  return response;
+}
+
 /** Sends a message and reports each piece of the answer as it arrives. */
 export async function talk(
   body: { id: string; messages: SavedTurn[]; language: Lang; reply: Reply; spoken: boolean },
   on: { start: (info: { language: Lang; hidden: boolean }) => void; text: (text: string) => void },
   signal: AbortSignal,
 ): Promise<Done> {
-  let response: Response;
-  try {
-    response = await fetch(`${base}/chat`, { method: 'POST', headers: { ...headers(), 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal, referrerPolicy: 'no-referrer' });
-  } catch (error) {
-    if (signal.aborted) throw error;
-    throw new Refused(navigator.onLine ? 'NETWORK' : 'OFFLINE', '');
-  }
-  if (!response.ok || !response.body) throw refusal(response.status, await response.json().catch(() => null));
-  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  const reader = (await post('/chat', body, signal)).body!.pipeThrough(new TextDecoderStream()).getReader();
   let waiting = '';
   let done: Done | null = null;
   const read = (line: string) => {
@@ -187,8 +192,8 @@ export const assistantApi = {
     client.post<RiskCard>('/check', form({ id, text, language }, picture ? [picture, 'screenshot.jpg'] : undefined), { signal, timeout: 90_000 }).then((r) => r.data),
   listen: (sound: Blob, language: Lang, signal: AbortSignal) =>
     client.post<{ text: string }>('/listen', form({ language }, [sound, 'speech.wav']), { signal, timeout: 90_000 }).then((r) => r.data.text),
-  speak: (text: string, language: Lang, voice: string, signal: AbortSignal) =>
-    client.post<Blob>('/speak', { text, language, voice }, { signal, responseType: 'blob', timeout: 90_000 }).then((r) => r.data),
+  /** The sound starts to arrive while the rest is still being made. */
+  speak: (text: string, language: Lang, voice: string, signal: AbortSignal) => post('/speak', { text, language, voice }, signal),
   feedback: (helpful: boolean) => client.post('/feedback', { helpful }),
   complaint: (input: ComplaintInput, language: Lang) => client.post<{ en: string; ne: string; ai: boolean; note: string }>('/complaint', { ...input, language }, { timeout: 90_000 }).then((r) => r.data),
   questions: (language: Lang) => client.get<{ questions: ScoreQuestion[]; past: { at: string; score: number; band: Score['band'] }[] }>('/score', { params: { language } }).then((r) => r.data),

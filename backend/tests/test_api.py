@@ -9,7 +9,7 @@ import pytest
 # Isolate the database and switch off external services before the app is imported.
 os.environ["DATABASE_URL"] = f"sqlite:///{tempfile.mkdtemp().replace(os.sep, '/')}/test.db"
 os.environ["IDENTIFIER_HASH_KEY"] = "test-key"
-os.environ["GEMINI_API_KEY"] = ""
+os.environ["GEMINI_API_KEY"] = os.environ["GEMINI_VOICE_API_KEY"] = ""
 os.environ["SAFE_BROWSING_API_KEY"] = ""
 os.environ["PHISHING_LIST_PATH"] = "no-phishing-list-in-tests"
 os.environ["LIST_AUTO_UPDATE"] = "0"

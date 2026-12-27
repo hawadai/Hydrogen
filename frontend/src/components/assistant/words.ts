@@ -124,6 +124,7 @@ export const W = {
   mMissing: ['No microphone was found. You can type instead.', 'माइक्रोफोन भेटिएन। लेखेर पठाउन सक्नुहुन्छ।'],
   mSilent: ['Nothing was heard. Speak a little closer and try again.', 'केही सुनिएन। अलि नजिकबाट फेरि बोल्नुहोस्।'],
   mUnsupported: ['This browser cannot use the microphone here. You can type instead.', 'यो ब्राउजरमा माइक्रोफोन चल्दैन। लेखेर पठाउन सक्नुहुन्छ।'],
+  vBusy: ['The voice is busy right now. Try again later. The answer is written here.', 'अहिले आवाज व्यस्त छ। केही समयपछि फेरि प्रयास गर्नुहोस्। जवाफ यहीँ लेखिएको छ।'],
   vFailed: ['The voice is not available right now. The answer is written here.', 'अहिले आवाज उपलब्ध छैन। जवाफ यहीँ लेखिएको छ।'],
 
   // settings

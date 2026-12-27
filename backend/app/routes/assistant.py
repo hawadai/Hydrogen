@@ -278,29 +278,37 @@ async def listen(file: UploadFile = File(...), language: Lang = Form("en"), who:
     if not ai.speech_file(data):
         raise HTTPException(422, t(language, "This recording cannot be used. Try again, up to one minute.", "यो रेकर्डिङ प्रयोग गर्न मिलेन। एक मिनेटसम्म फेरि बोल्नुहोस्।"))
     try:
-        return {"text": clean_text(await ai.listen(data, who.plan == "premium"))}
+        return {"text": clean_text(await ai.listen(data))}
     except ServiceProblem as problem:
         raise AiProblem(problem, language) from None
 
 
 class SpeakIn(Strict):
-    text: str = Field(min_length=1, max_length=700)
+    text: str = Field(min_length=1, max_length=1800)
     language: Lang
     voice: str = Field(default="asha", max_length=12)
 
 
 @router.post("/speak")
 async def speak(req: SpeakIn, who: Caller = Depends(caller)):
+    """MP3 that can be played while it is still arriving. A problem before the first sound is an ordinary error."""
     who.need("voice")
     who.pause("speak", 25, 250)
     text = " ".join(clean_text(req.text).split())
     if not any(ch.isalnum() for ch in text):
         raise HTTPException(422, "There is nothing to read.")
+    pieces = ai.speak(text, req.language, req.voice, who.plan == "premium")
     try:
-        sound = await ai.speak(text, req.language, req.voice, who.plan == "premium")
+        first = await anext(pieces)
     except ServiceProblem as problem:
         raise AiProblem(problem, req.language) from None
-    return Response(sound, media_type="audio/wav")
+
+    async def sound():
+        yield first
+        async for piece in pieces:
+            yield piece
+
+    return StreamingResponse(sound(), media_type="audio/mpeg", headers={"X-Accel-Buffering": "no"})
 
 
 # ---------------------------------------------------------------- complaint letter

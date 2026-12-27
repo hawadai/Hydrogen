@@ -239,12 +239,12 @@ def shrink(data: bytes) -> bytes:
     return out.getvalue()
 
 
-async def ask_model(model: str, body: dict, shape: type[BaseModel], timeout: float = 18.0) -> BaseModel:
+async def ask_model(model: str, body: dict, shape: type[BaseModel], timeout: float = 18.0, key: str = "") -> BaseModel:
     url = f"{settings.gemini_url}/models/{model}:generateContent"
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=5.0)) as client:
             # Key goes in a header so it never appears in URLs or logs.
-            response = await client.post(url, json=body, headers={"x-goog-api-key": settings.gemini_api_key})
+            response = await client.post(url, json=body, headers={"x-goog-api-key": key or settings.gemini_api_key})
     except httpx.HTTPError as exc:
         log.warning("Google AI %s unavailable: %s", model, type(exc).__name__)
         raise ServiceProblem("full" if isinstance(exc, httpx.ReadTimeout) else "down") from None

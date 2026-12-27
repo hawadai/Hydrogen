@@ -162,8 +162,8 @@ function useSathiState(open: boolean, hide: () => void) {
   const read = useCallback(async (id: string, text: string, language: Lang) => {
     try {
       return await voice.say(id, text, language, latest.current.voice);
-    } catch {
-      toast(w('vFailed'));
+    } catch (error) {
+      toast(w(error instanceof Refused && error.code === 'AI_BUSY' ? 'vBusy' : 'vFailed'));
       return false;
     }
   }, [voice, toast, w]);

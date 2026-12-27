@@ -69,7 +69,7 @@ All scan bodies accept `language` (`en` | `ne`). Text scans also accept `allow_e
 | `GET /assistant/me` | headers `X-Plan-Key`, `X-Visitor`, `X-Device` | `{plan, features[], limit, left, resets_at, available, voices[], history}` |
 | `POST /assistant/chat` | `{id, messages[], language, reply, spoken}` | JSON lines: `start`, `text`… (a second `start` means the answer begins again), then `done {actions, left}` or `error {code, message}` |
 | `POST /assistant/check` | multipart `text` and/or `file`, `id`, `language` | risk card `{level, signs, now, consequences, prevent, locked, ...}` |
-| `POST /assistant/listen`, `/speak`, `/complaint`, `/score`, `/report` | Standard; `report` is Premium | text, WAV, drafts, score, PDF |
+| `POST /assistant/listen`, `/speak`, `/complaint`, `/score`, `/report` | Standard; `report` is Premium | text, MP3 (streamed), drafts, score, PDF |
 | `GET, PUT, DELETE /assistant/record`; `PUT /assistant/history`; `/assistant/chats` | paid plans; chats only after consent | saved progress and conversations |
 | `GET /emergency/{type}` | `language`; type: `money, otp, password, malware, account, impersonation` | steps, evidence, contacts |
 

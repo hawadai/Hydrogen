@@ -37,6 +37,7 @@ class Settings:
         self.trust_proxy = int(raw_hops) if raw_hops.isdigit() else 0  # number of proxy hops
         self.seed_demo = os.getenv("SEED_DEMO_DATA", "1") == "1"
         self.gemini_api_key = os.getenv("GEMINI_API_KEY", "").strip()
+        self.gemini_voice_key = os.getenv("GEMINI_VOICE_API_KEY", "").strip()  # only for Cyber Sathi's voice
         self.gemini_model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
         self.gemini_fast_model = "gemini-3.5-flash-lite"  # answers when the bigger ones are overloaded
         self.gemini_url = os.getenv("GEMINI_API_URL", "https://generativelanguage.googleapis.com/v1beta").rstrip("/")

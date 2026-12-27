@@ -191,8 +191,13 @@ async function toWav(recording: Blob): Promise<Blob> {
 // ---------------------------------------------------------------- speaking
 export type SpeakerState = 'idle' | 'loading' | 'playing' | 'paused';
 
-/** Plain sentences, in pieces small enough to start quickly and to stay inside the server's size limit. */
-export function piecesOf(text: string): string[] {
+/** Chrome, Edge and Samsung Internet play a recording while it is still arriving. Others get it whole; Safari is among them because it was never tried there. */
+const PLAYS_EARLY = 'MediaSource' in window && !('ManagedMediaSource' in window) && MediaSource.isTypeSupported('audio/mpeg');
+const LONGEST_PIECE = 1600; // the server takes 1800
+
+/** Plain sentences, in as few pieces as possible: Google makes only a few recordings a minute. Where the sound has to arrive
+ * whole, the first piece is short so that it can start soon. */
+export function piecesOf(text: string, early = PLAYS_EARLY): string[] {
   const plain = text
     .replace(/https?:\/\/\S+/g, '')
     .replace(/[*_#`>[\]]/g, '')
@@ -202,11 +207,11 @@ export function piecesOf(text: string): string[] {
   const sentences = plain.match(/[^।.!?\n]+(?:[।.!?]+(?=\s|$)|[.](?=\S)|\n|$)+/g) ?? [];
   const out: string[] = [];
   for (const sentence of sentences.map((s) => s.trim()).filter((s) => /[\p{L}\p{N}]/u.test(s))) {
-    const room = out.length > 1 ? 380 : 170;
+    const room = early || out.length > 1 ? LONGEST_PIECE : 90;
     const last = out[out.length - 1];
     if (last !== undefined && last.length + sentence.length < room) out[out.length - 1] = `${last} ${sentence}`;
     else for (let rest = sentence; rest; ) {
-      const cut = rest.length <= 600 ? rest.length : Math.max(rest.lastIndexOf(' ', 600), 300);
+      const cut = rest.length <= LONGEST_PIECE ? rest.length : Math.max(rest.lastIndexOf(' ', LONGEST_PIECE), LONGEST_PIECE / 2);
       out.push(rest.slice(0, cut).trim());
       rest = rest.slice(cut).trim();
     }
@@ -221,15 +226,41 @@ function deviceVoice(lang: Lang): SpeechSynthesisVoice | undefined {
 }
 if ('speechSynthesis' in window) speechSynthesis.getVoices(); // the list loads in the background
 
+const once = (target: EventTarget, event: string) => new Promise((resolve) => target.addEventListener(event, resolve, { once: true }));
+
+/** Hands the sound to the player as it comes, and gives back all of it for a replay. */
+async function pour(sound: ReadableStream<Uint8Array<ArrayBuffer>>, source: MediaSource): Promise<Blob> {
+  const reader = sound.getReader();
+  const all: Uint8Array<ArrayBuffer>[] = [];
+  await once(source, 'sourceopen');
+  try {
+    const buffer = source.addSourceBuffer('audio/mpeg');
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      all.push(value);
+      const taken = once(buffer, 'updateend');
+      buffer.appendBuffer(value);
+      await taken;
+    }
+    source.endOfStream();
+  } catch (error) {
+    if (source.readyState === 'open') source.endOfStream('network'); // the player reports it
+    throw error;
+  }
+  return new Blob(all, { type: 'audio/mpeg' });
+}
+
 /** Reads one text at a time. */
 export class Speaker {
   private readonly sound = new Audio();
-  private readonly ready = new Map<string, string>(); // recordings already made, for replay in this visit
+  private readonly ready = new Map<string, Promise<string>>(); // recordings made or on their way, for replay in this visit
   private turn = 0;
   private stopper = new AbortController();
   private meter: AnalyserNode | null = null;
   private wave = new Uint8Array(256);
   private byDevice = false;
+  private whole = ''; // the text being played, when it is one recording
   private unlocked = false;
   private endPiece: (() => void) | null = null;
   state: SpeakerState = 'idle';
@@ -259,18 +290,39 @@ export class Speaker {
     const name = `${voice}|${lang}|${text}`;
     const known = this.ready.get(name);
     if (known) return known;
-    const url = URL.createObjectURL(await assistantApi.speak(text, lang, voice, this.stopper.signal));
+    // A recording that is wanted whole is finished even after a stop: Google has counted it, and a replay needs it.
+    const stopper = PLAYS_EARLY ? this.stopper : new AbortController();
+    const late = window.setTimeout(() => stopper.abort(), 40_000);
+    const sound = assistantApi.speak(text, lang, voice, stopper.signal).finally(() => window.clearTimeout(late));
+    if (!PLAYS_EARLY) return this.keep(name, sound.then((r) => r.blob()));
+    const { body } = await sound;
+    const source = new MediaSource();
+    pour(body!, source).then((whole) => this.keep(name, Promise.resolve(whole)), () => undefined);
+    return URL.createObjectURL(source);
+  }
+
+  private keep(name: string, sound: Promise<Blob>): Promise<string> {
+    const url = sound.then((blob) => URL.createObjectURL(blob));
     this.ready.set(name, url);
-    if (this.ready.size > 40) {
-      const [oldest] = this.ready.keys();
-      URL.revokeObjectURL(this.ready.get(oldest)!);
-      this.ready.delete(oldest);
-    }
+    url.catch(() => this.ready.delete(name));
+    if (this.ready.size > 40) this.drop(this.ready.keys().next().value!);
     return url;
+  }
+
+  private drop(name: string) {
+    this.ready.get(name)?.then((url) => URL.revokeObjectURL(url), () => undefined);
+    this.ready.delete(name);
   }
 
   /** Resolves true when all of it was read, false when it was stopped. Throws when neither our voice nor the device can read it. */
   async say(id: string, text: string, lang: Lang, voice: string): Promise<boolean> {
+    const name = `${voice}|${lang}|${text}`;
+    if (this.whole === name && this.current === id && (this.state === 'playing' || this.state === 'paused')) {
+      this.sound.currentTime = 0; // from the start again, without asking for a new recording
+      void this.sound.play();
+      this.set('playing');
+      return true;
+    }
     this.stop();
     const turn = ++this.turn;
     this.stopper = new AbortController();
@@ -292,6 +344,7 @@ export class Speaker {
           }
         }
         if (turn !== this.turn) return false;
+        this.whole = !this.byDevice && pieces.length === 1 ? name : '';
         next = null;
         if (!this.byDevice && i + 1 < pieces.length) {
           next = this.recording(pieces[i + 1], lang, voice);
@@ -384,7 +437,6 @@ export class Speaker {
   /** Forgets every recording made in this visit. */
   clear() {
     this.stop();
-    this.ready.forEach((url) => URL.revokeObjectURL(url));
-    this.ready.clear();
+    [...this.ready.keys()].forEach((name) => this.drop(name));
   }
 }
