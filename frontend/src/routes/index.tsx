@@ -1,34 +1,37 @@
-import { lazy, Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from '../components/layout/AppLayout';
 import { SkeletonLoader } from '../components/ui/feedback';
 import { PaidCleanup } from '../components/plans/PlanParts';
 import Landing from '../pages/Landing';
+import { PAGES, watchLinks } from './pages';
 
-// Heavy libraries (charts, QR decoding) load only with the pages that use them.
-const Dashboard = lazy(() => import('../pages/Dashboard'));
-const ScreenshotChecker = lazy(() => import('../pages/ScreenshotChecker'));
-const PhotoPrivacy = lazy(() => import('../pages/PhotoPrivacy'));
-const LinkScanner = lazy(() => import('../pages/LinkScanner'));
-const QrScanner = lazy(() => import('../pages/QrScanner'));
-const BreachCheck = lazy(() => import('../pages/BreachCheck'));
-const PrivacyCleanup = lazy(() => import('../pages/PrivacyCleanup'));
-const CleanupWizard = lazy(() => import('../pages/CleanupWizard'));
-const Plans = lazy(() => import('../pages/Plans'));
-const Reports = lazy(() => import('../pages/Reports'));
-const ReportScam = lazy(() => import('../pages/ReportScam'));
-const Emergency = lazy(() => import('../pages/Emergency'));
-const Academy = lazy(() => import('../pages/Academy'));
-const ScamDashboard = lazy(() => import('../pages/ScamDashboard'));
-const Admin = lazy(() => import('../pages/Admin'));
-const Desk = lazy(() => import('../pages/Desk'));
-const History = lazy(() => import('../pages/History'));
-const Settings = lazy(() => import('../pages/Settings'));
-const About = lazy(() => import('../pages/About'));
-const Legal = lazy(() => import('../pages/Legal'));
-const Contact = lazy(() => import('../pages/Contact'));
+const {
+  '/dashboard': Dashboard,
+  '/screenshot-checker': ScreenshotChecker,
+  '/photo-privacy': PhotoPrivacy,
+  '/link-scanner': LinkScanner,
+  '/qr-scanner': QrScanner,
+  '/breach-check': BreachCheck,
+  '/privacy-cleanup': PrivacyCleanup,
+  '/privacy-cleanup/start': CleanupWizard,
+  '/plans': Plans,
+  '/reports': Reports,
+  '/report-scam': ReportScam,
+  '/emergency': Emergency,
+  '/academy': Academy,
+  '/scam-dashboard': ScamDashboard,
+  '/admin': Admin,
+  '/demo-desk': Desk,
+  '/history': History,
+  '/settings': Settings,
+  '/about': About,
+  '/privacy': Legal,
+  '/contact': Contact,
+} = PAGES;
 
 export function AppRoutes() {
+  useEffect(watchLinks, []);
   return (
     <Suspense fallback={<SkeletonLoader className="p-8" lines={6} />}>
       <Routes>

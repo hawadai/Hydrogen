@@ -118,7 +118,7 @@ export default function QrScanner() {
   return (
     <ScannerShell
       icon={QrCode}
-      tint="bg-pink-500/15 text-pink-500"
+      tint="bg-electric/15 text-link"
       title={t('qr.title')}
       description={t('qr.desc')}
       loading={scan.loading}

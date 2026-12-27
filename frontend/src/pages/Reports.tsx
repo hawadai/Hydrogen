@@ -1,7 +1,7 @@
 import { Flag, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CategoryChart, TrendChart } from '../components/reports/Charts';
+import { CategoryChart, TrendChart } from '../components/reports/LazyCharts';
 import { ReportCard } from '../components/reports/ReportCard';
 import { ReportForm } from '../components/reports/ReportForm';
 import { EmptyState, ErrorState, Modal, SkeletonLoader } from '../components/ui/feedback';

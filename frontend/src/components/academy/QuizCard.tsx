@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { CircleCheck, CircleX } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -53,10 +53,10 @@ export function QuizCard({ question, position, total, onAnswered, onNext }: { qu
         </div>
       </fieldset>
       {result && (
-        <motion.div role="status" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: EASE_OUT }} className={cx('mt-4 rounded-xl p-3.5', result.correct ? 'bg-low/10' : 'bg-high/10')}>
+        <m.div role="status" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: EASE_OUT }} className={cx('mt-4 rounded-xl p-3.5', result.correct ? 'bg-low/10' : 'bg-high/10')}>
           <p className={cx('font-bold', result.correct ? 'text-low' : 'text-high')}>{t(result.correct ? 'academy.correct' : 'academy.wrong')}</p>
           <p className="text-sm">{result.explanation}</p>
-        </motion.div>
+        </m.div>
       )}
       {error && (
         <p role="alert" className="mt-3 text-sm text-high">

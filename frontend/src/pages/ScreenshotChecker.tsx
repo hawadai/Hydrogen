@@ -122,7 +122,7 @@ export default function ScreenshotChecker() {
   return (
     <ScannerShell
       icon={ScanText}
-      tint="bg-cyan/15 text-cyan"
+      tint="bg-electric/15 text-link"
       title={t('shot.title')}
       description={t('shot.desc')}
       loading={scan.loading}

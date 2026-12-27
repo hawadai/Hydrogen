@@ -11,7 +11,7 @@ export default function Legal({ doc }: { doc: 'privacy' | 'terms' }) {
     window.scrollTo(0, 0);
   }, [doc]);
   return (
-    <article className="mx-auto max-w-2xl">
+    <article className="mx-auto max-w-2xl lg:mx-0">
       <h1 className="page-title">{page.title}</h1>
       <p className="mt-1 text-sm text-muted">{page.updated}</p>
       {page.sections.map((section) => (

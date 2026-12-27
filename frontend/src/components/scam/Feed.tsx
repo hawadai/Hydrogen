@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { m, useReducedMotion } from 'framer-motion';
 import { Pause, Play, Radio } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -63,7 +63,7 @@ export function Feed({ categories, categoryName, version }: { categories: { valu
       ) : (
         <ul className="space-y-2">
           {items.map((item) => (
-            <motion.li key={item.id} initial={reduce ? false : { opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border border-line p-3">
+            <m.li key={item.id} initial={reduce ? false : { opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border border-line p-3">
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                 {item.type === 'warning' && <strong className="text-high">{t('scam.feed.warning')}</strong>}
                 <StatusBadge status={item.status} />
@@ -72,7 +72,7 @@ export function Feed({ categories, categoryName, version }: { categories: { valu
                 <time className="ml-auto" dateTime={item.at}>{dateTime(item.at)}</time>
               </div>
               <p className="mt-1.5 break-words text-sm">{item.summary}</p>
-            </motion.li>
+            </m.li>
           ))}
         </ul>
       )}

@@ -21,7 +21,7 @@ function Block({ id, title, note, center, children }: { id: string; title: strin
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6 sm:py-24">
       <div className={cx('mb-8 sm:mb-10', center && 'text-center')}>
-        <h2 id={`${id}-title`} className="section-title">{title}</h2>
+        <h2 id={`${id}-title`} className="section-title head-up"><span>{title}</span></h2>
         {note && <p className={cx('mt-3 max-w-xl text-muted', center && 'mx-auto')}>{note}</p>}
       </div>
       {children}
@@ -101,7 +101,7 @@ export default function Landing() {
         </Block>
         <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
           <div className="glass rounded-3xl px-5 py-12 text-center sm:py-16">
-            <h2 className="section-title">{t('site.report.title')}</h2>
+            <h2 className="section-title head-up"><span>{t('site.report.title')}</span></h2>
             <p className="mx-auto mt-3 max-w-md text-muted">{t('site.report.text')}</p>
             <ButtonLink to="/report-scam" className="mt-7 min-h-12 px-8">{t('site.nav.report')}</ButtonLink>
             <div>

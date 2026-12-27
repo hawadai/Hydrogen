@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { ToolGrid } from '../components/dashboard/ToolCard';
-import { CategoryChart } from '../components/reports/Charts';
+import { CategoryChart } from '../components/reports/LazyCharts';
 import { ReportCard } from '../components/reports/ReportCard';
 import { RiskBadge } from '../components/scanners/RiskAssessment';
 import { EmptyState, ErrorState, SkeletonLoader } from '../components/ui/feedback';

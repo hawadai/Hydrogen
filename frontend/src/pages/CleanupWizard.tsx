@@ -121,7 +121,7 @@ export default function CleanupWizard() {
   if (loading) return <SkeletonLoader lines={8} />;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-3xl lg:mx-0 space-y-4">
       <header>
         <h1 className="page-title">{t('cleanup.start')}</h1>
         <p className="text-sm text-muted">

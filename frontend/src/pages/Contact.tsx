@@ -38,7 +38,7 @@ export default function Contact() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-10">
+    <div className="mx-auto max-w-2xl lg:mx-0 space-y-10">
       <header>
         <h1 className="page-title">{t('site.contact.title')}</h1>
         <p className="mt-2 text-muted">{t('site.contact.lead')}</p>

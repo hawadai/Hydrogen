@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { ExternalLink } from 'lucide-react';
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -37,7 +37,7 @@ export function ProgressRing({ percent }: { percent: number }) {
     <div className="relative size-32 shrink-0 text-cyan" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={t('cleanup.progress')}>
       <svg viewBox="0 0 120 120" className="size-full -rotate-90">
         <circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" strokeWidth="10" />
-        <motion.circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round" strokeDasharray={length} initial={{ strokeDashoffset: length }} animate={{ strokeDashoffset: length * (1 - Math.max(percent, 0.5) / 100) }} transition={{ duration: 0.8, ease: 'easeOut' }} />
+        <m.circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round" strokeDasharray={length} initial={{ strokeDashoffset: length }} animate={{ strokeDashoffset: length * (1 - Math.max(percent, 0.5) / 100) }} transition={{ duration: 0.8, ease: 'easeOut' }} />
       </svg>
       <span className="absolute inset-0 flex items-center justify-center font-mono text-2xl font-bold text-fg">{percent}%</span>
     </div>

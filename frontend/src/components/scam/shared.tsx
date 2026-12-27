@@ -19,15 +19,16 @@ export function Section({ id, title, note, actions, children }: { id: string; ti
   );
 }
 
-const STATUS_ICON: Record<string, string> = { verified: '🟢', under_review: '🟡', unverified: '⚪', unconfirmed: '⚪', official_advisory: '🔵', archived: '🔘' };
-const RISK_ICON: Record<string, string> = { critical: '🔴', high: '🟠', medium: '🟡', low: '🟢' };
-const pill = 'inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-line bg-raised px-2 py-0.5 text-xs font-medium';
+const STATUS_TONE: Record<string, string> = { verified: 'bg-low', under_review: 'bg-moderate', official_advisory: 'bg-electric' };
+const RISK_TONE: Record<string, string> = { critical: 'bg-high', high: 'bg-high', medium: 'bg-moderate', low: 'bg-low' };
+export const Dot = ({ tone = 'bg-unknown' }: { tone?: string }) => <span aria-hidden className={cx('block size-2 shrink-0 rounded-full', tone)} />;
+const pill = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-raised px-2 py-0.5 text-xs font-medium';
 
 export function StatusBadge({ status }: { status: string }) {
   const { t } = useTranslation();
   return (
     <span className={pill}>
-      <span aria-hidden>{STATUS_ICON[status] ?? '⚪'}</span>
+      <Dot tone={STATUS_TONE[status]} />
       {t(`scam.statuses.${status}`)}
     </span>
   );
@@ -38,7 +39,7 @@ export function RiskBadge({ risk }: { risk: string }) {
   const { t } = useTranslation();
   return (
     <span className={pill}>
-      <span aria-hidden>{RISK_ICON[risk]}</span>
+      <Dot tone={RISK_TONE[risk]} />
       {t('scam.warnings.risk')}: {t(`scam.risks.${risk}`)}
     </span>
   );

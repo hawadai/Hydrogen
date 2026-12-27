@@ -4,7 +4,7 @@ import { Card } from '../components/ui/primitives';
 export default function About() {
   const { t } = useTranslation();
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-3xl lg:mx-0 space-y-4">
       <header>
         <h1 className="page-title">{t('about.title')}</h1>
         <p className="mt-1 text-muted">{t('about.desc')}</p>

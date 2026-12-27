@@ -23,7 +23,7 @@ const STATE_MARK = { listed: 'flagged', not_listed: 'clear', unavailable: 'none'
 function Icon({ mark, small }: { mark: Mark; small?: boolean }) {
   const { icon: Shape, tone, box } = MARKS[mark];
   return (
-    <span className={cx('flex shrink-0 items-center justify-center rounded-full', small ? 'size-5' : cx('size-8', box), tone)}>
+    <span key={mark} className={cx('flex shrink-0 items-center justify-center rounded-full', mark !== 'busy' && 'pop-in', small ? 'size-5' : cx('size-8', box), tone)}>
       <Shape className={cx(small ? 'size-4' : 'size-4.5', mark === 'busy' && 'animate-spin')} aria-hidden />
     </span>
   );

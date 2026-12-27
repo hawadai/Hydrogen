@@ -22,7 +22,8 @@ flowchart TB
   Jobs --> DB
 ```
 
-- **Website** (`frontend/`): pages load their code only when opened. Scan history and settings stay in the browser.
+- **Website** (`frontend/`): visitors download one language and the code of the page they open. `vite.config.ts` lists what each page needs
+  so that it is asked for at once, and pointing at a link fetches its page early (`src/routes/pages.tsx`). Scan history and settings stay in the browser.
 - **Backend** (`backend/`): required. It keeps the secret keys, checks plans and limits, and stores reports.
 - **Database**: SQLite on your computer, hosted Postgres (Neon) on the live site.
 - **Android app** (`mobile/`): shows the live site, so it needs no separate backend.

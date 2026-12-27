@@ -6,7 +6,7 @@ import { scam } from '../../services/scam';
 import { dateOnly, dateTime, number } from '../../utils/format';
 import { EmptyState, ErrorState, SkeletonLoader } from '../ui/feedback';
 import { Button, ButtonLink } from '../ui/primitives';
-import { Chip, Section } from './shared';
+import { Dot, Chip, Section } from './shared';
 
 export function External({ q, category, source, version }: { q: string; category: string; source: string; version: number }) {
   const { t } = useTranslation();
@@ -49,7 +49,7 @@ export function External({ q, category, source, version }: { q: string; category
   );
 }
 
-const TONE: Record<string, string> = { connected: '🟢', standby: '⚪', waiting: '⏳', configuration_required: '🟡', api_key_required: '🟠', permission_required: '🔵', connection_failed: '🔴', no_public_api: '⚪' };
+const TONE: Record<string, string> = { connected: 'bg-low', configuration_required: 'bg-moderate', api_key_required: 'bg-moderate', permission_required: 'bg-electric', connection_failed: 'bg-high' };
 
 export function Sources({ version }: { version: number }) {
   const { t } = useTranslation();
@@ -70,7 +70,7 @@ export function Sources({ version }: { version: number }) {
             {(all ? sorted : sorted.slice(0, 9)).map((s) => (
               <li key={s.id} className="rounded-xl border border-line p-3 text-sm">
                 <a href={s.website} target="_blank" rel="noopener noreferrer" className="font-medium hover:text-link">{s.name}</a>
-                <p className="mt-1"><span aria-hidden>{TONE[s.status]}</span> {t(`scam.sources.states.${s.status}`)} <span className="text-muted">· {t(`scam.sources.methods.${s.method}`)}</span></p>
+                <p className="mt-1"><span className="mr-1.5 inline-block align-middle"><Dot tone={TONE[s.status]} /></span>{t(`scam.sources.states.${s.status}`)} <span className="text-muted">· {t(`scam.sources.methods.${s.method}`)}</span></p>
                 {(s.method === 'rss' || s.method === 'wpjson' || s.method === 'blocklist') && (
                   <p className="mt-1 text-xs text-muted">
                     {t('scam.sources.last')}: {s.last_success_at ? dateTime(s.last_success_at) : t('scam.sources.never')}

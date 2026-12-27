@@ -1,8 +1,8 @@
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { CircleHelp, Copy, Flag, Lightbulb, RotateCcw, ShieldAlert, ShieldCheck, Sparkles, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { reveal, stagger } from '../../animations';
+import { EASE_OUT, reveal, stagger } from '../../animations';
 import { useApp } from '../../context/AppContext';
 import type { Indicator, RiskLevel, ScanResult } from '../../types/api';
 import { Button, cx } from '../ui/primitives';
@@ -35,7 +35,7 @@ export function RiskMeter({ score, level }: { score: number | null; level: RiskL
     <div className={cx('relative size-36 shrink-0', text)} role="img" aria-label={`${t(`risk.${level}`)}${score === null ? '' : `, ${t('risk.score')} ${score} ${t('risk.outOf')}`}`}>
       <svg viewBox="0 0 120 120" className="size-full -rotate-90">
         <circle cx="60" cy="60" r={radius} fill="none" stroke="var(--line)" strokeWidth="9" />
-        <motion.circle cx="60" cy="60" r={radius} fill="none" stroke="currentColor" strokeWidth="9" strokeLinecap="round" strokeDasharray={length} initial={{ strokeDashoffset: length }} animate={{ strokeDashoffset: length * (1 - Math.max(fraction, 0.001)) }} transition={{ duration: 0.8, ease: 'easeOut' }} />
+        <m.circle cx="60" cy="60" r={radius} fill="none" stroke="currentColor" strokeWidth="9" strokeLinecap="round" strokeDasharray={length} initial={{ strokeDashoffset: length }} animate={{ strokeDashoffset: length * (1 - Math.max(fraction, 0.001)) }} transition={{ duration: 0.7, ease: EASE_OUT }} />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         {score === null ? <Icon className="size-10" aria-hidden /> : <span className="font-mono text-4xl font-bold">{score}</span>}
@@ -50,7 +50,7 @@ export function WarningIndicator({ item }: { item: Indicator }) {
   const tone = { high: 'text-high', moderate: 'text-moderate', low: 'text-link', info: 'text-muted' }[item.severity];
   const label = { high: t('risk.sevHigh'), moderate: t('risk.sevModerate'), low: t('risk.sevLow'), info: t('risk.info') }[item.severity];
   return (
-    <motion.li variants={reveal} className="rounded-xl border border-line bg-surface p-3.5">
+    <m.li variants={reveal} className="rounded-xl border border-line bg-surface p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-x-3">
         <p className="font-semibold">{item.title}</p>
         <span className={cx('text-xs font-semibold', tone)}>{label}</span>
@@ -62,7 +62,7 @@ export function WarningIndicator({ item }: { item: Indicator }) {
           {item.evidence}
         </p>
       )}
-    </motion.li>
+    </m.li>
   );
 }
 
@@ -139,8 +139,8 @@ export function RiskAssessment({ result, text, children, onAgain, onReport }: { 
   };
 
   return (
-    <motion.div variants={stagger} initial="hidden" animate="show" className="space-y-5" aria-live="polite">
-      <motion.div variants={reveal} className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
+    <m.div variants={stagger} initial="hidden" animate="show" className="space-y-5" aria-live="polite">
+      <m.div variants={reveal} className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
         <RiskMeter score={result.risk_score} level={result.risk_level} />
         <div className="min-w-0 space-y-2">
           <RiskBadge level={result.risk_level} />
@@ -148,16 +148,16 @@ export function RiskAssessment({ result, text, children, onAgain, onReport }: { 
           {result.risk_score !== null && <p className="text-xs text-muted">{t('risk.scoreNote')}</p>}
           {result.is_demo && <p className="text-xs font-semibold text-cyan">{t('risk.demo')}</p>}
         </div>
-      </motion.div>
+      </m.div>
 
       {children}
 
-      <motion.div variants={reveal}>
+      <m.div variants={reveal}>
         <RecommendationCard items={result.recommendations} />
-      </motion.div>
+      </m.div>
 
       {result.ai && (
-        <motion.div variants={reveal} className="rounded-xl border border-cyan/40 p-4">
+        <m.div variants={reveal} className="rounded-xl border border-cyan/40 p-4">
           <h3 className="mb-1.5 flex items-center gap-2 font-semibold">
             <Sparkles className="size-4.5 text-cyan" aria-hidden />
             {t('risk.ai')}
@@ -168,7 +168,7 @@ export function RiskAssessment({ result, text, children, onAgain, onReport }: { 
               <li key={r}>{r}</li>
             ))}
           </ul>
-        </motion.div>
+        </m.div>
       )}
       {result.ai_status === 'unavailable' && <p className="text-sm text-muted">{t('risk.aiUnavailable')}</p>}
 
@@ -214,6 +214,6 @@ export function RiskAssessment({ result, text, children, onAgain, onReport }: { 
           </Button>
         )}
       </div>
-    </motion.div>
+    </m.div>
   );
 }

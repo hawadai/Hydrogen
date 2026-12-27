@@ -34,7 +34,9 @@ ShieldAlert, CircleHelp.
 | `reports/` | ReportCard, ReportForm, CategoryChart, TrendChart |
 | `academy/`, `emergency/` | QuizCard, AchievementBadge, Checklist |
 
-**Motion:** one orchestrated moment in the hero; elsewhere motion answers an action.
+**Motion:** the hero and its section titles share one movement: words rising from behind an edge. Elsewhere motion answers an action:
+pages and quiz questions settle in, fold-outs open, a finished check replaces its spinner, and light and dark open as a circle from the button.
+Everything uses `--ease-out` or `--ease-in-out` and stays under 0.3 s, except the hero, the theme circle and the score ring. Data people are reading does not move.
 `prefers-reduced-motion` is respected.
 
 To override padding on a Button or Card, use Tailwind's important suffix (`p-0!`), since the

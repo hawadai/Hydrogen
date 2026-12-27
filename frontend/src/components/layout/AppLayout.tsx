@@ -32,7 +32,9 @@ export function AppLayout() {
         <Sidebar />
         <main id="main" className="min-w-0 flex-1">
           <Suspense key={pathname} fallback={<SkeletonLoader lines={6} />}>
-            <Outlet />
+            <div className="page-in">
+              <Outlet />
+            </div>
           </Suspense>
         </main>
       </div>

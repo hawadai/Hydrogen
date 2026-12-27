@@ -357,7 +357,7 @@ export default function BreachCheck() {
   return (
     <div>
       <header className="mb-6 flex items-start gap-4">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-high/15 text-high">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-electric/15 text-link">
           <DatabaseZap className="size-6" aria-hidden />
         </span>
         <div>

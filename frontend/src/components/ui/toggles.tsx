@@ -1,19 +1,34 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
 import { Check, Moon, Sun } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BACKS, COLOURS, useApp, type Colour } from '../../context/AppContext';
 import { EASE_OUT } from '../../animations';
+import { fetchLanguage } from '../../locales';
+import type { Lang } from '../../types/api';
 import { Button, cx } from './primitives';
 
-/** Cross-fades the page into its new colours, where the browser can. */
-function fadeInto(set: 'theme' | 'colour' | 'back', value: string, still: boolean | null, update: () => void) {
-  const doc = document as Document & { startViewTransition?: (update: () => void) => void };
-  if (still || !doc.startViewTransition) return update();
+type Turn = { finished: Promise<unknown> };
+
+/** Cross-fades the page into its new look, where the browser can. With `from`, the new look opens as a circle around it. */
+function fadeInto(set: 'theme' | 'colour' | 'back' | 'lang', value: string, still: boolean | null, update: () => unknown, from?: Element) {
+  const doc = document as Document & { startViewTransition?: (update: () => unknown) => Turn };
+  if (still || !doc.startViewTransition) return void update();
+  const root = document.documentElement;
+  if (from) {
+    const box = from.getBoundingClientRect();
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    root.style.setProperty('--wipe-x', `${x}px`);
+    root.style.setProperty('--wipe-y', `${y}px`);
+    root.style.setProperty('--wipe-r', `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
+    root.dataset.wipe = '';
+  } else delete root.dataset.wipe;
   doc.startViewTransition(() => {
-    document.documentElement.dataset[set] = value;
-    update();
-  });
+    if (set === 'lang') root.lang = value;
+    else root.dataset[set] = value;
+    return update();
+  }).finished.catch(() => undefined);
 }
 
 /** A row of pictures to pick one look from. */
@@ -74,13 +89,14 @@ export function ThemeToggle() {
   const { t } = useTranslation();
   const Icon = theme === 'dark' ? Sun : Moon;
   const still = useReducedMotion();
-  const change = () => fadeInto('theme', theme === 'dark' ? 'light' : 'dark', still, toggleTheme);
+  // a key press gets the plain cross-fade
+  const change = (e: MouseEvent<HTMLButtonElement>) => fadeInto('theme', theme === 'dark' ? 'light' : 'dark', still, toggleTheme, e.detail ? e.currentTarget : undefined);
   return (
     <Button variant="ghost" onClick={change} aria-label={t('nav.theme')} title={t('nav.theme')} className="relative size-11 shrink-0 overflow-hidden p-0!">
       <AnimatePresence initial={false} mode="popLayout">
-        <motion.span key={theme} initial={still ? false : { y: 18, rotate: -60, opacity: 0 }} animate={{ y: 0, rotate: 0, opacity: 1 }} exit={{ y: -18, rotate: 60, opacity: 0 }} transition={{ duration: 0.2, ease: EASE_OUT }}>
+        <m.span key={theme} initial={still ? false : { y: 18, rotate: -60, opacity: 0 }} animate={{ y: 0, rotate: 0, opacity: 1 }} exit={{ y: -18, rotate: 60, opacity: 0 }} transition={{ duration: 0.2, ease: EASE_OUT }}>
           <Icon className="size-5" />
-        </motion.span>
+        </m.span>
       </AnimatePresence>
     </Button>
   );
@@ -89,6 +105,10 @@ export function ThemeToggle() {
 export function LanguageSwitcher() {
   const { lang, setLang } = useApp();
   const { t } = useTranslation();
+  const still = useReducedMotion();
+  // downloaded first, so the page never waits half changed; pointing at the button already starts it
+  const get = (code: Lang) => void fetchLanguage(code).catch(() => undefined);
+  const change = (code: Lang) => void fetchLanguage(code).then(() => fadeInto('lang', code, still, () => setLang(code)), () => setLang(code));
   return (
     <div role="group" aria-label={t('nav.language')} className="flex shrink-0 rounded-full border border-line p-0.5">
       {(['en', 'ne'] as const).map((code) => (
@@ -97,7 +117,8 @@ export function LanguageSwitcher() {
           type="button"
           lang={code}
           aria-pressed={lang === code}
-          onClick={() => setLang(code)}
+          onPointerEnter={() => get(code)}
+          onClick={() => lang !== code && change(code)}
           className={cx('min-h-9 min-w-10 cursor-pointer rounded-full px-2 text-sm font-medium', lang === code ? 'bg-primary text-on-primary' : 'text-muted hover:text-fg')}
         >
           {code === 'en' ? 'EN' : 'ने'}

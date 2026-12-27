@@ -216,7 +216,7 @@ export default function PhotoPrivacy() {
   return (
     <div ref={root} onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
       <header className="mb-6 flex items-start gap-4">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-cyan/15 text-cyan">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-electric/15 text-link">
           <ScanImage className="size-6" aria-hidden />
         </span>
         <div>

@@ -1,5 +1,5 @@
 /** One quiet navigation bar for every page: four links, search, language, theme and a More menu. */
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { ChevronDown, Menu, Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -75,7 +75,7 @@ export function TopNav() {
               </button>
               <AnimatePresence>
                 {more && (
-                  <motion.ul id="more-menu" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.12 } }} transition={{ duration: 0.18, ease: EASE_OUT }} className="absolute left-0 origin-top-left top-full mt-2 w-60 rounded-2xl border border-line bg-card p-2 shadow-2xl">
+                  <m.ul id="more-menu" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.12 } }} transition={{ duration: 0.18, ease: EASE_OUT }} className="absolute left-0 origin-top-left top-full mt-2 w-60 rounded-2xl border border-line bg-card p-2 shadow-2xl">
                     {items.map(({ key, to, icon: Icon }) => (
                       <li key={to}>
                         <NavLink to={to} className={({ isActive }) => cx('flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm', isActive ? 'bg-raised text-fg' : 'text-muted hover:bg-raised hover:text-fg')}>
@@ -84,7 +84,7 @@ export function TopNav() {
                         </NavLink>
                       </li>
                     ))}
-                  </motion.ul>
+                  </m.ul>
                 )}
               </AnimatePresence>
             </div>
@@ -107,7 +107,7 @@ export function TopNav() {
         </div>
         <AnimatePresence initial={false}>
           {menu && (
-            <motion.nav id="mobile-menu" aria-label={t('site.nav.main')} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0, transition: { duration: 0.16, ease: EASE_OUT } }} transition={{ duration: 0.24, ease: EASE_OUT }} className="overflow-hidden lg:hidden">
+            <m.nav id="mobile-menu" aria-label={t('site.nav.main')} initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0, transition: { duration: 0.16, ease: EASE_OUT } }} transition={{ duration: 0.24, ease: EASE_OUT }} className="overflow-hidden lg:hidden">
               <div className="max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain border-t border-line p-3">
                 <ul>
                   {MAIN.map((item) => (
@@ -133,7 +133,7 @@ export function TopNav() {
                   </span>
                 </div>
               </div>
-            </motion.nav>
+            </m.nav>
           )}
         </AnimatePresence>
       </div>

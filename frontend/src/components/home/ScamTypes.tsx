@@ -1,5 +1,5 @@
 /** Twelve tricks, one line each. Choosing one opens how it works, a made-up message and what to do. */
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { ChevronDown, Siren } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -88,9 +88,9 @@ export function ScamTypes({ meta }: { meta: Meta | null }) {
             </button>
             {/* closing is instant: the card is already back to its narrow width */}
             {active && (
-              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} transition={{ duration: 0.25, ease: EASE_OUT }} className="overflow-hidden">
+              <m.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} transition={{ duration: 0.25, ease: EASE_OUT }} className="overflow-hidden">
                 <Detail slug={slug} message={item.message} after={item.after} meta={meta} />
-              </motion.div>
+              </m.div>
             )}
           </li>
         );

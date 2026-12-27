@@ -31,13 +31,14 @@ export function Launcher() {
   const [open, setOpen] = useState(false);
   const [Panel, setPanel] = useState<ComponentType<{ open: boolean; hide: () => void }> | null>(null);
   const [hello, setHello] = useState(false);
+  const [busy, setBusy] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const word = (name: keyof typeof LAUNCHER) => LAUNCHER[name][lang === 'ne' ? 1 : 0];
 
   useEffect(() => {
     // once per browser, after the page has had a moment
     const greet = load(HELLO, false) ? undefined : window.setTimeout(() => setHello(true), 2500);
-    const ready = window.setTimeout(() => void get().catch(() => undefined), 6000);
+    const ready = window.setTimeout(() => void get().catch(() => undefined), 2000);
     return () => {
       window.clearTimeout(greet);
       window.clearTimeout(ready);
@@ -51,10 +52,12 @@ export function Launcher() {
   const show = () => {
     greeted();
     if (Panel) return setOpen(true);
+    if (busy) return;
+    setBusy(true);
     get().then((loaded) => {
       setPanel(() => loaded.default);
       setOpen(true);
-    }, () => toast(word('failed')));
+    }, () => toast(word('failed'))).finally(() => setBusy(false));
   };
   const hide = useCallback(() => {
     setOpen(false);
@@ -71,7 +74,7 @@ export function Launcher() {
             <button type="button" onClick={greeted} aria-label={word('dismiss')} className="sathi-icon text-muted"><X className="size-4" aria-hidden /></button>
           </div>
         )}
-        <button ref={button} type="button" className="sathi-button" aria-expanded={open} aria-controls={Panel ? 'sathi-panel' : undefined} aria-label={word(open ? 'minimise' : 'open')} title={word(open ? 'minimise' : 'open')} onPointerEnter={() => void get().catch(() => undefined)} onClick={open ? hide : show}>
+        <button ref={button} type="button" className="sathi-button" aria-busy={busy} aria-expanded={open} aria-controls={Panel ? 'sathi-panel' : undefined} aria-label={word(open ? 'minimise' : 'open')} title={word(open ? 'minimise' : 'open')} onPointerEnter={() => void get().catch(() => undefined)} onClick={open ? hide : show}>
           <span className="sathi-body">
             {open ? <ChevronDown className="size-7" aria-hidden /> : <Mascot className="size-[74%]" />}
             {health && !open && <span className="sathi-dot" aria-hidden />}

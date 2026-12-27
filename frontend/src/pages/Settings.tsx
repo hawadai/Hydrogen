@@ -31,7 +31,7 @@ export default function Settings() {
   );
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
+    <div className="mx-auto max-w-2xl lg:mx-0 space-y-4">
       <header>
         <h1 className="page-title">{t('settings.title')}</h1>
         <p className="mt-1 text-muted">{t('settings.desc')}</p>

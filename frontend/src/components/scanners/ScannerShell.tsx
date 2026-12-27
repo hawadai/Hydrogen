@@ -1,5 +1,5 @@
-import { motion } from 'framer-motion';
-import { FlaskConical, Lock, ScanSearch, UploadCloud, type LucideIcon } from 'lucide-react';
+import { m } from 'framer-motion';
+import { FlaskConical, Loader2, Lock, ScanSearch, UploadCloud, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../../context/AppContext';
@@ -24,10 +24,10 @@ export function ScanLoader() {
 export function AiConsent({ checked, onChange }: { checked: boolean; onChange: (on: boolean) => void }) {
   const { health } = useApp();
   const { t } = useTranslation();
-  if (!health?.ai_available) return <p className="text-xs text-muted">{t('common.aiOff')}</p>;
+  if (health && !health.ai_available) return <p className="text-xs text-muted">{t('common.aiOff')}</p>;
   return (
-    <label className="flex min-h-11 cursor-pointer items-start gap-2.5 text-sm text-muted">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1 size-4 accent-[var(--accent)]" />
+    <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-muted">
+      <input type="checkbox" disabled={!health} checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1 size-4 shrink-0 accent-[var(--accent)]" />
       {t('common.aiConsent')}
     </label>
   );
@@ -119,7 +119,7 @@ export function ScannerShell({ icon: Icon, tint, title, description, loading, er
             {form}
             <div className="flex flex-wrap gap-2">
               <Button type="submit" disabled={loading || !canSubmit} className="min-w-32">
-                <ScanSearch className="size-4" aria-hidden />
+                {loading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <ScanSearch className="size-4" aria-hidden />}
                 {submitLabel ?? t('common.scan')}
               </Button>
               {onExample && (
@@ -143,9 +143,9 @@ export function ScannerShell({ icon: Icon, tint, title, description, loading, er
             ) : error ? (
               <ErrorState message={error} onRetry={onRetry} />
             ) : result ? (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                 {result}
-              </motion.div>
+              </m.div>
             ) : (
               <EmptyState icon={Icon} title={t('risk.empty')} text={t('risk.emptyText')} />
             )}

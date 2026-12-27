@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Toast } from '../components/ui/feedback';
+import { fetchLanguage } from '../locales';
 import { api } from '../services/api';
 import { plansApi, USED, type PlanInfo } from '../services/plans';
 import type { Health, Lang } from '../types/api';
@@ -23,7 +24,8 @@ interface AppState {
   back: Back;
   setBack: (back: Back) => void;
   lang: Lang;
-  setLang: (lang: Lang) => void;
+  /** Resolves when the page is in the new language. */
+  setLang: (lang: Lang) => Promise<unknown>;
   historyEnabled: boolean;
   setHistoryEnabled: (on: boolean) => void;
   health: Health | null;
@@ -115,7 +117,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }
       },
       lang,
-      setLang: (next) => void i18n.changeLanguage(next),
+      setLang: (next) => fetchLanguage(next).then(() => i18n.changeLanguage(next)).catch(() => toast(i18n.t('errors.network'))),
       historyEnabled,
       setHistoryEnabled: (on) => {
         setHistory(on);

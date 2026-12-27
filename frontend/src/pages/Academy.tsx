@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { ArrowLeft, PartyPopper } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -63,7 +63,7 @@ export default function Academy() {
           <Card className="relative overflow-hidden text-center">
             {right === list.length &&
               Array.from({ length: 24 }, (_, i) => (
-                <motion.span
+                <m.span
                   key={i}
                   aria-hidden
                   className="absolute left-1/2 top-16 size-2 rounded-sm"

@@ -1,4 +1,4 @@
-import { MotionConfig } from 'framer-motion';
+import { domAnimation, LazyMotion, MotionConfig } from 'framer-motion';
 import { Component, type ReactNode } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { ErrorState } from './components/ui/feedback';
@@ -30,15 +30,18 @@ function Background() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <MotionConfig reducedMotion="user">
-        <AppProvider>
-          <Background />
-          <BrowserRouter>
-            <AppRoutes />
-            <Launcher />
-          </BrowserRouter>
-        </AppProvider>
-      </MotionConfig>
+      {/* `m` parts with only what this site uses: no dragging or layout animation. `strict` catches a stray `motion`. */}
+      <LazyMotion features={domAnimation} strict>
+        <MotionConfig reducedMotion="user">
+          <AppProvider>
+            <Background />
+            <BrowserRouter>
+              <AppRoutes />
+              <Launcher />
+            </BrowserRouter>
+          </AppProvider>
+        </MotionConfig>
+      </LazyMotion>
     </ErrorBoundary>
   );
 }

@@ -10,11 +10,12 @@ import { downloadText } from '../../utils/storage';
 import { ConfirmationDialog, ErrorState, SkeletonLoader } from '../ui/feedback';
 import { Button, ButtonLink, Card, cx } from '../ui/primitives';
 
-/** How many checks are left today. Says nothing when there is no limit. */
+/** How many checks are left today. Its line is kept free until the answer comes, so the buttons do not move. */
 export function ChecksLeft() {
   const { t } = useTranslation();
-  const { plan } = useApp();
-  if (!plan || plan.left === null) return null;
+  const { plan, planFailed } = useApp();
+  if (planFailed) return null;
+  if (!plan || plan.left === null) return <p className="py-1 text-xs text-muted">{plan ? t('plans.unlimited') : '\u00a0'}</p>;
   return (
     <p className={cx('text-xs', plan.left ? 'text-muted' : 'text-high')} aria-live="polite">
       {t('plans.left', { count: plan.left })}{' '}
