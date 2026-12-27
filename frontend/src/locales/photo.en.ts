@@ -29,9 +29,9 @@ export const photoEn = {
     map: 'Open in Google Maps', mapNote: 'Opening it sends these coordinates to Google.',
   },
   ai: {
-    title: 'AI location estimate', button: 'Estimate location from photo', again: 'Estimate again',
+    title: 'AI location estimate', button: 'Estimate on this device', again: 'Estimate again',
     about: 'Reads signs in the photo, then compares the view with 334 landmarks, 1,248 cities and towns and 217 countries. It does not use the GPS, file name or an online search.',
-    download: 'The first use downloads about 120 MB of model files from this website, so Wi-Fi is best. The photo is not uploaded.',
+    download: 'The photo is not uploaded, but the first use downloads about 120 MB. That can take minutes, so Wi-Fi is best.',
     steps: { download: 'Downloading the model… {{percent}}%', start: 'Starting the model…', full: 'Comparing the whole photo…', centre: 'Checking the middle of the photo…', words: 'Reading signs in the photo…' },
     failDownload: 'The model could not be downloaded. Check your connection and try again. The other results still work.',
     failRun: 'The model could not run in this browser. Try a current version of Chrome or Edge. The other results still work.',
@@ -50,7 +50,7 @@ export const photoEn = {
     caution: 'A name on a sign can also be a shop or brand from somewhere else.',
   },
   online: {
-    title: 'Stronger search online', button: 'Search online with Google AI', busy: 'Searching…', again: 'Search again',
+    title: 'Find where it was taken', button: 'Search online with Google AI', busy: 'Searching…', again: 'Search again',
     about: 'Sends a smaller copy of this picture, without its hidden details, to Google. Google may keep it, let people review it and use it to improve its products. Do not use this for private photos.',
     found: 'Most likely place', none: 'Google AI could not tell where this is.', clues: 'What gave it away',
     sure: { low: 'The AI says it is not sure.', medium: 'The AI says it is fairly sure.', high: 'The AI says it is sure. It can still be wrong.' },
@@ -67,7 +67,7 @@ export const photoEn = {
   companies: {
     title: 'What companies can learn from this photo', intro: 'This is in the file you would upload. The adverts are examples of what each detail could lead to.',
     none: 'Nothing found so far. The picture itself can still tell a company a lot.',
-    more: 'To add what the picture itself shows, press “Estimate location from photo” and “Identify objects” above. Both run on this device.',
+    more: 'To add what the picture itself shows, press “Estimate on this device” and “Identify objects” above. Both run on this device.',
     ad: 'Example advert:',
     found: { where: 'Where you were', when: 'When you were there', device: 'Your phone or camera', app: 'App that saved the photo', identity: 'A name or serial number', words: 'Words in the picture', guess: 'A place it looks like', object: 'What is in the picture' },
     learn: {

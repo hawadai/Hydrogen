@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type DragEvent, type ReactNod
 import { useTranslation } from 'react-i18next';
 import { ScanImage } from '../components/layout/tools';
 import { PhotoCompanies } from '../components/scanners/PhotoCompanies';
-import { AddressLookup, MapLink, OnlineSearch } from '../components/scanners/PhotoOnline';
+import { AddressLookup, MapLink, OnlineSearch, useSearchReady } from '../components/scanners/PhotoOnline';
 import { PhotoRisks, SaveClean } from '../components/scanners/PhotoRisks';
 import { FileUploader } from '../components/scanners/ScannerShell';
 import { EmptyState, SkeletonLoader } from '../components/ui/feedback';
@@ -55,6 +55,7 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
 
 export default function PhotoPrivacy() {
   const { t } = useTranslation();
+  const online = useSearchReady(); // asked before a photo is chosen, so nothing moves when it is shown
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [problem, setProblem] = useState<'type' | 'size' | 'empty' | null>(null);
   const [words, setWords] = useState<Run<Words>>(IDLE);
@@ -305,7 +306,9 @@ export default function PhotoPrivacy() {
                 )}
               </section>
 
-              <Button className="w-full" disabled={!canRun || locating} aria-describedby="photo-ai-about" onClick={() => void locate()}>
+              {photo.picture && <OnlineSearch image={photo.picture} />}
+
+              <Button variant={online ? 'secondary' : 'primary'} className="w-full" disabled={!canRun || locating} aria-describedby="photo-ai-about" onClick={() => void locate()}>
                 <ScanSearch className="size-4" aria-hidden />
                 {t(place.state === 'failed' || (words.state === 'failed' && !locating) ? 'common.retry' : place.state === 'done' ? 'photo.ai.again' : 'photo.ai.button')}
               </Button>
@@ -383,8 +386,6 @@ export default function PhotoPrivacy() {
                   )}
                 </section>
               )}
-
-              {photo.picture && <OnlineSearch image={photo.picture} />}
             </Card>
 
             {tags && (

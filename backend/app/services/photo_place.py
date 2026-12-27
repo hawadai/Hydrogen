@@ -25,9 +25,12 @@ log = logging.getLogger("cybersaathi.photo")
 MAP = "https://nominatim.openstreetmap.org"
 MAP_HEADERS = {"User-Agent": "CyberSaathiAwarenessBot/1.0"}  # the service refuses callers without a name
 LONGEST = 1600
-# The small model goes first: on the free plan it answered in seconds while the larger ones ran past 18 seconds or refused (503).
-# The others are tried when it is overloaded, out of free requests or withdrawn. Same service, same key.
-FAST_MODEL, LAST_MODEL = settings.gemini_fast_model, "gemini-3.6-flash"
+# The small models go first: on the free plan they answer in seconds while the larger ones run past 18 seconds or refuse (503).
+# The others are tried when those are overloaded, out of free requests or withdrawn. Same service, same key, but Google counts
+# the free requests of each model apart, and they are seldom all overloaded at once.
+FAST_MODEL, SECOND_MODEL, LAST_MODEL, SPARE_MODEL = settings.gemini_fast_model, "gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-helium"
+PAUSE = 2.5  # seconds before the overloaded ones are asked once more; an overload often passes that quickly
+LAST_START = 40.0  # no new try after this many seconds, because the page stops waiting at 70
 
 SYSTEM = (
     "You help people see how much a photo reveals about where it was taken, before they share it. Look at the picture and work "
@@ -239,6 +242,13 @@ def shrink(data: bytes) -> bytes:
     return out.getvalue()
 
 
+def tuned(body: dict, model: str) -> dict:
+    """The larger models think for a long time unless asked not to. The quick ones already think as little as they can."""
+    if model in (FAST_MODEL, SECOND_MODEL) or not model.startswith(("gemini-3", "gemini-helium")):
+        return body
+    return {**body, "generationConfig": {**body["generationConfig"], "thinkingConfig": {"thinkingLevel": "low"}}}
+
+
 async def ask_model(model: str, body: dict, shape: type[BaseModel], timeout: float = 18.0, key: str = "") -> BaseModel:
     url = f"{settings.gemini_url}/models/{model}:generateContent"
     try:
@@ -272,15 +282,26 @@ async def _look(picture: bytes | None, lang: str, system: str, question: str, sc
         ]}],
         "generationConfig": {"responseMimeType": "application/json", "responseSchema": schema},
     }
-    problem = ServiceProblem("down")
-    for model in dict.fromkeys((FAST_MODEL, settings.gemini_model, LAST_MODEL)):
-        try:
-            return await ask_model(model, body, shape)
-        except ServiceProblem as exc:
-            if exc.why == "key":  # the others would refuse it too
-                raise
-            problem = exc
-    raise problem
+    models = list(dict.fromkeys((FAST_MODEL, SECOND_MODEL, settings.gemini_model, LAST_MODEL, SPARE_MODEL)))
+    started, seen = time.monotonic(), set()
+    for pause in (0.0, PAUSE):
+        await asyncio.sleep(pause)
+        full = []
+        for model in models:
+            if time.monotonic() - started > LAST_START:
+                break
+            try:
+                return await ask_model(model, tuned(body, model), shape)
+            except ServiceProblem as exc:
+                if exc.why == "key":  # the others would refuse it too
+                    raise
+                seen.add(exc.why)
+                if exc.why == "full":
+                    full.append(model)
+        models = full
+        if not models:
+            break
+    raise ServiceProblem(next((why for why in ("full", "busy") if why in seen), "down"))
 
 
 async def ask_ai(picture: bytes, lang: str) -> Guess:

@@ -18,7 +18,7 @@ import lameenc
 from pydantic import BaseModel, Field
 
 from ..config import settings
-from .photo_place import LAST_MODEL, ServiceProblem, ask_model
+from .photo_place import LAST_MODEL, ServiceProblem, ask_model, tuned
 
 log = logging.getLogger("cybersaathi.assistant")
 # Seconds before the next model is asked as well: a larger model that is up starts within three, the quick one has a whole check done in eight.
@@ -105,13 +105,6 @@ async def first_answer(models: list[str], ask: Callable[[str], Awaitable[T]]) ->
         for task in running:
             task.cancel()
         await asyncio.gather(*running, return_exceptions=True)
-
-
-def tuned(body: dict, model: str) -> dict:
-    """The larger models think for a long time unless asked not to. The quick one already thinks as little as it can."""
-    if model == settings.gemini_fast_model or not model.startswith("gemini-3"):
-        return body
-    return {**body, "generationConfig": {**body["generationConfig"], "thinkingConfig": {"thinkingLevel": "low"}}}
 
 
 def refused(status: int, text: str) -> ServiceProblem:

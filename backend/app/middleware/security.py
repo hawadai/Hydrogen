@@ -10,8 +10,9 @@ from ..config import settings
 MAX_BODY = 9 * 1024 * 1024       # image uploads (8 MB) plus multipart overhead
 MAX_JSON_BODY = 128 * 1024
 MAX_EML_BODY = 3 * 1024 * 1024    # a 2 MB email file plus multipart overhead
+PHOTO_AI = ("/api/photo/locate", "/api/photo/profile", "/api/photo/risks", "/api/photo/opinion")
 UPLOAD_LIMITS = {"/api/scan/media": MAX_BODY, "/api/scan/qr/image": MAX_BODY, "/api/scan/email/file": MAX_EML_BODY,
-                 "/api/scan/screenshot": 5 * 1024 * 1024, "/api/photo/locate": 4 * 1024 * 1024, "/api/photo/profile": 4 * 1024 * 1024,
+                 "/api/scan/screenshot": 5 * 1024 * 1024, **dict.fromkeys(PHOTO_AI, 4 * 1024 * 1024),
                  "/api/dashboard/report": 4 * 1024 * 1024, "/api/assistant/check": 5 * 1024 * 1024,
                  "/api/assistant/listen": 3 * 1024 * 1024}
 WINDOW = 60.0
@@ -85,8 +86,8 @@ async def security_middleware(request: Request, call_next):
             allowed = limiter.allow(f"plans:{ip}", 20, 600)
         elif path.startswith("/api/assistant/") and request.method != "GET":
             allowed = limiter.allow(f"assistant:{ip}", 60)  # a shared address; each plan has its own, lower pause as well
-        elif path in ("/api/photo/locate", "/api/photo/profile"):
-            allowed = limiter.allow(f"locate:{ip}", 10, 600)  # each one uses the shared free allowance
+        elif path in PHOTO_AI:
+            allowed = limiter.allow(f"locate:{ip}", 30, 600)  # each one uses the shared free allowance
         elif path == "/api/photo/address":
             allowed = limiter.allow(f"address:{ip}", 10)
         elif path.startswith("/api/scan/"):

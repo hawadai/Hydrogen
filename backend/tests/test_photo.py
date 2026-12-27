@@ -33,6 +33,7 @@ def fake(monkeypatch):
     limiter.hits.clear()
     photo_place._known.clear()
     monkeypatch.setattr(photo_place, "_last", -10.0)
+    monkeypatch.setattr(photo_place, "PAUSE", 0.0)
     monkeypatch.setattr(settings, "gemini_api_key", "test-key")
     state = {"calls": [], "overloaded": (), "status": 200, "guess": GUESS, "places": [{"display_name": "Salon de Kathmandu, Nepal", "lat": "27.71", "lon": "85.31"}]}
 
@@ -80,9 +81,33 @@ def test_service_refusals_are_reported(fake, status, expected):
 
 
 def test_another_model_answers_when_the_first_is_overloaded(fake):
-    fake["overloaded"] = (photo_place.FAST_MODEL, settings.gemini_model)
+    fake["overloaded"] = (photo_place.FAST_MODEL, photo_place.SECOND_MODEL, settings.gemini_model)
     assert locate().json()["place"] == "Salon de Kathmandu"
-    assert photo_place.LAST_MODEL in fake["calls"][2].url.path
+    assert photo_place.LAST_MODEL in fake["calls"][3].url.path
+    assert "thinkingConfig" not in fake["calls"][0].content.decode() and "thinkingConfig" in fake["calls"][3].content.decode()
+
+
+def test_an_overload_that_passes_is_not_shown(fake, monkeypatch):
+    """What visitors met on the live site: every model refused for a second or two, and the page gave up at once."""
+    fake["overloaded"] = ("gemini",)
+    pause = photo_place.asyncio.sleep
+
+    async def passes(seconds):
+        if fake["calls"]:
+            fake["overloaded"] = ()
+        await pause(0)
+
+    monkeypatch.setattr(photo_place.asyncio, "sleep", passes)
+    assert locate().json()["place"] == "Salon de Kathmandu"
+    assert len([c for c in fake["calls"] if "gemini" in c.url.path]) == 6
+
+
+def test_an_overload_that_stays_is_said_and_used_up_models_are_not_asked_twice(fake):
+    fake["overloaded"] = ("gemini",)
+    assert locate().status_code == 503 and len(fake["calls"]) == 10
+    fake["calls"].clear()
+    fake.update(overloaded=(), status=429)
+    assert locate().status_code == 429 and len(fake["calls"]) == 5
 
 
 def test_a_refused_key_is_not_tried_again(fake):
@@ -171,6 +196,22 @@ def test_second_opinion_reads_a_screenshot_without_its_hidden_details(fake):
     response = client.post("/api/photo/opinion", files={"file": ("x.jpg", picture(), "image/jpeg")}, data={"agreed": "true"})
     parts = json.loads(fake["calls"][0].content)["contents"][0]["parts"]
     assert response.status_code == 200 and b"SecretCamera" not in photo_place.base64.b64decode(parts[0]["inlineData"]["data"])
+
+
+def test_real_photos_fit_through_every_upload(fake):
+    """The size rule is kept per address. One that is missing there refuses every picture over 128 KB."""
+    from app.middleware.security import MAX_JSON_BODY, UPLOAD_LIMITS
+
+    paths = {path for path, item in app.openapi()["paths"].items() if "multipart/form-data" in item.get("post", {}).get("requestBody", {}).get("content", {})}
+    assert "/api/photo/risks" in paths and paths <= set(UPLOAD_LIMITS)
+    out = io.BytesIO()
+    Image.effect_noise((1600, 1200), 80).convert("RGB").save(out, "JPEG", quality=85)
+    assert len(out.getvalue()) > 4 * MAX_JSON_BODY
+    fake["guess"] = {"risks": []}
+    for path, answer in (("risks", {"risks": []}), ("opinion", ANSWER), ("profile", PROFILE), ("locate", GUESS)):
+        fake["guess"] = answer
+        reply = client.post(f"/api/photo/{path}", files={"file": ("x.jpg", out.getvalue(), "image/jpeg")}, data={"agreed": "true"})
+        assert reply.status_code == 200, (path, reply.text)
 
 
 def test_risks_in_a_photo(fake):

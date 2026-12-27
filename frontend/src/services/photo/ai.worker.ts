@@ -19,19 +19,29 @@ class DownloadError extends Error {}
 
 /** Reads one file into place, piece by piece, and refuses anything that is not exactly the expected size. */
 async function fetchInto(url: string, target: Uint8Array, signal: AbortSignal, onBytes: (count: number) => void) {
-  const answer = await fetch(url, { signal });
-  if (!answer.ok || !answer.body) throw new DownloadError(String(answer.status));
-  const reader = answer.body.getReader();
-  let at = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (at + value.length > target.length) throw new DownloadError('size');
-    target.set(value, at);
-    at += value.length;
-    onBytes(value.length);
+  for (let left = 3; ; left--) {
+    let at = 0;
+    try {
+      const answer = await fetch(url, { signal });
+      if (!answer.ok || !answer.body) throw new DownloadError(String(answer.status));
+      const reader = answer.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (at + value.length > target.length) throw new DownloadError('size');
+        target.set(value, at);
+        at += value.length;
+        onBytes(value.length);
+      }
+      if (at !== target.length) throw new DownloadError('size');
+      return;
+    } catch (error) {
+      // A dropped connection costs this one file again, not the whole download
+      if (!left || signal.aborted || error instanceof DownloadError) throw error;
+      onBytes(-at);
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    }
   }
-  if (at !== target.length) throw new DownloadError('size');
 }
 
 async function download(onStep: (step: Step) => void) {

@@ -60,14 +60,36 @@ export function plainCopy(image: HTMLImageElement, longest = LONGEST, quality = 
   return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('copy'))), 'image/jpeg', quality));
 }
 
+let known = false;
+let asked: Promise<boolean> | null = null;
+/** Asked once for all the buttons that need it. A failed question is forgotten, so it can be asked again. */
+const askReady = () =>
+  (asked ??= api.photoStatus().then(
+    (on) => (known = on),
+    (error) => {
+      asked = null;
+      throw error;
+    },
+  ));
+
 /** True when the website has a key for Google's AI. The buttons stay hidden without one. */
 export function useSearchReady() {
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(known);
   useEffect(() => {
     let here = true;
-    api.photoStatus().then((on) => here && setReady(on), () => undefined);
+    let again = 0;
+    const ask = (left: number) => {
+      askReady().then(
+        (on) => here && setReady(on),
+        () => {
+          if (here && left) again = window.setTimeout(() => ask(left - 1), 3000);
+        },
+      );
+    };
+    ask(3);
     return () => {
       here = false;
+      window.clearTimeout(again);
     };
   }, []);
   return ready;
@@ -119,7 +141,6 @@ export function OnlineSearch({ image }: { image: HTMLImageElement }) {
       <h2 className="font-semibold">{t('photo.online.title')}</h2>
       <p id="photo-online-about" className="text-sm text-muted">{t('photo.online.about')}</p>
       <Button
-        variant="secondary"
         className="w-full"
         disabled={ask.state === 'busy'}
         aria-describedby="photo-online-about"
