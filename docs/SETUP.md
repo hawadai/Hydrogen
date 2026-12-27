@@ -78,8 +78,12 @@ cd frontend; npm test; npm run build
 ## Android app
 
 `mobile` wraps the live site as an Android app. On every push to `main`, `.github/workflows/build.yml` tests and builds the web app, then makes
-a test APK: on GitHub open Actions, the newest run, then download `CyberSaathi-APK`. The app needs the internet and always shows the
+a test APK: on GitHub open Actions, the newest run, then download `CyberSaathi-debug.apk`. The app needs the internet and always shows the
 published site. The APK is for testing only; a store release needs signing. "Save as file" buttons do not work inside the app.
+
+To publish the APK on the repository's Releases page, add a version tag to `main`: `git tag v1.0.0`, then `git push origin v1.0.0`.
+`.github/workflows/build-and-release.yml` runs the same tests and build first. Every build is signed with a new test key, so an older
+copy has to be removed from the phone before a newer one can be installed.
 
 ## Switched-off tools
 

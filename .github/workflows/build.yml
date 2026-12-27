@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call: # build-and-release.yml runs these same jobs before it publishes the app
 
 permissions:
   contents: read

@@ -1,35 +1,43 @@
 name: Build and Release APK
 
+# Add a version tag such as v1.0.0 to publish the app. The usual tests and app build run first; if one fails, nothing is published.
 on:
   push:
     tags:
-      - 'v*' # Triggers when you push a version tag like v1.0.0
+      - 'v*'
 
 permissions:
-  contents: write # Required to create releases and upload files
+  contents: read
 
 jobs:
   build:
+    name: Test and build
+    uses: ./.github/workflows/build.yml
+
+  release:
+    name: Publish the app
+    needs: build
     runs-on: ubuntu-latest
-
+    timeout-minutes: 10
+    permissions:
+      contents: write # to create the release and add the APK to it
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - name: Get the APK that was just built
+        uses: actions/download-artifact@v8
         with:
-          java-version: '17'
-          distribution: 'temurin'
+          name: CyberSaathi-debug.apk
+          skip-decompress: true # an APK is a zip inside, and must stay in one piece
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug
-
-      - name: Upload APK to GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: app/build/outputs/apk/debug/app-debug.apk
-          generate_release_notes: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          NOTES: Test version. Remove an older CyberSaathi app from the phone before installing this one.
+        run: |
+          test -s CyberSaathi-debug.apk
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" CyberSaathi-debug.apk --clobber
+          else
+            gh release create "$TAG" CyberSaathi-debug.apk --verify-tag --title "CyberSaathi $TAG" --notes "$NOTES" --generate-notes
+          fi
